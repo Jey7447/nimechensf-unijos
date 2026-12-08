@@ -734,3 +734,62 @@ a.inner-card:hover { transform: translateY(-6px) rotate(-.5deg); box-shadow: 0 1
 @media(max-width:480px){
   .gallery-grid{grid-template-columns:1fr;gap:10px;}
 }
+
+/* Balanced masonry: natural image ratios, consistent rounded cards and gutters. */
+.gallery-grid{
+  display:block;
+  column-count:3;
+  column-gap:12px;
+  column-fill:balance;
+}
+.gallery-grid figure{
+  display:inline-block;
+  vertical-align:top;
+  width:100%;
+  margin:0 0 12px;
+  break-inside:avoid;
+  overflow:hidden;
+  border:0;
+  border-radius:12px;
+  background:transparent;
+}
+.gallery-grid figure img{
+  display:block;
+  width:100%;
+  height:auto;
+  min-height:0!important;
+  max-height:none;
+  border-radius:12px;
+  object-fit:cover;
+}
+.gallery-grid figure.is-rotated{
+  position:relative;
+  display:block;
+  aspect-ratio:3/4;
+  overflow:hidden;
+  border-radius:12px;
+}
+.gallery-grid figure.is-rotated img{
+  position:absolute;
+  left:50%;
+  top:50%;
+  width:133.333%;
+  height:75%;
+  min-height:0!important;
+  max-height:none;
+  border-radius:0;
+  object-fit:cover;
+  transform:translate(-50%,-50%) rotate(90deg);
+}
+.gallery-grid figure.is-rotated:hover img{
+  transform:translate(-50%,-50%) rotate(90deg) scale(1.015);
+}
+.gallery-grid figure.is-rotated-reverse img{
+  transform:translate(-50%,-50%) rotate(-90deg);
+}
+.gallery-grid figure.is-rotated-reverse:hover img{
+  transform:translate(-50%,-50%) rotate(-90deg) scale(1.015);
+}
+.gallery-grid figcaption{border-radius:0 0 12px 12px;}
+@media(max-width:760px){.gallery-grid{column-count:2;column-gap:10px;}.gallery-grid figure{margin-bottom:10px;}}
+@media(max-width:480px){.gallery-grid{column-count:1;}}
