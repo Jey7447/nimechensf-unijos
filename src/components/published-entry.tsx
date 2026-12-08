@@ -5,7 +5,7 @@ import { useParams } from "next/navigation";
 import { InnerPage } from "@/components/inner-page";
 import { createClient } from "@/lib/supabase";
 import { contentMarkdownToHtml } from "@/lib/content-markdown";
-type PublishedRecord={id:string;title:string;body:string;category?:string;author_name?:string|null;published_at:string|null;created_at:string};
+type PublishedRecord={id:string;title:string;body:string;category?:string;author_name?:string|null;published_at:string|null};
 export function PublishedEntry({kind}:{kind:"announcement"|"article"}){
  const params=useParams<{slug?:string;id?:string}>();const key=kind==="article"?params.slug:params.id;
  const [entry,setEntry]=useState<PublishedRecord|null>(null);const [loading,setLoading]=useState(true);
@@ -14,8 +14,8 @@ export function PublishedEntry({kind}:{kind:"announcement"|"article"}){
   const table=kind==="article"?"articles":"announcements";
   const field=kind==="article"?"slug":"id";
   const columns=kind==="article"
-   ?"id,title,body,category,author_name,published_at,created_at"
-   :"id,title,body,category,published_at,created_at";
+   ?"id,title,body,category,author_name,published_at"
+   :"id,title,body,category,published_at";
   const {data,error}=await createClient().from(table).select(columns).eq(field,key).eq("status","published").maybeSingle();
   if(error) console.error("Unable to load published "+kind+":",error);
   if(active){setEntry(!error&&data?data as PublishedRecord:null);setLoading(false);}
