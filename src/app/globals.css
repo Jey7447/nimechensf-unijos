@@ -592,3 +592,12 @@ a.inner-card:hover { transform: translateY(-6px) rotate(-.5deg); box-shadow: 0 1
 .gallery-grid figure.is-rotated:hover img{transform:translate(-50%,-50%) rotate(90deg) scale(1.015);}
 .gallery-grid figure.is-rotated-reverse img{transform:translate(-50%,-50%) rotate(-90deg);}
 .gallery-grid figure.is-rotated-reverse:hover img{transform:translate(-50%,-50%) rotate(-90deg) scale(1.015);}
+
+/* Final responsive gallery sizing override: do not force minimum heights on photo cards. */
+.gallery-grid{align-items:start;grid-auto-rows:auto;}
+.gallery-grid figure{display:block;min-height:0!important;height:auto;aspect-ratio:auto;align-self:start;background:transparent;}
+.gallery-grid figure img{display:block;width:100%;height:auto;min-height:0!important;max-height:none;object-fit:cover;}
+.gallery-grid figure.is-rotated{aspect-ratio:3/4;height:auto;min-height:0!important;background:transparent;}
+.gallery-grid figure.is-rotated img{width:133.333%;height:75%;min-height:0!important;max-height:none;object-fit:cover;}
+@media(max-width:760px){.gallery-grid figure,.gallery-grid figure img{min-height:0!important;}}
+@media(max-width:480px){.gallery-grid figure,.gallery-grid figure img{min-height:0!important;}}
