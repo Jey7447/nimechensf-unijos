@@ -17,6 +17,7 @@ export type PageCard = {
   icon: LucideIcon;
   tone?: "mint" | "peach" | "lilac" | "yellow";
   action?: string;
+  imageUrl?: string | null;
 };
 
 export type PageConfig = {
