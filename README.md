@@ -1,6 +1,6 @@
 # NIMechE-NSF University of Jos Chapter
 
-The official digital community platform for the Nigerian Institution of Mechanical Engineers, Nigerian Universities Student Federation, University of Jos Chapter.
+The digital home of the NIMechE-NSF University of Jos Chapter.
 
 ## Technology
 
@@ -20,6 +20,22 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
+## Current pages
+
+- Home
+- Academics and level resource hub
+- Lecturer directory
+- Executive council
+- Articles / MechE Journal
+- Student stories / MechE Voices
+- Events
+- Announcements
+- Gallery
+- About the chapter
+- Contact
+- Student registration and login entry pages
+- Sessional departmental dues information
+
 ## Brand system
 
 | Token | Value | Use |
@@ -35,14 +51,26 @@ Typography: Space Grotesk for headings, Inter for body text.
 
 ## Project status
 
-Milestone 1: frontend foundation and homepage.
+### Implemented
+- Responsive homepage and visual identity
+- Shared inner-page layout
+- Public-facing page structure for academics, lecturers, executives, articles, stories, events, announcements, gallery, about and contact
+- Student registration, login and dues information entry pages
 
-The first release contains the brand system, responsive public homepage, placeholder content sections and navigation links. Student authentication, Supabase, payments and administration will be added in later milestones.
+### Planned backend milestones
+- Supabase database and authentication
+- Student registration and profile management
+- Level-based sessional dues configuration
+- Paystack checkout and server-side transaction verification
+- Google Drive resource destinations for each academic level
+- Story submission and administrator moderation
+- Admin dashboard and content management
+- Verified lecturer, course, executive and event data
+
+## Content integrity
+
+Departmental staff names, course assignments, executive names, dues amounts, event dates, official contact channels and Google Drive folder URLs must be supplied and verified by the chapter. Do not publish invented information.
 
 ## Logo
 
-Place the official chapter emblem at `public/images/nimeche-logo.png`. The application includes a typographic fallback until the image is added.
-
-## Development
-
-Use feature branches for substantial changes. Do not commit secrets or service-role keys. Keep payment verification server-side.
+The official chapter emblem is stored at `public/images/nimeche-logo.png`. Do not alter the institutional mark.
