@@ -65,7 +65,7 @@ export default function ContentManagementPage() {
  function insertLinePrefix(prefix:string){
   const field=bodyRef.current;if(!field)return;
   const start=field.selectionStart,end=field.selectionEnd,scrollTop=field.scrollTop,pageTop=window.scrollY;
-  const lineStart=form.body.lastIndexOf("\\n",Math.max(0,start-1))+1;
+  const lineStart=form.body.lastIndexOf("\n",Math.max(0,start-1))+1;
   const next=form.body.slice(0,lineStart)+prefix+form.body.slice(lineStart);
   setForm(current=>({...current,body:next}));
   restoreEditorPosition(field,start+prefix.length,end+prefix.length,scrollTop,pageTop);
