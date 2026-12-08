@@ -793,3 +793,20 @@ a.inner-card:hover { transform: translateY(-6px) rotate(-.5deg); box-shadow: 0 1
 .gallery-grid figcaption{border-radius:0 0 12px 12px;}
 @media(max-width:760px){.gallery-grid{column-count:2;column-gap:10px;}.gallery-grid figure{margin-bottom:10px;}}
 @media(max-width:480px){.gallery-grid{column-count:1;}}
+
+/* Homepage chapter photography feature */
+.chapter-moments-section{background:#f1e8d9;}
+.chapter-moments-grid{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:16px;align-items:stretch;}
+.chapter-moment-card{position:relative;display:block;min-height:340px;overflow:hidden;border-radius:16px;background:#d9dfd5;isolation:isolate;}
+.chapter-moment-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .5s ease;}
+.chapter-moment-card:hover img{transform:scale(1.045);}
+.chapter-moment-shade{position:absolute;inset:0;background:linear-gradient(180deg,transparent 35%,rgba(7,39,22,.84) 100%);z-index:1;}
+.chapter-moment-copy{position:absolute;left:20px;right:18px;bottom:19px;z-index:2;display:grid;gap:7px;color:white;}
+.chapter-moment-copy small{font-size:9px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:#f5bc72;}
+.chapter-moment-copy strong{font-family:"Space Grotesk",sans-serif;font-size:clamp(17px,2vw,23px);line-height:1.15;}
+.chapter-moment-copy em{display:flex;align-items:center;gap:5px;font-size:11px;font-style:normal;font-weight:700;color:rgba(255,255,255,.82);}
+.chapter-moment-1{min-height:390px;}
+.chapter-moment-2,.chapter-moment-3{min-height:390px;}
+.chapter-moments-empty{padding:35px;border:1px dashed #c9d4c8;border-radius:14px;color:var(--muted);font-size:13px;text-align:center;}
+@media(max-width:760px){.chapter-moments-grid{grid-template-columns:1fr 1fr;gap:12px;}.chapter-moment-card,.chapter-moment-1,.chapter-moment-2,.chapter-moment-3{min-height:260px;}.chapter-moment-1{grid-column:1/-1;min-height:340px;}}
+@media(max-width:480px){.chapter-moments-grid{grid-template-columns:1fr;}.chapter-moment-1,.chapter-moment-2,.chapter-moment-3{grid-column:auto;min-height:300px;}}
