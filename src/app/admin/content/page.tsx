@@ -4,7 +4,8 @@ import { ChangeEvent, FormEvent, useCallback, useEffect, useRef, useState } from
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Bell, FileText, Plus, Pencil, Trash2, Send, Archive, Bold, Italic, List, ListOrdered, Link2, ImagePlus, Eye, Code } from "lucide-react";
-import { createClient } from "@/lib/supabase";\nimport { contentMarkdownToHtml } from "@/lib/content-markdown";
+import { createClient } from "@/lib/supabase";
+import { contentMarkdownToHtml } from "@/lib/content-markdown";
 
 type Kind = "announcement" | "article";
 type Entry = { id:string; title:string; body:string; status:string; created_at:string; category?:string; is_pinned?:boolean; slug?:string; excerpt?:string; author_name?:string };
@@ -21,7 +22,11 @@ export default function ContentManagementPage() {
   const [loading,setLoading]=useState(true);
   const [saving,setSaving]=useState(false);
   const [error,setError]=useState("");
-  const [notice,setNotice]=useState("");\n  const [preview,setPreview]=useState(false);\n  const [uploading,setUploading]=useState(false);\n  const bodyRef=useRef<HTMLTextAreaElement>(null);\n  const imageInputRef=useRef<HTMLInputElement>(null);
+  const [notice,setNotice]=useState("");
+  const [preview,setPreview]=useState(false);
+  const [uploading,setUploading]=useState(false);
+  const bodyRef=useRef<HTMLTextAreaElement>(null);
+  const imageInputRef=useRef<HTMLInputElement>(null);
 
   const load=useCallback(async()=>{
     const db=createClient();
