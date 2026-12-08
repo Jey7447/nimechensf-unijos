@@ -35,7 +35,7 @@ export default function LoginPage() {
     <main className="auth-shell">
       <section className="auth-card">
         <Link href="/" className="auth-back">← Back to NIMechE-NSF</Link>
-        <div className="auth-mark auth-logo"><Image src="/images/nimeche-logo.png" alt="NIMechE-NSF emblem" width={64} height={64} priority /></div>
+        <div className="auth-mark auth-logo"><Image src="/images/nimeche-logo.png" alt="NIMechE-NSF emblem" width={76} height={76} priority /></div>
         <p className="auth-eyebrow">MEMBER & ADMIN PORTAL</p>
         <h1>Welcome <em>back.</em></h1>
         <p className="auth-intro">Sign in securely to access your NIMechE-NSF account and chapter services.</p>
