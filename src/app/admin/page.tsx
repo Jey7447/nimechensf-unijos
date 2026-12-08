@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { Activity, Bell, BookOpen, CalendarDays, Camera, ChevronRight, CircleUserRound, FileText, Image as ImageIcon, LogOut, RefreshCw, ShieldCheck, Users } from "lucide-react";
 import { createClient } from "@/lib/supabase";
@@ -95,7 +96,7 @@ export default function AdminPage() {
   return (
     <main className="admin-shell">
       <aside className="admin-sidebar">
-        <Link href="/" className="admin-brand"><span className="admin-brand-mark">N</span><span><strong>NIMechE-NSF</strong><small>UNIVERSITY OF JOS</small></span></Link>
+        <Link href="/" className="admin-brand"><span className="admin-brand-mark"><Image src="/images/nimeche-logo.png" alt="NIMechE-NSF emblem" width={48} height={48} priority /></span><span><strong>NIMechE-NSF</strong><small>UNIVERSITY OF JOS</small></span></Link>
         <p className="admin-nav-label">WORKSPACE</p>
         <a className="admin-nav active" href="#overview"><Activity size={17}/> Overview</a>
         <a className="admin-nav" href="#members"><Users size={17}/> Members <span>{stats.pendingMembers}</span></a>
