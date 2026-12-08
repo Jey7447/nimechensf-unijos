@@ -2,7 +2,8 @@
 import { useEffect,useState } from "react";
 import { InnerPage,PageCard } from "@/components/inner-page";
 import { Newspaper,Lightbulb,Wrench,GraduationCap,BookOpen } from "lucide-react";
-import { createClient } from "@/lib/supabase";\nimport { contentMarkdownFirstImage, contentMarkdownToText } from "@/lib/content-markdown";
+import { createClient } from "@/lib/supabase";
+import { contentMarkdownFirstImage, contentMarkdownToText } from "@/lib/content-markdown";
 type Article={id:string;title:string;slug:string;excerpt:string|null;body:string;author_name:string|null;published_at:string|null;created_at:string};
 const fallback:PageCard[]=[
 {title:"Engineering, explained",tag:"MAKE IT MAKE SENSE",description:"Accessible explainers about mechanical engineering ideas, tools and technologies.",icon:Wrench,tone:"mint"},
