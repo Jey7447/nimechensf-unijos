@@ -1,20 +1,12 @@
-import { InnerPage } from "@/components/inner-page";
-import { CalendarDays, Wrench, Users, Trophy } from "lucide-react";
-
-export default function EventsPage() {
-  return <InnerPage config={{
-    eyebrow:"WHAT'S ON",
-    title:"Make room for",accent:"something good.",
-    intro:"Keep up with chapter events, technical sessions, workshops, competitions, seminars and student activities.",
-    noteTitle:"Upcoming events",
-    note:"No event dates or venues have been supplied yet. The events feed will display verified event details, registration information and updates from the chapter once they are published.",
-    sectionTitle:"More than a date on a calendar",
-    sectionText:"Event listings can include the date, time, venue, organiser, description and registration instructions.",
-    cards:[
-      {title:"Technical sessions",tag:"LEARN",description:"Talks, demonstrations and sessions that connect classroom learning with practice.",icon:Wrench,tone:"mint"},
-      {title:"Community events",tag:"CONNECT",description:"Departmental gatherings and activities that bring students together.",icon:Users,tone:"peach"},
-      {title:"Competitions",tag:"CHALLENGE YOURSELF",description:"Design challenges, engineering competitions and opportunities to show what you can do.",icon:Trophy,tone:"lilac"},
-      {title:"Chapter calendar",tag:"PLAN AHEAD",description:"A clear view of upcoming activities and important association dates.",icon:CalendarDays,tone:"yellow"}
-    ]
-  }} />;
+"use client";
+import { useEffect,useState } from "react";
+import { InnerPage,PageCard } from "@/components/inner-page";
+import { CalendarDays,Wrench,Users,Trophy,MapPin,Clock } from "lucide-react";
+import { createClient } from "@/lib/supabase";
+type EventRow={id:string;title:string;description:string;venue:string|null;starts_at:string;ends_at:string|null;cover_image_url:string|null;registration_url:string|null};
+export default function EventsPage(){
+ const [items,setItems]=useState<EventRow[]>([]);const [loading,setLoading]=useState(true);
+ useEffect(()=>{let active=true;async function load(){const {data,error}=await createClient().from("events").select("id,title,description,venue,starts_at,ends_at,cover_image_url,registration_url").eq("status","published").order("starts_at",{ascending:true});if(active){if(!error)setItems((data??[]) as EventRow[]);setLoading(false);}}void load();return()=>{active=false;};},[]);
+ const cards:PageCard[]=items.map((event,index)=>({title:event.title,tag:new Date(event.starts_at).toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"}).toUpperCase(),description:event.description.slice(0,155)+(event.description.length>155?"…":""),icon:CalendarDays,tone:(["mint","peach","lilac","yellow"] as const)[index%4],href:"/events/"+event.id,action:"Event details"}));
+ return <InnerPage config={{eyebrow:"WHAT'S ON",title:"Make room for",accent:"something good.",intro:"Keep up with chapter events, technical sessions, workshops, competitions, seminars and student activities.",noteTitle:"Chapter calendar",note:loading?"Loading published events…":items.length?items.length+" published event"+(items.length===1?"":"s")+". Select an event for its full details, venue and registration information.":"No upcoming events have been published yet. Check back for chapter activities.",sectionTitle:items.length?"Published events":"More than a date on a calendar",sectionText:items.length?"Find the details and registration information for chapter activities.":"Event listings can include the date, time, venue, organiser, description and registration instructions.",cards:cards.length?cards:[{title:"Technical sessions",tag:"LEARN",description:"Talks, demonstrations and sessions that connect classroom learning with practice.",icon:Wrench,tone:"mint"},{title:"Community events",tag:"CONNECT",description:"Departmental gatherings and activities that bring students together.",icon:Users,tone:"peach"},{title:"Competitions",tag:"CHALLENGE YOURSELF",description:"Design challenges, engineering competitions and opportunities to show what you can do.",icon:Trophy,tone:"lilac"},{title:"Chapter calendar",tag:"PLAN AHEAD",description:"A clear view of upcoming activities and important association dates.",icon:CalendarDays,tone:"yellow"}],cta:{label:"Student portal",href:"/login"}}}/>;
 }
