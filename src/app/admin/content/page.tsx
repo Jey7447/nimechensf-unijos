@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Bell, FileText, Plus, Pencil, Trash2, Send, Archive, Bold, Italic, List, ListOrdered, Link2, ImagePlus, Eye, Code } from "lucide-react";
 import { createClient } from "@/lib/supabase";
-import { contentMarkdownToHtml } from "@/lib/content-markdown";
+import { contentMarkdownToHtml, contentMarkdownToText } from "@/lib/content-markdown";
 
 type Kind = "announcement" | "article";
 type Entry = { id:string; title:string; body:string; status:string; created_at:string; category?:string; is_pinned?:boolean; slug?:string; excerpt?:string; author_name?:string };
@@ -134,7 +134,7 @@ export default function ContentManagementPage() {
         </form>
       </section>
       <section className="content-list-panel"><div className="content-panel-heading"><div><span className="admin-kicker">CONTENT LIBRARY</span><h2>{kind==="announcement"?"All announcements":"All articles"}</h2></div><span className="content-total">{entries.length} entries</span></div>
-        {entries.length===0?<div className="content-empty">Nothing here yet. Create your first {kind} above.</div>:<div className="content-entry-list">{entries.map(entry=><article className="content-entry" key={entry.id}><div className="content-entry-main"><div className="content-entry-meta"><span className={"content-status status-"+entry.status}>{entry.status.replaceAll("_"," ")}</span>{entry.is_pinned&&<span className="content-pinned">Pinned</span>}<span>{new Date(entry.created_at).toLocaleDateString()}</span></div><h3>{entry.title}</h3><p>{entry.body.slice(0,150)}{entry.body.length>150?"…":""}</p></div><div className="content-entry-actions"><button title="Edit" onClick={()=>editEntry(entry)}><Pencil size={15}/> Edit</button>{entry.status!=="published"?<button title="Publish" onClick={()=>void setStatus(entry,"published")}><Send size={15}/> Publish</button>:<button title="Unpublish" onClick={()=>void setStatus(entry,"draft")}><Archive size={15}/> Unpublish</button>}<button className="content-delete" title="Delete" onClick={()=>void remove(entry)}><Trash2 size={15}/> Delete</button></div></article>)}</div>}
+        {entries.length===0?<div className="content-empty">Nothing here yet. Create your first {kind} above.</div>:<div className="content-entry-list">{entries.map(entry=><article className="content-entry" key={entry.id}><div className="content-entry-main"><div className="content-entry-meta"><span className={"content-status status-"+entry.status}>{entry.status.replaceAll("_"," ")}</span>{entry.is_pinned&&<span className="content-pinned">Pinned</span>}<span>{new Date(entry.created_at).toLocaleDateString()}</span></div><h3>{entry.title}</h3><p>{contentMarkdownToText(entry.body,150)}</p></div><div className="content-entry-actions"><button title="Edit" onClick={()=>editEntry(entry)}><Pencil size={15}/> Edit</button>{entry.status!=="published"?<button title="Publish" onClick={()=>void setStatus(entry,"published")}><Send size={15}/> Publish</button>:<button title="Unpublish" onClick={()=>void setStatus(entry,"draft")}><Archive size={15}/> Unpublish</button>}<button className="content-delete" title="Delete" onClick={()=>void remove(entry)}><Trash2 size={15}/> Delete</button></div></article>)}</div>}
       </section>
       <p className="content-admin-foot">Public pages only display content marked as published.</p>
     </div>
