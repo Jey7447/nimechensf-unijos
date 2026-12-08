@@ -24,7 +24,8 @@ export type PageConfig = {
   title: string;
   accent: string;
   intro: string;
-  note?: string;\n  noteHtml?: string;
+  note?: string;
+  noteHtml?: string;
   noteTitle?: string;
   cards?: PageCard[];
   sectionTitle?: string;
