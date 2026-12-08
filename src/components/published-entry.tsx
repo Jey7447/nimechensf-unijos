@@ -3,7 +3,8 @@ import { useEffect,useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { InnerPage } from "@/components/inner-page";
-import { createClient } from "@/lib/supabase";\nimport { contentMarkdownToHtml } from "@/lib/content-markdown";
+import { createClient } from "@/lib/supabase";
+import { contentMarkdownToHtml } from "@/lib/content-markdown";
 type PublishedRecord={id:string;title:string;body:string;category?:string;author_name?:string|null;published_at:string|null;created_at:string};
 export function PublishedEntry({kind}:{kind:"announcement"|"article"}){
  const params=useParams<{slug?:string;id?:string}>();const key=kind==="article"?params.slug:params.id;
