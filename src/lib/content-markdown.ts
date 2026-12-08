@@ -20,16 +20,14 @@ export function contentMarkdownToHtml(markdown:string){const lines=(markdown||""
 
 export function contentMarkdownToText(markdown:string,maxLength=180){
  const plain=(markdown||"")
-  .replace(/!\\[([^\\]]*)\\]\\((https?:\\/\\/[^\\s)]+)\\)/g,(_,alt)=>alt?alt+" [image]":"[image]")
-  .replace(/\\[([^\\]]+)\\]\\((https?:\\/\\/[^\\s)]+)\\)/g,"$1")
-  .replace(/^#{1,3}\\s+/gm,"")
-  .replace(/^>\\s?/gm,"")
-  .replace(/^\\s*[-*]\\s+/gm,"• ")
-  .replace(/^\\s*\\d+\\.\\s+/gm,"")
-  .replace(/\\*\\*(.*?)\\*\\*/g,"$1")
-  .replace(/(^|[^*])\\*(.*?)\\*/g,"$1$2")
-  .replace(/~~(.*?)~~/g,"$1")
-  .replace(/`([^`]+)`/g,"$1")
-  .replace(/\\s+/g," ").trim();
+  .split("\n").map(line=>{
+   const image=line.match(/!\[([^\]]*)\]\((https?:\/\/[^\s)]+)\)/);
+   if(image) line=line.replace(image[0],image[1] ? image[1]+" [image]" : "[image]");
+   line=line.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,"$1");
+   line=line.replace(/^#{1,3}\s+/,"").replace(/^>\s?/,"");
+   line=line.replace(/^\s*[-*]\s+/,"• ").replace(/^\s*\d+\.\s+/,"");
+   line=line.replace(/\*\*(.*?)\*\*/g,"$1").replace(/\*(.*?)\*/g,"$1").replace(/~~(.*?)~~/g,"$1");
+   return line;
+  }).join(" ").replace(/\s+/g," ").trim();
  return plain.length>maxLength?plain.slice(0,maxLength).trimEnd()+"…":plain;
 }
