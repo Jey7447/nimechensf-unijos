@@ -88,7 +88,7 @@ export default function AdminPage() {
         <a className="admin-nav" href="#stories"><BookOpen size={17}/> Story review <span>{stats.stories}</span></a>
         <Link className="admin-nav" href="/admin/content"><FileText size={17}/> Content management</Link>
         <Link className="admin-nav" href="/admin/events"><CalendarDays size={17}/> Events management</Link>
-        <a className="admin-nav" href="#media"><ImageIcon size={17}/> Media library</a>
+        <Link className="admin-nav" href="/admin/gallery"><ImageIcon size={17}/> Media library</Link>
         <div className="admin-sidebar-bottom"><div className="admin-user"><div className="admin-avatar">{email.slice(0,1).toUpperCase()}</div><div><strong>{email}</strong><small>{role}</small></div></div><button onClick={signOut} className="admin-signout"><LogOut size={16}/> Sign out</button></div>
       </aside>
       <section className="admin-main">
