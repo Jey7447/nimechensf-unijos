@@ -1,20 +1,7 @@
-import { InnerPage } from "@/components/inner-page";
-import { Camera, Images, Users, Wrench } from "lucide-react";
-
-export default function GalleryPage() {
-  return <InnerPage config={{
-    eyebrow:"LIFE IN THE DEPARTMENT",
-    title:"The moments",accent:"we keep.",
-    intro:"A visual record of our people, projects, workshops, events and everyday moments around the Mechanical Engineering community.",
-    noteTitle:"Photo collection coming together",
-    note:"The gallery will use photographs supplied or approved by the association. Albums can be organised by event, academic session and activity, with captions where useful.",
-    sectionTitle:"A window into our community",
-    sectionText:"We want the gallery to reflect real students, real work and real moments from the department.",
-    cards:[
-      {title:"Department life",tag:"OUR PEOPLE",description:"Student activities, everyday campus moments and community memories.",icon:Users,tone:"mint"},
-      {title:"Workshops and projects",tag:"HANDS ON",description:"Practical sessions, builds, experiments and engineering projects.",icon:Wrench,tone:"peach"},
-      {title:"Events and gatherings",tag:"TOGETHER",description:"Seminars, competitions, celebrations and chapter activities.",icon:Camera,tone:"lilac"},
-      {title:"Photo albums",tag:"BROWSE",description:"Curated collections organised by activity and academic session.",icon:Images,tone:"yellow"}
-    ]
-  }} />;
-}
+"use client";
+import {useEffect,useState} from "react";import Link from "next/link";import Image from "next/image";import {ArrowLeft,Camera,Images} from "lucide-react";import {createClient} from "@/lib/supabase";
+type Album={id:string;title:string;description:string|null;event_date:string|null};type Photo={id:string;album_id:string;image_url:string;caption:string|null;sort_order:number};
+export default function GalleryPage(){const[albums,setAlbums]=useState<Album[]>([]);const[photos,setPhotos]=useState<Photo[]>([]);const[loading,setLoading]=useState(true);const[error,setError]=useState("");const[active,setActive]=useState("all");
+useEffect(()=>{let alive=true;async function load(){const s=createClient();const{data:a,error:ae}=await s.from("gallery_albums").select("id,title,description,event_date").eq("is_published",true).order("event_date",{ascending:false});if(ae){if(alive){setError(ae.message);setLoading(false)}return}const rows=a??[];const{data:p,error:pe}=rows.length?await s.from("gallery_photos").select("id,album_id,image_url,caption,sort_order").in("album_id",rows.map(x=>x.id)).order("sort_order",{ascending:true}):{data:[],error:null};if(alive){if(pe)setError(pe.message);setAlbums(rows);setPhotos(p??[]);setLoading(false)}}void load();return()=>{alive=false}},[]);
+const visible=photos.filter(p=>active==="all"||p.album_id===active);
+return <main className="gallery-page"><header className="gallery-top"><Link href="/" className="gallery-back"><ArrowLeft size={16}/> Back to chapter home</Link><Link href="/admin/gallery" className="gallery-manage">Manage gallery ↗</Link></header><section className="gallery-hero"><div className="gallery-hero-inner"><span className="eyebrow eyebrow-orange">LIFE IN THE DEPARTMENT</span><h1>The moments <em>we keep.</em></h1><p>A visual record of our people, projects, workshops, events and everyday moments around the Mechanical Engineering community.</p><span className="gallery-hero-mark"><Camera size={24}/> NIMechE-NSF · UNIVERSITY OF JOS</span></div></section><section className="gallery-content"><div className="gallery-heading"><div><span className="eyebrow">CHAPTER ALBUMS</span><h2>Stories in photographs.</h2><p>Browse moments captured across our chapter activities.</p></div><span className="gallery-count"><Images size={17}/> {photos.length} photographs</span></div>{loading?<div className="gallery-empty">Loading the chapter albums…</div>:error?<div className="gallery-empty">We couldn't load the gallery just now. Please try again later.</div>:!albums.length?<div className="gallery-empty"><Camera size={30}/><h3>The gallery is being prepared.</h3><p>Approved chapter photographs will appear here soon.</p></div>:<><div className="gallery-filters"><button className={active==="all"?"selected":""} onClick={()=>setActive("all")}>All moments</button>{albums.map(a=><button key={a.id} className={active===a.id?"selected":""} onClick={()=>setActive(a.id)}>{a.title}</button>)}</div>{active==="all"?albums.map(a=>{const items=photos.filter(p=>p.album_id===a.id);return items.length?<section className="gallery-album" key={a.id}><div className="gallery-album-heading"><div><span className="eyebrow">{a.event_date?new Date(a.event_date+"T00:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}):"CHAPTER MOMENTS"}</span><h3>{a.title}</h3><p>{a.description}</p></div><span>{items.length} photos</span></div><div className="gallery-grid">{items.map(p=><figure key={p.id}><img src={p.image_url} alt={p.caption||a.title} loading="lazy"/>{p.caption&&<figcaption>{p.caption}</figcaption>}</figure>)}</div></section>:null}):<div className="gallery-grid">{visible.map(p=><figure key={p.id}><img src={p.image_url} alt={p.caption||"NIMechE-NSF chapter moment"} loading="lazy"/>{p.caption&&<figcaption>{p.caption}</figcaption>}</figure>)}</div>}</>}</section><footer className="gallery-footer"><Image src="/images/nimeche-logo.png" alt="" width={34} height={34}/><span>Engineering minds. Building tomorrow.</span></footer></main>}
