@@ -1,10 +1,10 @@
 "use client";
 
-import { FormEvent, useCallback, useEffect, useState } from "react";
+import { ChangeEvent, FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Bell, FileText, Plus, Pencil, Trash2, Send, Archive } from "lucide-react";
-import { createClient } from "@/lib/supabase";
+import { ArrowLeft, Bell, FileText, Plus, Pencil, Trash2, Send, Archive, Bold, Italic, List, ListOrdered, Link2, ImagePlus, Eye, Code } from "lucide-react";
+import { createClient } from "@/lib/supabase";\nimport { contentMarkdownToHtml } from "@/lib/content-markdown";
 
 type Kind = "announcement" | "article";
 type Entry = { id:string; title:string; body:string; status:string; created_at:string; category?:string; is_pinned?:boolean; slug?:string; excerpt?:string; author_name?:string };
@@ -21,7 +21,7 @@ export default function ContentManagementPage() {
   const [loading,setLoading]=useState(true);
   const [saving,setSaving]=useState(false);
   const [error,setError]=useState("");
-  const [notice,setNotice]=useState("");
+  const [notice,setNotice]=useState("");\n  const [preview,setPreview]=useState(false);\n  const [uploading,setUploading]=useState(false);\n  const bodyRef=useRef<HTMLTextAreaElement>(null);\n  const imageInputRef=useRef<HTMLInputElement>(null);
 
   const load=useCallback(async()=>{
     const db=createClient();
@@ -38,7 +38,7 @@ export default function ContentManagementPage() {
 
   useEffect(()=>{void load();},[load]);
 
-  function resetForm(){setForm(blank);setEditing(null);setNotice("");}
+  function resetForm(){setForm(blank);setEditing(null);setNotice("");setPreview(false);}
   function editEntry(entry:Entry){
     setEditing(entry.id);
     setForm({title:entry.title,body:entry.body,category:entry.category??"general",is_pinned:entry.is_pinned??false,excerpt:entry.excerpt??"",author_name:entry.author_name??""});
@@ -46,6 +46,8 @@ export default function ContentManagementPage() {
     window.scrollTo({top:0,behavior:"smooth"});
   }
 
+  function insertMarkup(before:string,after=before){const field=bodyRef.current;if(!field)return;const start=field.selectionStart,end=field.selectionEnd;const selected=form.body.slice(start,end)||"your text";const next=form.body.slice(0,start)+before+selected+after+form.body.slice(end);setForm({...form,body:next});requestAnimationFrame(()=>{field.focus();field.setSelectionRange(start+before.length,start+before.length+selected.length);});}
+  async function uploadImage(event:ChangeEvent<HTMLInputElement>){const file=event.target.files?.[0];event.target.value="";if(!file)return;if(!file.type.startsWith("image/")){setError("Choose an image file.");return;}if(file.size>5*1024*1024){setError("Images must be 5 MB or smaller.");return;}setUploading(true);setError("");try{const db=createClient();const safeName=file.name.toLowerCase().replace(/[^a-z0-9.-]+/g,"-");const path="content/"+kind+"/"+Date.now()+"-"+safeName;const {error:uploadError}=await db.storage.from("article-covers").upload(path,file,{contentType:file.type,upsert:false});if(uploadError)throw uploadError;const {data}=db.storage.from("article-covers").getPublicUrl(path);const alt=window.prompt("Briefly describe this image for accessibility:",file.name.replace(/\.[^.]+$/,""))||"Chapter image";const field=bodyRef.current;const start=field?.selectionStart??form.body.length;const end=field?.selectionEnd??form.body.length;const snippet="\n\n!["+alt.replace(/\]/g,"") +"]("+data.publicUrl+")\n\n";setForm(current=>({...current,body:current.body.slice(0,start)+snippet+current.body.slice(end)}));setNotice("Image uploaded and inserted into your content.");}catch(err){setError(err instanceof Error?err.message:"Image upload failed.");}finally{setUploading(false);}}
   async function save(event:FormEvent<HTMLFormElement>){
     event.preventDefault();setSaving(true);setError("");setNotice("");
     const db=createClient();
@@ -108,7 +110,21 @@ export default function ContentManagementPage() {
         <form className="content-editor-form" onSubmit={save}>
           <label>Title<input required maxLength={180} value={form.title} onChange={e=>setForm({...form,title:e.target.value})} placeholder={kind==="announcement"?"e.g. Departmental meeting notice":"e.g. Understanding thermodynamic systems"}/></label>
           {kind==="announcement"?<><label>Category<select value={form.category} onChange={e=>setForm({...form,category:e.target.value})}><option value="general">General</option><option value="academic">Academic</option><option value="events">Events</option><option value="dues">Dues and payments</option><option value="opportunity">Opportunities</option></select></label><label className="content-check"><input type="checkbox" checked={form.is_pinned} onChange={e=>setForm({...form,is_pinned:e.target.checked})}/> Pin this announcement</label></>:<><label>Short excerpt<textarea rows={2} value={form.excerpt} onChange={e=>setForm({...form,excerpt:e.target.value})} placeholder="A short introduction shown in article listings"/></label><label>Author name<input value={form.author_name} onChange={e=>setForm({...form,author_name:e.target.value})} placeholder="Optional display name"/></label></>}
-          <label>Content<textarea required rows={9} value={form.body} onChange={e=>setForm({...form,body:e.target.value})} placeholder="Write the full content here…"/></label>
+          <label>Content</label>
+          <div className="content-rich-toolbar" role="toolbar" aria-label="Content formatting">
+            <button type="button" title="Bold" onClick={()=>insertMarkup("**")}><Bold size={16}/></button>
+            <button type="button" title="Italic" onClick={()=>insertMarkup("*")}><Italic size={16}/></button>
+            <button type="button" title="Heading" onClick={()=>insertMarkup("### ","")}><Code size={16}/><span>Heading</span></button>
+            <button type="button" title="Bulleted list" onClick={()=>insertMarkup("- ","")}><List size={16}/></button>
+            <button type="button" title="Numbered list" onClick={()=>insertMarkup("1. ","")}><ListOrdered size={16}/></button>
+            <button type="button" title="Insert link" onClick={()=>{const url=window.prompt("Paste the full https:// link");if(url&&/^https?:\/\//i.test(url))insertMarkup("[","]("+url+")");else if(url)setError("Please use a valid http or https link.");}}><Link2 size={16}/></button>
+            <button type="button" title="Upload image" onClick={()=>imageInputRef.current?.click()} disabled={uploading}><ImagePlus size={16}/><span>{uploading?"Uploading…":"Image"}</span></button>
+            <span className="content-toolbar-spacer"/>
+            <button type="button" className={preview?"active":""} onClick={()=>setPreview(!preview)}><Eye size={16}/><span>{preview?"Edit":"Preview"}</span></button>
+          </div>
+          <input ref={imageInputRef} type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden onChange={uploadImage}/>
+          {preview?<div className="content-rich-preview"><div className="content-preview-label">PREVIEW · {kind==="announcement"?"ANNOUNCEMENT":"ARTICLE"}</div><h2>{form.title||"Your title will appear here"}</h2><div className="rich-content-body" dangerouslySetInnerHTML={{__html:contentMarkdownToHtml(form.body||"Your content preview will appear here.")}}/></div>:<textarea ref={bodyRef} className="content-rich-textarea" required rows={12} value={form.body} onChange={e=>setForm({...form,body:e.target.value})} placeholder={"Write your content here…\n\nUse the toolbar to format text, add links and upload images."}/>}
+          <p className="content-editor-hint">Formatting is saved with your content. Images are uploaded to the public chapter media bucket (5 MB maximum).</p>
           <div className="content-form-actions"><button className="content-save" disabled={saving}>{saving?"Saving…":editing?"Save changes":"Save as draft"}</button>{editing&&<button type="button" className="content-cancel" onClick={resetForm}>Cancel edit</button>}</div>
         </form>
       </section>
