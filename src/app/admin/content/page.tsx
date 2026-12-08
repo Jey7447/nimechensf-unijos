@@ -51,8 +51,26 @@ export default function ContentManagementPage() {
     window.scrollTo({top:0,behavior:"smooth"});
   }
 
-  function insertMarkup(before:string,after=before){const field=bodyRef.current;if(!field)return;const start=field.selectionStart,end=field.selectionEnd;const selected=form.body.slice(start,end)||"your text";const next=form.body.slice(0,start)+before+selected+after+form.body.slice(end);setForm({...form,body:next});requestAnimationFrame(()=>{field.focus();field.setSelectionRange(start+before.length,start+before.length+selected.length);});}
-  async function uploadImage(event:ChangeEvent<HTMLInputElement>){const file=event.target.files?.[0];event.target.value="";if(!file)return;if(!file.type.startsWith("image/")){setError("Choose an image file.");return;}if(file.size>5*1024*1024){setError("Images must be 5 MB or smaller.");return;}setUploading(true);setError("");try{const db=createClient();const safeName=file.name.toLowerCase().replace(/[^a-z0-9.-]+/g,"-");const path="content/"+kind+"/"+Date.now()+"-"+safeName;const {error:uploadError}=await db.storage.from("article-covers").upload(path,file,{contentType:file.type,upsert:false});if(uploadError)throw uploadError;const {data}=db.storage.from("article-covers").getPublicUrl(path);const alt=window.prompt("Briefly describe this image for accessibility:",file.name.replace(/\.[^.]+$/,""))||"Chapter image";const field=bodyRef.current;const start=field?.selectionStart??form.body.length;const end=field?.selectionEnd??form.body.length;const snippet="\n\n!["+alt.replace(/\]/g,"") +"]("+data.publicUrl+")\n\n";setForm(current=>({...current,body:current.body.slice(0,start)+snippet+current.body.slice(end)}));setNotice("Image uploaded and inserted into your content.");}catch(err){setError(err instanceof Error?err.message:"Image upload failed.");}finally{setUploading(false);}}
+  function restoreEditorPosition(field:HTMLTextAreaElement,selectionStart:number,selectionEnd:number,scrollTop:number,pageTop:number){
+  requestAnimationFrame(()=>{field.focus({preventScroll:true});field.setSelectionRange(selectionStart,selectionEnd);field.scrollTop=scrollTop;window.scrollTo({top:pageTop,left:0,behavior:"auto"});});
+ }
+ function insertMarkup(before:string,after=before){
+  const field=bodyRef.current;if(!field)return;
+  const start=field.selectionStart,end=field.selectionEnd,scrollTop=field.scrollTop,pageTop=window.scrollY;
+  const selected=form.body.slice(start,end)||"your text";
+  const next=form.body.slice(0,start)+before+selected+after+form.body.slice(end);
+  setForm(current=>({...current,body:next}));
+  restoreEditorPosition(field,start+before.length,start+before.length+selected.length,scrollTop,pageTop);
+ }
+ function insertLinePrefix(prefix:string){
+  const field=bodyRef.current;if(!field)return;
+  const start=field.selectionStart,end=field.selectionEnd,scrollTop=field.scrollTop,pageTop=window.scrollY;
+  const lineStart=form.body.lastIndexOf("\\n",Math.max(0,start-1))+1;
+  const next=form.body.slice(0,lineStart)+prefix+form.body.slice(lineStart);
+  setForm(current=>({...current,body:next}));
+  restoreEditorPosition(field,start+prefix.length,end+prefix.length,scrollTop,pageTop);
+ }
+  async function uploadImage(event:ChangeEvent<HTMLInputElement>){const file=event.target.files?.[0];event.target.value="";if(!file)return;if(!file.type.startsWith("image/")){setError("Choose an image file.");return;}if(file.size>5*1024*1024){setError("Images must be 5 MB or smaller.");return;}setUploading(true);setError("");try{const db=createClient();const safeName=file.name.toLowerCase().replace(/[^a-z0-9.-]+/g,"-");const path="content/"+kind+"/"+Date.now()+"-"+safeName;const {error:uploadError}=await db.storage.from("article-covers").upload(path,file,{contentType:file.type,upsert:false});if(uploadError)throw uploadError;const {data}=db.storage.from("article-covers").getPublicUrl(path);const alt=window.prompt("Briefly describe this image for accessibility:",file.name.replace(/\.[^.]+$/,""))||"Chapter image";const field=bodyRef.current;const start=field?.selectionStart??form.body.length;const end=field?.selectionEnd??form.body.length;const scrollTop=field?.scrollTop??0;const pageTop=window.scrollY;const snippet="\n\n!["+alt.replace(/\]/g,"") +"]("+data.publicUrl+")\n\n";setForm(current=>({...current,body:current.body.slice(0,start)+snippet+current.body.slice(end)}));if(field)restoreEditorPosition(field,start+snippet.length,start+snippet.length,scrollTop,pageTop);setNotice("Image uploaded and inserted into your content.");}catch(err){setError(err instanceof Error?err.message:"Image upload failed.");}finally{setUploading(false);}}
   async function save(event:FormEvent<HTMLFormElement>){
     event.preventDefault();setSaving(true);setError("");setNotice("");
     const db=createClient();
@@ -119,9 +137,9 @@ export default function ContentManagementPage() {
           <div className="content-rich-toolbar" role="toolbar" aria-label="Content formatting">
             <button type="button" title="Bold" onClick={()=>insertMarkup("**")}><Bold size={16}/></button>
             <button type="button" title="Italic" onClick={()=>insertMarkup("*")}><Italic size={16}/></button>
-            <button type="button" title="Heading" onClick={()=>insertMarkup("### ","")}><Code size={16}/><span>Heading</span></button>
-            <button type="button" title="Bulleted list" onClick={()=>insertMarkup("- ","")}><List size={16}/></button>
-            <button type="button" title="Numbered list" onClick={()=>insertMarkup("1. ","")}><ListOrdered size={16}/></button>
+            <button type="button" title="Heading" onClick={()=>insertLinePrefix("### ")}><Code size={16}/><span>Heading</span></button>
+            <button type="button" title="Bulleted list" onClick={()=>insertLinePrefix("- ")}><List size={16}/></button>
+            <button type="button" title="Numbered list" onClick={()=>insertLinePrefix("1. ")}><ListOrdered size={16}/></button>
             <button type="button" title="Insert link" onClick={()=>{const url=window.prompt("Paste the full https:// link");if(url&&/^https?:\/\//i.test(url))insertMarkup("[","]("+url+")");else if(url)setError("Please use a valid http or https link.");}}><Link2 size={16}/></button>
             <button type="button" title="Upload image" onClick={()=>imageInputRef.current?.click()} disabled={uploading}><ImagePlus size={16}/><span>{uploading?"Uploading…":"Image"}</span></button>
             <span className="content-toolbar-spacer"/>
