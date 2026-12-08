@@ -8,6 +8,7 @@ import {
 
 const navigation = [
   { label: "Academics", href: "/academics" },
+  { label: "Lecturers", href: "/lecturers" },
   { label: "Stories", href: "/stories" },
   { label: "Journal", href: "/articles" },
   { label: "Events", href: "/events" },
@@ -161,7 +162,7 @@ export default function Home() {
           <div className="footer-brand"><Brand footer /><span>Engineering minds. Building tomorrow.</span><p>A student community with ideas, energy and room to grow.</p></div>
           <div><h4>Explore</h4>{navigation.map((item) => <Link key={item.label} href={item.href}>{item.label}</Link>)}</div>
           <div><h4>Student services</h4><Link href="/academics">Academic resources</Link><Link href="/student/payments">Pay departmental dues</Link><Link href="/login">Student login</Link><Link href="/stories">Share your story</Link></div>
-          <div><h4>Community</h4><Link href="/events">Events</Link><Link href="/gallery">Gallery</Link><Link href="/executives">Executive council</Link><Link href="/contact">Contact us</Link></div>
+          <div><h4>Community</h4><Link href="/events">Events</Link><Link href="/gallery">Gallery</Link><Link href="/executives">Executive council</Link><Link href="/lecturers">Lecturers</Link><Link href="/contact">Contact us</Link></div>
         </div>
         <div className="container footer-bottom"><span>© {new Date().getFullYear()} NIMechE-NSF University of Jos Chapter.</span><span>Made with curiosity in Jos. <span className="footer-star">✳</span></span></div>
       </footer>
