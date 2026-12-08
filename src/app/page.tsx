@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { LiveAnnouncementStack,LiveEventBoard,LiveJournalPreview } from "@/components/live-home-content";
+import { LiveAnnouncementStack,LiveEventBoard,LiveJournalPreview,LiveChapterMoments } from "@/components/live-home-content";
 import Link from "next/link";
 import {
   ArrowRight, ArrowUpRight, BookOpen, CalendarDays, ChevronRight,
@@ -108,30 +108,38 @@ export default function Home() {
         </div>
       </section>
 
+
+      <section className="section chapter-moments-section">
+        <div className="container">
+          <div className="section-heading"><div><span className="eyebrow">02 / THE CHAPTER, IN MOTION</span><h2>Good people.<br /><span>Real moments.</span></h2><p>From industry visits to chapter celebrations, here's a glimpse of the people and experiences shaping our community.</p></div><Link href="/gallery" className="text-link">Explore the gallery <ArrowUpRight size={17} /></Link></div>
+          <LiveChapterMoments />
+        </div>
+      </section>
+
       <section className="section announcement-section">
         <div className="container announcement-grid">
-          <div className="announcement-intro"><span className="eyebrow eyebrow-orange">02 / THE NOTICEBOARD</span><h2>Heard it<br />here <span>first.</span></h2><p>Deadlines, department news, opportunities and notes from your executive council. The important stuff, without the corridor hunt.</p><Link href="/announcements" className="text-link">All updates <ArrowUpRight size={17} /></Link><span className="notice-doodle">PIN<br />THIS!</span></div>
+          <div className="announcement-intro"><span className="eyebrow eyebrow-orange">03 / THE NOTICEBOARD</span><h2>Heard it<br />here <span>first.</span></h2><p>Deadlines, department news, opportunities and notes from your executive council. The important stuff, without the corridor hunt.</p><Link href="/announcements" className="text-link">All updates <ArrowUpRight size={17} /></Link><span className="notice-doodle">PIN<br />THIS!</span></div>
           <LiveAnnouncementStack />
         </div>
       </section>
 
       <section className="section events-section">
         <div className="container">
-          <div className="section-heading"><div><span className="eyebrow">03 / OUT OF THE CLASSROOM</span><h2>Put it on<br /><span>the calendar.</span></h2><p>Workshops, hangouts, seminars, competitions and the moments that make campus feel like a community.</p></div><Link href="/events" className="text-link">All events <ArrowUpRight size={17} /></Link></div>
+          <div className="section-heading"><div><span className="eyebrow">04 / OUT OF THE CLASSROOM</span><h2>Put it on<br /><span>the calendar.</span></h2><p>Workshops, hangouts, seminars, competitions and the moments that make campus feel like a community.</p></div><Link href="/events" className="text-link">All events <ArrowUpRight size={17} /></Link></div>
           <LiveEventBoard />
         </div>
       </section>
 
       <section className="section journal-section">
         <div className="container">
-          <div className="section-heading"><div><span className="eyebrow">04 / THE THINKING CORNER</span><h2>Fresh off <span>the press.</span></h2><p>Ideas, explainers, student perspectives and engineering stories worth passing around.</p></div><Link href="/articles" className="text-link">Read the journal <ArrowUpRight size={17} /></Link></div>
+          <div className="section-heading"><div><span className="eyebrow">05 / THE THINKING CORNER</span><h2>Fresh off <span>the press.</span></h2><p>Ideas, explainers, student perspectives and engineering stories worth passing around.</p></div><Link href="/articles" className="text-link">Read the journal <ArrowUpRight size={17} /></Link></div>
           <LiveJournalPreview />
         </div>
       </section>
 
       <section className="section voices-section">
         <div className="container voices-grid">
-          <div className="voices-copy"><span className="eyebrow eyebrow-orange">05 / NO GATEKEEPING</span><h2>Pass the mic.<br /><span>Tell your story.</span></h2><p>First workshop nerves. A project that finally worked. A lecturer quote you will never forget. Share a short story, anonymously or with your name. The team reviews submissions before they go live.</p><Link href="/stories" className="button button-orange">Explore MechE Voices <ArrowRight size={17} /></Link></div>
+          <div className="voices-copy"><span className="eyebrow eyebrow-orange">06 / NO GATEKEEPING</span><h2>Pass the mic.<br /><span>Tell your story.</span></h2><p>First workshop nerves. A project that finally worked. A lecturer quote you will never forget. Share a short story, anonymously or with your name. The team reviews submissions before they go live.</p><Link href="/stories" className="button button-orange">Explore MechE Voices <ArrowRight size={17} /></Link></div>
           <div className="voices-art"><div className="voice-paper"><Quote size={34} /><span>THIS ONE<br />IS YOURS.</span><small>STUDENT STORIES / UNIJOS</small></div><div className="voice-burst">YOUR<br />VOICE<br />MATTERS!</div><div className="voice-caption">REAL PEOPLE. REAL EXPERIENCES. OUR DEPARTMENT.</div></div>
         </div>
       </section>
@@ -139,7 +147,7 @@ export default function Home() {
       <section className="section president-section">
         <div className="container president-grid">
           <div className="president-image-placeholder"><Users size={58} /><span>YOUR EXECUTIVE COUNCIL</span><small>PORTRAITS COMING SOON</small></div>
-          <div className="president-copy"><span className="eyebrow">06 / FROM THE EXECUTIVE DESK</span><h2>A chapter is only as strong as its <span>people.</span></h2><p>Meet the students working behind the scenes, hear directly from the president and keep up with what your executives are building.</p><Link href="/executives" className="text-link">Meet the people <ArrowUpRight size={17} /></Link></div>
+          <div className="president-copy"><span className="eyebrow">07 / FROM THE EXECUTIVE DESK</span><h2>A chapter is only as strong as its <span>people.</span></h2><p>Meet the students working behind the scenes, hear directly from the president and keep up with what your executives are building.</p><Link href="/executives" className="text-link">Meet the people <ArrowUpRight size={17} /></Link></div>
         </div>
       </section>
 
