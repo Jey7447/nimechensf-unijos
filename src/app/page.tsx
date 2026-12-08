@@ -111,7 +111,7 @@ export default function Home() {
 
       <section className="section chapter-moments-section">
         <div className="container">
-          <div className="section-heading"><div><span className="eyebrow">02 / THE CHAPTER, IN MOTION</span><h2>Good people.<br /><span>Real moments.</span></h2><p>From industry visits to chapter celebrations, here's a glimpse of the people and experiences shaping our community.</p></div><Link href="/gallery" className="text-link">Explore the gallery <ArrowUpRight size={17} /></Link></div>
+          <div className="section-heading"><div><span className="eyebrow">02 / THE CHAPTER, IN MOTION</span><h2>Good people.<br /><span>Real moments.</span></h2><p>From industry visits to chapter celebrations, here&apos;s a glimpse of the people and experiences shaping our community.</p></div><Link href="/gallery" className="text-link">Explore the gallery <ArrowUpRight size={17} /></Link></div>
           <LiveChapterMoments />
         </div>
       </section>
