@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
+import { SiteHeader } from "@/components/site-header";
 import {
   ArrowRight, ArrowUpRight, BookOpen, CalendarDays, Camera, CheckCircle2,
   ChevronRight, CircleHelp, FileText, GraduationCap, Images, Info, Mail,
@@ -41,20 +42,9 @@ export function InnerPage({ config }: { config: PageConfig }) {
   const cards = config.cards ?? [];
   const hasNoteContent = Boolean(config.note || config.noteHtml);
   return (
-    <main className="inner-page">
-      <header className="site-header">
-        <div className="container nav-inner">
-          <Link href="/" className="brand" aria-label="NIMechE-NSF home">
-            <Image src="/images/nimeche-logo.png" alt="" width={48} height={48} className="brand-logo" />
-            <span className="brand-copy"><strong>NIMechE-NSF</strong><small>UNIVERSITY OF JOS CHAPTER</small></span>
-          </Link>
-          <nav className="desktop-nav" aria-label="Main navigation">
-            <Link href="/academics">Academics</Link><Link href="/lecturers">Lecturers</Link><Link href="/stories">Stories</Link><Link href="/events">Events</Link><Link href="/about">The chapter</Link>
-          </nav>
-          <div className="nav-actions"><Link href="/login" className="login-link">Student login</Link><Link href="/student/payments" className="button button-orange button-small">Pay dues <ArrowUpRight size={15}/></Link></div>
-          <details className="mobile-nav"><summary aria-label="Open navigation">☰</summary><nav><Link href="/academics">Academics</Link><Link href="/lecturers">Lecturers</Link><Link href="/stories">Stories</Link><Link href="/events">Events</Link><Link href="/about">The chapter</Link><Link href="/login">Student login</Link></nav></details>
-        </div>
-      </header>
+    <main id="main-content" className="inner-page">
+      <a className="skip-link" href="#main-content">Skip to content</a>
+      <SiteHeader />
 
       <section className="inner-hero">
         <div className="inner-hero-orbit" aria-hidden="true"><Cog /></div>
