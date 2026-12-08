@@ -66,7 +66,6 @@ function Brand({ footer = false }: { footer?: boolean }) {
         height={footer ? 62 : 52}
         priority={!footer}
         className="brand-logo"
-        onError={() => undefined}
       />
       <span className="brand-copy">
         <strong>NIMechE-NSF</strong>
