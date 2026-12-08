@@ -1,7 +1,8 @@
 "use client";
 import {useEffect,useState} from "react";import Link from "next/link";import Image from "next/image";import {ArrowLeft,Camera,Images} from "lucide-react";import {createClient} from "@/lib/supabase";
 type Album={id:string;title:string;description:string|null;event_date:string|null};type Photo={id:string;album_id:string;image_url:string;caption:string|null;sort_order:number};
-const ROTATED_PHOTO_IDS=new Set(["78f7c9fb-0f5c-41e9-bbb0-cf366fc383fa","cf61d0fd-146b-4edd-822d-003fb4c24eae","857c87fe-fdb5-482e-b70e-df27791ccc5b","3af9d9e7-8e14-45fb-a163-09fc828c5885"]);\nconst UPSIDE_DOWN_PHOTO_IDS=new Set(["857c87fe-fdb5-482e-b70e-df27791ccc5b"]);
+const ROTATED_PHOTO_IDS=new Set(["78f7c9fb-0f5c-41e9-bbb0-cf366fc383fa","cf61d0fd-146b-4edd-822d-003fb4c24eae","857c87fe-fdb5-482e-b70e-df27791ccc5b","3af9d9e7-8e14-45fb-a163-09fc828c5885"]);
+const UPSIDE_DOWN_PHOTO_IDS=new Set(["857c87fe-fdb5-482e-b70e-df27791ccc5b"]);
 export default function GalleryPage(){const[albums,setAlbums]=useState<Album[]>([]);const[photos,setPhotos]=useState<Photo[]>([]);const[loading,setLoading]=useState(true);const[error,setError]=useState("");const[active,setActive]=useState("all");
 useEffect(()=>{let alive=true;async function load(){const s=createClient();const{data:a,error:ae}=await s.from("gallery_albums").select("id,title,description,event_date").eq("is_published",true).order("event_date",{ascending:false});if(ae){if(alive){setError(ae.message);setLoading(false)}return}const rows=a??[];const{data:p,error:pe}=rows.length?await s.from("gallery_photos").select("id,album_id,image_url,caption,sort_order").in("album_id",rows.map(x=>x.id)).order("sort_order",{ascending:true}):{data:[],error:null};if(alive){if(pe)setError(pe.message);setAlbums(rows);setPhotos(p??[]);setLoading(false)}}void load();return()=>{alive=false}},[]);
 const visible=photos.filter(p=>active==="all"||p.album_id===active);
