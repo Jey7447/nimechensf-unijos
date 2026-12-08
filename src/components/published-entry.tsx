@@ -1,6 +1,5 @@
 "use client";
 import { useEffect,useState } from "react";
-import Link from "next/link";
 import { useParams } from "next/navigation";
 import { InnerPage } from "@/components/inner-page";
 import { createClient } from "@/lib/supabase";
