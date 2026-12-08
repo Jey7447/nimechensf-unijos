@@ -5,11 +5,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Bell, FileText, Plus, Pencil, Trash2, Send, Archive, Bold, Italic, List, ListOrdered, Link2, ImagePlus, Eye, Code } from "lucide-react";
 import { createClient } from "@/lib/supabase";
-import { contentMarkdownToHtml, contentMarkdownToText } from "@/lib/content-markdown";
+import { contentMarkdownFirstImage, contentMarkdownToHtml, contentMarkdownToText } from "@/lib/content-markdown";
 
 type Kind = "announcement" | "article";
-type Entry = { id:string; title:string; body:string; status:string; created_at:string; category?:string; is_pinned?:boolean; slug?:string; excerpt?:string; author_name?:string };
-const blank = { title:"", body:"", category:"general", is_pinned:false, excerpt:"", author_name:"" };
+type Entry = { id:string; title:string; body:string; status:string; created_at:string; category?:string; is_pinned?:boolean; slug?:string; excerpt?:string; author_name?:string; cover_image_url?:string|null };
+const blank = { title:"", body:"", category:"general", is_pinned:false, excerpt:"", author_name:"", coverImageUrl:"" };
 const slugify = (value:string) => value.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 
 export default function ContentManagementPage() {
@@ -46,7 +46,7 @@ export default function ContentManagementPage() {
   function resetForm(){setForm(blank);setEditing(null);setNotice("");setPreview(false);}
   function editEntry(entry:Entry){
     setEditing(entry.id);
-    setForm({title:entry.title,body:entry.body,category:entry.category??"general",is_pinned:entry.is_pinned??false,excerpt:entry.excerpt??"",author_name:entry.author_name??""});
+    setForm({title:entry.title,body:entry.body,category:entry.category??"general",is_pinned:entry.is_pinned??false,excerpt:entry.excerpt??"",author_name:entry.author_name??"",coverImageUrl:entry.cover_image_url??""});
     setNotice("");
     window.scrollTo({top:0,behavior:"smooth"});
   }
@@ -70,7 +70,7 @@ export default function ContentManagementPage() {
   setForm(current=>({...current,body:next}));
   restoreEditorPosition(field,start+prefix.length,end+prefix.length,scrollTop,pageTop);
  }
-  async function uploadImage(event:ChangeEvent<HTMLInputElement>){const file=event.target.files?.[0];event.target.value="";if(!file)return;if(!file.type.startsWith("image/")){setError("Choose an image file.");return;}if(file.size>5*1024*1024){setError("Images must be 5 MB or smaller.");return;}setUploading(true);setError("");try{const db=createClient();const safeName=file.name.toLowerCase().replace(/[^a-z0-9.-]+/g,"-");const path="content/"+kind+"/"+Date.now()+"-"+safeName;const {error:uploadError}=await db.storage.from("article-covers").upload(path,file,{contentType:file.type,upsert:false});if(uploadError)throw uploadError;const {data}=db.storage.from("article-covers").getPublicUrl(path);const alt=window.prompt("Briefly describe this image for accessibility:",file.name.replace(/\.[^.]+$/,""))||"Chapter image";const field=bodyRef.current;const start=field?.selectionStart??form.body.length;const end=field?.selectionEnd??form.body.length;const scrollTop=field?.scrollTop??0;const pageTop=window.scrollY;const snippet="\n\n!["+alt.replace(/\]/g,"") +"]("+data.publicUrl+")\n\n";setForm(current=>({...current,body:current.body.slice(0,start)+snippet+current.body.slice(end)}));if(field)restoreEditorPosition(field,start+snippet.length,start+snippet.length,scrollTop,pageTop);setNotice("Image uploaded and inserted into your content.");}catch(err){setError(err instanceof Error?err.message:"Image upload failed.");}finally{setUploading(false);}}
+  async function uploadImage(event:ChangeEvent<HTMLInputElement>){const file=event.target.files?.[0];event.target.value="";if(!file)return;if(!file.type.startsWith("image/")){setError("Choose an image file.");return;}if(file.size>5*1024*1024){setError("Images must be 5 MB or smaller.");return;}setUploading(true);setError("");try{const db=createClient();const safeName=file.name.toLowerCase().replace(/[^a-z0-9.-]+/g,"-");const path="content/"+kind+"/"+Date.now()+"-"+safeName;const {error:uploadError}=await db.storage.from("article-covers").upload(path,file,{contentType:file.type,upsert:false});if(uploadError)throw uploadError;const {data}=db.storage.from("article-covers").getPublicUrl(path);const alt=window.prompt("Briefly describe this image for accessibility:",file.name.replace(/\.[^.]+$/,""))||"Chapter image";const field=bodyRef.current;const start=field?.selectionStart??form.body.length;const end=field?.selectionEnd??form.body.length;const scrollTop=field?.scrollTop??0;const pageTop=window.scrollY;const snippet="\n\n!["+alt.replace(/\]/g,"") +"]("+data.publicUrl+")\n\n";setForm(current=>({...current,body:current.body.slice(0,start)+snippet+current.body.slice(end),coverImageUrl:kind==="article"?(current.coverImageUrl||data.publicUrl):current.coverImageUrl}));if(field)restoreEditorPosition(field,start+snippet.length,start+snippet.length,scrollTop,pageTop);setNotice("Image uploaded and inserted into your content.");}catch(err){setError(err instanceof Error?err.message:"Image upload failed.");}finally{setUploading(false);}}
   async function save(event:FormEvent<HTMLFormElement>){
     event.preventDefault();setSaving(true);setError("");setNotice("");
     const db=createClient();
@@ -89,7 +89,7 @@ export default function ContentManagementPage() {
         saveError = error;
       }
     } else {
-      const payload = {title:form.title.trim(),slug:slugify(form.title),body:form.body.trim(),excerpt:form.excerpt.trim()||null,author_name:form.author_name.trim()||null,author_id:user.id,updated_at:now};
+      const payload = {title:form.title.trim(),slug:slugify(form.title),body:form.body.trim(),excerpt:form.excerpt.trim()||null,author_name:form.author_name.trim()||null,cover_image_url:form.coverImageUrl||contentMarkdownFirstImage(form.body)?.url||null,author_id:user.id,updated_at:now};
       if (editing) {
         const {error} = await db.from("articles").update(payload).eq("id",editing);
         saveError = error;
