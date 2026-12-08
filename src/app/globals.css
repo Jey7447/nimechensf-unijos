@@ -810,3 +810,48 @@ a.inner-card:hover { transform: translateY(-6px) rotate(-.5deg); box-shadow: 0 1
 .chapter-moments-empty{padding:35px;border:1px dashed #c9d4c8;border-radius:14px;color:var(--muted);font-size:13px;text-align:center;}
 @media(max-width:760px){.chapter-moments-grid{grid-template-columns:1fr 1fr;gap:12px;}.chapter-moment-card,.chapter-moment-1,.chapter-moment-2,.chapter-moment-3{min-height:260px;}.chapter-moment-1{grid-column:1/-1;min-height:340px;}}
 @media(max-width:480px){.chapter-moments-grid{grid-template-columns:1fr;}.chapter-moment-1,.chapter-moment-2,.chapter-moment-3{grid-column:auto;min-height:300px;}}
+
+
+/* Shared navigation and keyboard-accessibility refinements */
+html { scroll-padding-top: 100px; }
+.skip-link {
+  position: fixed;
+  z-index: 1000;
+  top: 12px;
+  left: 12px;
+  padding: 12px 16px;
+  border: 2px solid var(--green-dark);
+  border-radius: 8px;
+  color: #fff;
+  background: var(--green);
+  font-size: 13px;
+  font-weight: 800;
+  transform: translateY(-160%);
+  transition: transform .18s ease;
+}
+.skip-link:focus { transform: translateY(0); }
+:where(a,button,summary,input,select,textarea,[tabindex]):focus-visible {
+  outline: 3px solid var(--orange);
+  outline-offset: 4px;
+}
+.mobile-nav summary {
+  min-width: 44px;
+  min-height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+}
+.mobile-nav nav a {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+.desktop-nav a,
+.login-link {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+@media (prefers-reduced-motion: reduce) {
+  .skip-link { transition: none; }
+}
