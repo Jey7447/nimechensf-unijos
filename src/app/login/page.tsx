@@ -1,20 +1,54 @@
-import { InnerPage } from "@/components/inner-page";
-import { ShieldCheck, UserRound, Wallet } from "lucide-react";
+"use client";
+
+import { FormEvent, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { ArrowRight, Eye, EyeOff, LockKeyhole, Mail } from "lucide-react";
+import { createClient } from "@/lib/supabase";
 
 export default function LoginPage() {
-  return <InnerPage config={{
-    eyebrow:"STUDENT PORTAL",
-    title:"Welcome",accent:"back.",
-    intro:"Sign in to access your student information, departmental dues and member services.",
-    noteTitle:"Student sign-in is being connected",
-    note:"The authentication form will be enabled when the Supabase project and student account flow are configured. If you have not registered on the platform yet, create your student record first.",
-    sectionTitle:"Your student space will bring together",
-    sectionText:"A personal area for essential chapter services, with access based on your student account.",
-    cards:[
-      {title:"Your student profile",tag:"YOUR DETAILS",description:"Your matriculation number, name and current academic level.",icon:UserRound,tone:"mint"},
-      {title:"Dues and receipts",tag:"PAYMENTS",description:"See your sessional dues status and payment history.",icon:Wallet,tone:"peach"},
-      {title:"Account security",tag:"PRIVATE ACCESS",description:"A secure sign-in experience for registered students.",icon:ShieldCheck,tone:"lilac"}
-    ],
-    cta:{label:"Create a student account",href:"/register"}
-  }} />;
+  const router = useRouter();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setLoading(true);
+    setError("");
+    try {
+      const supabase = createClient();
+      const { error: signInError } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+      if (signInError) { setError(signInError.message); setLoading(false); return; }
+      router.push("/admin");
+      router.refresh();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to sign in right now.");
+      setLoading(false);
+    }
+  }
+
+  return (
+    <main className="auth-shell">
+      <section className="auth-card">
+        <Link href="/" className="auth-back">← Back to NIMechE-NSF</Link>
+        <div className="auth-mark">N<span>·</span></div>
+        <p className="auth-eyebrow">MEMBER & ADMIN PORTAL</p>
+        <h1>Welcome <em>back.</em></h1>
+        <p className="auth-intro">Sign in securely to access your NIMechE-NSF account and chapter services.</p>
+        <form onSubmit={handleSubmit} className="auth-form">
+          <label>Email address</label>
+          <div className="auth-input"><Mail size={18}/><input type="email" autoComplete="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com"/></div>
+          <label>Password</label>
+          <div className="auth-input"><LockKeyhole size={18}/><input type={showPassword ? "text" : "password"} autoComplete="current-password" required value={password} onChange={e=>setPassword(e.target.value)} placeholder="Enter your password"/><button type="button" aria-label={showPassword ? "Hide password" : "Show password"} onClick={()=>setShowPassword(v=>!v)}>{showPassword ? <EyeOff size={17}/> : <Eye size={17}/>}</button></div>
+          {error && <p className="auth-error" role="alert">{error}</p>}
+          <button className="auth-submit" disabled={loading}>{loading ? "Signing you in..." : "Sign in"} <ArrowRight size={17}/></button>
+        </form>
+        <p className="auth-foot">Need a student account? <Link href="/register">Register here</Link></p>
+        <p className="auth-secure">Protected by Supabase authentication</p>
+      </section>
+    </main>
+  );
 }
