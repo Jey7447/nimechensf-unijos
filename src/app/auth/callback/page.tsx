@@ -21,15 +21,20 @@ export default function AuthCallbackPage() {
         if (code) {
           const { error } = await supabase.auth.exchangeCodeForSession(code);
           if (error) throw error;
-        } else if (tokenHash && (type === "invite" || type === "email")) {
+        } else if (tokenHash && (type === "invite" || type === "email" || type === "recovery")) {
           const { error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type });
           if (error) throw error;
         }
         const { data, error } = await supabase.auth.getUser();
         if (error || !data.user) throw error ?? new Error("The invitation could not be verified. Please request a fresh link.");
         if (active) {
-          setMessage("Email verified. Taking you to your chapter workspace…");
-          router.replace("/admin");
+          if (type === "recovery" || params.get("next") === "/auth/reset-password") {
+            setMessage("Recovery link verified. Choose your new password…");
+            router.replace("/auth/reset-password");
+          } else {
+            setMessage("Email verified. Taking you to your chapter workspace…");
+            router.replace("/admin");
+          }
         }
       } catch (err) {
         if (active) setMessage(err instanceof Error ? err.message : "We couldn't complete sign-in. Please return to the login page.");
