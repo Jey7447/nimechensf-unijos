@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import {
   ArrowRight, ArrowUpRight, BookOpen, CalendarDays, Camera, CheckCircle2,
   ChevronRight, CircleHelp, FileText, GraduationCap, Images, Info, Mail,
@@ -41,7 +42,7 @@ export function InnerPage({ config }: { config: PageConfig }) {
       <header className="site-header">
         <div className="container nav-inner">
           <Link href="/" className="brand" aria-label="NIMechE-NSF home">
-            <span className="inner-brand-mark"><Cog size={22} /></span>
+            <Image src="/images/nimeche-logo.png" alt="" width={48} height={48} className="brand-logo" />
             <span className="brand-copy"><strong>NIMechE-NSF</strong><small>UNIVERSITY OF JOS CHAPTER</small></span>
           </Link>
           <nav className="desktop-nav" aria-label="Main navigation">
@@ -83,7 +84,7 @@ export function InnerPage({ config }: { config: PageConfig }) {
 
       <footer className="site-footer">
         <div className="container footer-grid">
-          <div className="footer-brand"><Link href="/" className="brand brand-footer"><span className="inner-brand-mark"><Cog size={24}/></span><span className="brand-copy"><strong>NIMechE-NSF</strong><small>UNIVERSITY OF JOS CHAPTER</small></span></Link><span>Engineering minds. Building tomorrow.</span><p>A student community with ideas, energy and room to grow.</p></div>
+          <div className="footer-brand"><Link href="/" className="brand brand-footer"><Image src="/images/nimeche-logo.png" alt="" width={58} height={58} className="brand-logo" /><span className="brand-copy"><strong>NIMechE-NSF</strong><small>UNIVERSITY OF JOS CHAPTER</small></span></Link><span>Engineering minds. Building tomorrow.</span><p>A student community with ideas, energy and room to grow.</p></div>
           <div><h4>Explore</h4><Link href="/academics">Academics</Link><Link href="/lecturers">Lecturers</Link><Link href="/articles">Journal</Link><Link href="/events">Events</Link></div>
           <div><h4>Student services</h4><Link href="/student/payments">Pay departmental dues</Link><Link href="/login">Student login</Link><Link href="/register">Register</Link><Link href="/stories">Share your story</Link></div>
           <div><h4>Community</h4><Link href="/announcements">Announcements</Link><Link href="/gallery">Gallery</Link><Link href="/executives">Executive council</Link><Link href="/contact">Contact us</Link></div>
