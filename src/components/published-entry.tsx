@@ -9,8 +9,18 @@ type PublishedRecord={id:string;title:string;body:string;category?:string;author
 export function PublishedEntry({kind}:{kind:"announcement"|"article"}){
  const params=useParams<{slug?:string;id?:string}>();const key=kind==="article"?params.slug:params.id;
  const [entry,setEntry]=useState<PublishedRecord|null>(null);const [loading,setLoading]=useState(true);
- useEffect(()=>{let active=true;async function load(){if(!key){setLoading(false);return;}const table=kind==="article"?"articles":"announcements";const field=kind==="article"?"slug":"id";const {data}=await createClient().from(table).select("id,title,body,category,author_name,published_at,created_at").eq(field,key).eq("status","published").maybeSingle();if(active){setEntry(data as PublishedRecord|null);setLoading(false);}}void load();return()=>{active=false;};},[kind,key]);
+ useEffect(()=>{let active=true;async function load(){
+  if(!key){setEntry(null);setLoading(false);return;}
+  const table=kind==="article"?"articles":"announcements";
+  const field=kind==="article"?"slug":"id";
+  const columns=kind==="article"
+   ?"id,title,body,category,author_name,published_at,created_at"
+   :"id,title,body,category,published_at,created_at";
+  const {data,error}=await createClient().from(table).select(columns).eq(field,key).eq("status","published").maybeSingle();
+  if(error) console.error("Unable to load published "+kind+":",error);
+  if(active){setEntry(!error&&data?data as PublishedRecord:null);setLoading(false);}
+ }void load();return()=>{active=false;};},[kind,key]);
  const date=entry?.published_at?new Date(entry.published_at).toLocaleDateString(undefined,{year:"numeric",month:"long",day:"numeric"}):"";
  const back=kind==="article"?"/articles":"/announcements";
- return <InnerPage config={{eyebrow:kind==="article"?"THE MECH E JOURNAL":"THE CHAPTER NOTICEBOARD",title:loading?"Loading…":entry?.title??"Content unavailable",accent:"",intro:entry?(kind==="article"?(entry.author_name?"By "+entry.author_name+" · ":"")+date:(entry.category??"General")+" · "+date):"This published item may have been removed or is not available.",noteTitle:entry?"": "A quick note",noteHtml:entry?contentMarkdownToHtml(entry.body):undefined,note:entry?undefined:loading?"Please wait while we retrieve this publication.":"We couldn't find a published item at this address.",cta:{label:kind==="article"?"Back to journal":"All announcements",href:back},secondaryCta:{label:"Home",href:"/"}}}/>;
+ return <InnerPage config={{eyebrow:kind==="article"?"THE MECH E JOURNAL":"THE CHAPTER NOTICEBOARD",title:loading?"Loading…":entry?.title??"Content unavailable",accent:"",intro:entry?(kind==="article"?(entry.author_name?"By "+entry.author_name+" · ":"")+date:(entry.category??"General")+" · "+date):"This published item may have been removed or is not available.",noteTitle:entry?"":"A quick note",noteHtml:entry?contentMarkdownToHtml(entry.body):undefined,note:entry?undefined:loading?"Please wait while we retrieve this publication.":"We couldn't find a published item at this address.",cta:{label:kind==="article"?"Back to journal":"All announcements",href:back},secondaryCta:{label:"Home",href:"/"}}}/>;
 }
