@@ -601,3 +601,64 @@ a.inner-card:hover { transform: translateY(-6px) rotate(-.5deg); box-shadow: 0 1
 .gallery-grid figure.is-rotated img{width:133.333%;height:75%;min-height:0!important;max-height:none;object-fit:cover;}
 @media(max-width:760px){.gallery-grid figure,.gallery-grid figure img{min-height:0!important;}}
 @media(max-width:480px){.gallery-grid figure,.gallery-grid figure img{min-height:0!important;}}
+
+/* Gallery masonry layout: consistent gutters, rounded corners, and image-led card heights. */
+.gallery-grid{
+  display:block;
+  column-count:3;
+  column-gap:16px;
+}
+.gallery-grid figure{
+  display:block;
+  width:100%;
+  margin:0 0 16px;
+  break-inside:avoid;
+  overflow:hidden;
+  border-radius:13px;
+  background:transparent;
+}
+.gallery-grid figure img{
+  display:block;
+  width:100%;
+  height:auto;
+  min-height:0!important;
+  max-height:none;
+  object-fit:cover;
+  border-radius:13px;
+}
+.gallery-grid figure.is-rotated{
+  position:relative;
+  width:100%;
+  aspect-ratio:3/4;
+  min-height:0!important;
+  border-radius:13px;
+  overflow:hidden;
+}
+.gallery-grid figure.is-rotated img{
+  position:absolute;
+  left:50%;
+  top:50%;
+  width:133.333%;
+  height:75%;
+  min-height:0!important;
+  max-height:none;
+  border-radius:0;
+  object-fit:cover;
+}
+.gallery-grid figure.is-rotated:hover img{
+  transform:translate(-50%,-50%) rotate(90deg) scale(1.015);
+}
+.gallery-grid figure.is-rotated-reverse img{
+  transform:translate(-50%,-50%) rotate(-90deg);
+}
+.gallery-grid figure.is-rotated-reverse:hover img{
+  transform:translate(-50%,-50%) rotate(-90deg) scale(1.015);
+}
+.gallery-grid figcaption{border-radius:0 0 13px 13px;}
+@media(max-width:760px){
+  .gallery-grid{column-count:2;column-gap:12px;}
+  .gallery-grid figure{margin-bottom:12px;}
+}
+@media(max-width:480px){
+  .gallery-grid{column-count:1;}
+}
