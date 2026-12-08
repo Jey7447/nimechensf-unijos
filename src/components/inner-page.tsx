@@ -24,7 +24,7 @@ export type PageConfig = {
   title: string;
   accent: string;
   intro: string;
-  note?: string;
+  note?: string;\n  noteHtml?: string;
   noteTitle?: string;
   cards?: PageCard[];
   sectionTitle?: string;
@@ -71,7 +71,7 @@ export function InnerPage({ config }: { config: PageConfig }) {
 
       <section className="inner-content">
         <div className="container">
-          {config.note && <div className="inner-note"><Info size={21}/><div><strong>{config.noteTitle ?? "A quick note"}</strong><p>{config.note}</p></div></div>}
+          {config.note && <div className="inner-note"><Info size={21}/><div><strong>{config.noteTitle ?? "A quick note"}</strong>{config.noteHtml ? <div className="rich-content-body" dangerouslySetInnerHTML={{__html:config.noteHtml}}/> : <p>{config.note}</p>}</div></div>}
           {config.sectionTitle && <div className="inner-section-heading"><div><span className="eyebrow">THE GOOD STUFF</span><h2>{config.sectionTitle}</h2>{config.sectionText && <p>{config.sectionText}</p>}</div><span className="inner-heading-spark">✳</span></div>}
           {cards.length > 0 && <div className="inner-card-grid">{cards.map((card, index) => {
             const Icon = card.icon;
