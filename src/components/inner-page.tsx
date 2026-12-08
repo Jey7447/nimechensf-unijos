@@ -38,6 +38,7 @@ const tones = ["mint", "peach", "lilac", "yellow"] as const;
 
 export function InnerPage({ config }: { config: PageConfig }) {
   const cards = config.cards ?? [];
+  const hasNoteContent = Boolean(config.note || config.noteHtml);
   return (
     <main className="inner-page">
       <header className="site-header">
@@ -72,14 +73,14 @@ export function InnerPage({ config }: { config: PageConfig }) {
 
       <section className="inner-content">
         <div className="container">
-          {config.note && <div className="inner-note"><Info size={21}/><div><strong>{config.noteTitle ?? "A quick note"}</strong>{config.noteHtml ? <div className="rich-content-body" dangerouslySetInnerHTML={{__html:config.noteHtml}}/> : <p>{config.note}</p>}</div></div>}
+          {hasNoteContent && <div className="inner-note"><Info size={21}/><div><strong>{config.noteTitle ?? "A quick note"}</strong>{config.noteHtml ? <div className="rich-content-body" dangerouslySetInnerHTML={{__html:config.noteHtml}}/> : <p>{config.note}</p>}</div></div>}
           {config.sectionTitle && <div className="inner-section-heading"><div><span className="eyebrow">THE GOOD STUFF</span><h2>{config.sectionTitle}</h2>{config.sectionText && <p>{config.sectionText}</p>}</div><span className="inner-heading-spark">✳</span></div>}
           {cards.length > 0 && <div className="inner-card-grid">{cards.map((card, index) => {
             const Icon = card.icon;
             const content = <><div className="inner-card-top"><span className="inner-card-icon"><Icon size={23}/></span><span className="inner-card-number">{card.number ?? String(index + 1).padStart(2,"0")}</span></div>{card.tag && <span className="feature-tag">{card.tag}</span>}<h3>{card.title}</h3><p>{card.description}</p>{card.href && <span className="card-arrow">{card.action ?? "Explore"} <ArrowUpRight size={16}/></span>}</>;
             return card.href ? <Link href={card.href} className={`inner-card feature-${card.tone ?? tones[index % tones.length]}`} key={card.title}>{content}</Link> : <article className={`inner-card feature-${card.tone ?? tones[index % tones.length]}`} key={card.title}>{content}</article>;
           })}</div>}
-          {!cards.length && !config.note && <div className="inner-empty"><span>✳</span><h3>Good things are taking shape.</h3><p>We are preparing this corner of the NIMechE-NSF community. Check back soon.</p></div>}
+          {!cards.length && !hasNoteContent && <div className="inner-empty"><span>✳</span><h3>Good things are taking shape.</h3><p>We are preparing this corner of the NIMechE-NSF community. Check back soon.</p></div>}
           <div className="inner-bottom-cta"><div><span className="eyebrow eyebrow-orange">STAY IN THE LOOP</span><h2>Keep your<br/><em>community close.</em></h2><p>Head back to the homepage to explore everything happening around the chapter.</p></div><Link href="/" className="button button-orange">Back to home <ArrowRight size={16}/></Link></div>
         </div>
       </section>
