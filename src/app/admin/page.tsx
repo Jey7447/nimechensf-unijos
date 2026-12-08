@@ -54,6 +54,17 @@ export default function AdminPage() {
 
   useEffect(() => { void loadDashboard(); }, [loadDashboard]);
 
+  async function updateMemberStatus(id: string, status: "active" | "suspended") {
+    if (!["president", "administrator"].includes(role)) {
+      setError("Only the president or an administrator can change membership status.");
+      return;
+    }
+    const supabase = createClient();
+    const { error: updateError } = await supabase.from("profiles").update({ status, updated_at: new Date().toISOString() }).eq("id", id);
+    if (updateError) { setError(updateError.message); return; }
+    await loadDashboard();
+  }
+
   async function moderateStory(id: string, status: "published" | "rejected") {
     const supabase = createClient();
     const { data: { user } } = await supabase.auth.getUser();
@@ -103,7 +114,7 @@ export default function AdminPage() {
             {stories.length ? <div className="admin-review-list">{stories.map(story=><article className="admin-review-item" key={story.id}><div className="admin-review-meta"><strong>{story.title}</strong><span>{story.display_name || "Anonymous"} · {new Date(story.created_at).toLocaleDateString()}</span></div><p>{story.body.slice(0,180)}{story.body.length>180?"…":""}</p><div className="admin-review-actions"><button onClick={()=>void moderateStory(story.id,"published")} className="approve">Publish story</button><button onClick={()=>void moderateStory(story.id,"rejected")} className="reject">Reject</button></div></article>)}</div> : <div className="admin-empty"><BookOpen size={24}/><p>No stories are waiting for review.</p></div>}
           </section>
           <section className="admin-panel" id="members"><div className="admin-panel-heading"><div><span className="admin-kicker">MEMBERSHIP</span><h3>Recent student records</h3></div><span className="admin-count">{stats.pendingMembers} pending</span></div>
-            {members.length ? <div className="admin-member-list">{members.map(member=><article className="admin-member" key={member.id}><div><strong>{member.full_name}</strong><span>{member.matric_number} · {member.level_id} Level</span></div><span className={"member-status "+member.status}>{member.status.replaceAll("_"," ")}</span></article>)}</div> : <div className="admin-empty"><Users size={24}/><p>No student profiles have been registered yet.</p></div>}
+            {members.length ? <div className="admin-member-list">{members.map(member=><article className="admin-member" key={member.id}><div className="admin-member-details"><strong>{member.full_name}</strong><span>{member.matric_number} · {member.level_id} Level</span><span>{member.email || "No email on file"}</span></div><div className="admin-member-controls"><span className={"member-status "+member.status}>{member.status.replaceAll("_"," ")}</span>{["president","administrator"].includes(role) && <div className="admin-member-actions">{member.status !== "active" && <button className="member-activate" onClick={()=>void updateMemberStatus(member.id,"active")}>Approve</button>}{member.status !== "suspended" && <button className="member-suspend" onClick={()=>void updateMemberStatus(member.id,"suspended")}>Suspend</button>}</div>}</div></article>)}</div> : <div className="admin-empty"><Users size={24}/><p>No student profiles have been registered yet.</p></div>}
           </section>
         </div>
         <section className="admin-panel admin-quick-links" id="content"><div className="admin-panel-heading"><div><span className="admin-kicker">CONTENT & MEDIA</span><h3>Management areas</h3></div></div><div className="admin-quick-grid"><a href="/announcements"><Bell/><strong>Announcements</strong><span>Public noticeboard <ChevronRight size={15}/></span></a><a href="/articles"><FileText/><strong>Articles & journal</strong><span>Chapter publications <ChevronRight size={15}/></span></a><a href="/gallery" id="media"><Camera/><strong>Photo gallery</strong><span>Published chapter photos <ChevronRight size={15}/></span></a></div></section>
