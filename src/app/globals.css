@@ -509,3 +509,5 @@ a.inner-card:hover { transform: translateY(-6px) rotate(-.5deg); box-shadow: 0 1
 
 .admin-member-details{display:grid;gap:4px;min-width:0}.admin-member-controls{display:grid;justify-items:end;gap:7px}.admin-member-actions{display:flex;gap:5px}.admin-member-actions button{padding:6px 8px;border:0;border-radius:5px;font-size:9px;font-weight:800;cursor:pointer}.member-activate{color:#fff;background:#17643a}.member-suspend{color:#a34838;background:#fff0ed}
 @media(max-width:520px){.admin-member{align-items:flex-start}.admin-member-controls{flex-shrink:0}.admin-member-actions{flex-direction:column}}
+
+.auth-logo{width:64px;height:64px;padding:0;background:transparent;border-radius:0;margin-top:30px}.auth-logo img{width:64px;height:64px;object-fit:contain}.register-emblem{width:88px;height:88px;margin:0 0 22px;padding:6px;border:1px solid var(--border);border-radius:18px;background:#fffdf9;display:grid;place-items:center}.register-emblem img{width:76px;height:76px;object-fit:contain}
