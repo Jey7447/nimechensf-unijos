@@ -1,9 +1,10 @@
 import Image from "next/image";
 import { LiveAnnouncementStack,LiveEventBoard,LiveJournalPreview,LiveChapterMoments } from "@/components/live-home-content";
 import Link from "next/link";
+import { SiteHeader } from "@/components/site-header";
 import {
   ArrowRight, ArrowUpRight, BookOpen, CalendarDays, ChevronRight,
-  Menu, MessageCircle, Newspaper, Wallet, Users, Cog,
+  MessageCircle, Newspaper, Wallet, Users, Cog,
   Megaphone, Sparkles, Wrench, MoveUpRight, Quote, Star
 } from "lucide-react";
 
@@ -38,26 +39,9 @@ function DoodleGear({ className = "" }: { className?: string }) {
 
 export default function Home() {
   return (
-    <main>
-      <header className="site-header">
-        <div className="container nav-inner">
-          <Brand />
-          <nav className="desktop-nav" aria-label="Main navigation">
-            {navigation.map((item) => <Link key={item.label} href={item.href}>{item.label}</Link>)}
-          </nav>
-          <div className="nav-actions">
-            <Link href="/login" className="login-link">Student login</Link>
-            <Link href="/student/payments" className="button button-orange button-small">Pay dues <ArrowUpRight size={16} /></Link>
-          </div>
-          <details className="mobile-nav">
-            <summary aria-label="Open navigation"><Menu size={25} /></summary>
-            <nav aria-label="Mobile navigation">
-              {navigation.map((item) => <Link key={item.label} href={item.href}>{item.label}</Link>)}
-              <Link href="/login">Student login</Link><Link href="/student/payments">Pay dues</Link>
-            </nav>
-          </details>
-        </div>
-      </header>
+    <main id="main-content">
+      <a className="skip-link" href="#main-content">Skip to content</a>
+      <SiteHeader />
 
       <section className="hero">
         <DoodleGear className="gear-one" /><DoodleGear className="gear-two" />
