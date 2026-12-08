@@ -516,3 +516,5 @@ a.inner-card:hover { transform: translateY(-6px) rotate(-.5deg); box-shadow: 0 1
 @media(max-width:700px){.content-admin-wrap{width:min(100% - 24px,1000px);margin:24px auto 50px}.content-editor-panel,.content-list-panel{padding:17px}.content-entry{display:grid}.content-entry-actions{justify-content:flex-start}.content-tabs button{flex:1;justify-content:center}.content-panel-heading h2{font-size:18px}}
 
 .auth-password-label{display:flex;align-items:center;justify-content:space-between;margin-top:8px}.auth-password-label label{margin:0}.auth-password-label a{font-size:11px;color:var(--orange);font-weight:700}.auth-success{padding:12px;border-radius:8px;color:#17643a;background:#e5f2e8;font-size:12px;line-height:1.6}.auth-logo img{display:block}
+
+.inner-note p{white-space:pre-line}.inner-card .feature-tag{max-width:100%}
