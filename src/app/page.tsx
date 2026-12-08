@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { LiveAnnouncementStack,LiveEventBoard,LiveJournalPreview } from "@/components/live-home-content";
 import Link from "next/link";
 import {
   ArrowRight, ArrowUpRight, BookOpen, CalendarDays, ChevronRight,
@@ -110,32 +111,21 @@ export default function Home() {
       <section className="section announcement-section">
         <div className="container announcement-grid">
           <div className="announcement-intro"><span className="eyebrow eyebrow-orange">02 / THE NOTICEBOARD</span><h2>Heard it<br />here <span>first.</span></h2><p>Deadlines, department news, opportunities and notes from your executive council. The important stuff, without the corridor hunt.</p><Link href="/announcements" className="text-link">All updates <ArrowUpRight size={17} /></Link><span className="notice-doodle">PIN<br />THIS!</span></div>
-          <div className="announcement-stack">
-            <div className="announcement-label"><Megaphone size={18} /> LATEST FROM THE CHAPTER <span>LIVE BOARD</span></div>
-            <div className="announcement-placeholder"><div className="announcement-icon"><Megaphone size={25} /></div><div><strong>The noticeboard is getting ready.</strong><p>Official announcements and messages from the executives will land here.</p></div><Link href="/announcements" aria-label="View announcements"><ChevronRight /></Link></div>
-            <div className="announcement-footnote">A LITTLE ORGANISATION NEVER HURT ANY ENGINEER. <span>✳</span></div>
-          </div>
+          <LiveAnnouncementStack />
         </div>
       </section>
 
       <section className="section events-section">
         <div className="container">
           <div className="section-heading"><div><span className="eyebrow">03 / OUT OF THE CLASSROOM</span><h2>Put it on<br /><span>the calendar.</span></h2><p>Workshops, hangouts, seminars, competitions and the moments that make campus feel like a community.</p></div><Link href="/events" className="text-link">All events <ArrowUpRight size={17} /></Link></div>
-          <div className="event-board">
-            <div className="event-board-note"><CalendarDays size={27} /><span>YOUR NEXT<br />GOOD PLAN</span></div>
-            <div className="empty-feature"><span className="event-sticker">SAVE THE DATE</span><div className="event-sun">✳</div><h3>Something is brewing.</h3><p>Upcoming association events will pop up here. Keep an eye out.</p><Link href="/events" className="text-link">Explore events <ArrowRight size={16} /></Link></div>
-            <span className="event-board-caption">SHOW UP. JOIN IN. MAKE A MEMORY.</span>
-          </div>
+          <LiveEventBoard />
         </div>
       </section>
 
       <section className="section journal-section">
         <div className="container">
           <div className="section-heading"><div><span className="eyebrow">04 / THE THINKING CORNER</span><h2>Fresh off <span>the press.</span></h2><p>Ideas, explainers, student perspectives and engineering stories worth passing around.</p></div><Link href="/articles" className="text-link">Read the journal <ArrowUpRight size={17} /></Link></div>
-          <div className="journal-placeholder">
-            <div className="journal-art"><div className="journal-art-top"><span>VOL. 01</span><span>UNIJOS / MECH</span></div><Cog size={115} strokeWidth={0.8} /><span className="journal-art-title">THINK. MAKE.<br />RETHINK.</span><div className="journal-art-bottom">THE MECHANICAL MINDSET <span>✳</span></div></div>
-            <div className="journal-copy"><span className="eyebrow eyebrow-orange">WEEKLY PUBLICATIONS · IDEAS WITH CURIOSITY</span><h3>Not just nuts<br />and bolts.</h3><p>From the workshop floor to the future of engineering, this is a space for sharp thinking and stories from our corner of the world.</p><Link href="/articles" className="text-link">Get into it <ArrowRight size={17} /></Link><span className="journal-scribble">READ<br />THIS ↗</span></div>
-          </div>
+          <LiveJournalPreview />
         </div>
       </section>
 
