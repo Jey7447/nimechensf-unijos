@@ -4,9 +4,7 @@ type Album={id:string;title:string;description:string|null;event_date:string|nul
 const ROTATED_PHOTO_IDS=new Set(["78f7c9fb-0f5c-41e9-bbb0-cf366fc383fa","cf61d0fd-146b-4edd-822d-003fb4c24eae","857c87fe-fdb5-482e-b70e-df27791ccc5b","3af9d9e7-8e14-45fb-a163-09fc828c5885"]);
 const UPSIDE_DOWN_PHOTO_IDS=new Set(["857c87fe-fdb5-482e-b70e-df27791ccc5b"]);
 const renderPhotoColumns=(items:Photo[],fallback:string)=>{
-  const columns:Photo[][]=[[],[],[]];
-  items.forEach((photo,index)=>columns[index%3].push(photo));
-  return <div className="gallery-grid">{columns.map((column,index)=><div className="gallery-column" key={index}>{column.map(photo=><figure key={photo.id} className={ROTATED_PHOTO_IDS.has(photo.id)?(UPSIDE_DOWN_PHOTO_IDS.has(photo.id)?"is-rotated is-rotated-reverse":"is-rotated"):""}><img src={photo.image_url} alt={photo.caption||fallback} loading="lazy"/>{photo.caption&&<figcaption>{photo.caption}</figcaption>}</figure>)}</div>)}</div>;
+  return <div className="gallery-grid">{items.map(photo=><figure key={photo.id} className={ROTATED_PHOTO_IDS.has(photo.id)?(UPSIDE_DOWN_PHOTO_IDS.has(photo.id)?"is-rotated is-rotated-reverse":"is-rotated"):""}><img src={photo.image_url} alt={photo.caption||fallback} loading="lazy"/>{photo.caption&&<figcaption>{photo.caption}</figcaption>}</figure>)}</div>;
 };
 
 export default function GalleryPage(){const[albums,setAlbums]=useState<Album[]>([]);const[photos,setPhotos]=useState<Photo[]>([]);const[loading,setLoading]=useState(true);const[error,setError]=useState("");const[active,setActive]=useState("all");
