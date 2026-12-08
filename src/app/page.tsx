@@ -2,9 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight, ArrowUpRight, BookOpen, CalendarDays, ChevronRight,
-  GraduationCap, Menu, MessageCircle, Newspaper, Wallet, Users, Cog,
-  Megaphone, Sparkles, Wrench, Lightbulb, Camera, MoveUpRight,
-  Quote, Star, Clock3, MapPin
+  Menu, MessageCircle, Newspaper, Wallet, Users, Cog,
+  Megaphone, Sparkles, Wrench, MoveUpRight, Quote, Star
 } from "lucide-react";
 
 const navigation = [
