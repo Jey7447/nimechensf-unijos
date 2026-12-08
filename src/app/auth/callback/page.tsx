@@ -1,13 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase";
 
 export default function AuthCallbackPage() {
   const router = useRouter();
-  const searchParams = useSearchParams();
   const [message, setMessage] = useState("Verifying your invitation…");
 
   useEffect(() => {
@@ -15,9 +14,10 @@ export default function AuthCallbackPage() {
     async function finishAuthentication() {
       try {
         const supabase = createClient();
-        const code = searchParams.get("code");
-        const tokenHash = searchParams.get("token_hash");
-        const type = searchParams.get("type");
+        const params = new URLSearchParams(window.location.search);
+        const code = params.get("code");
+        const tokenHash = params.get("token_hash");
+        const type = params.get("type");
         if (code) {
           const { error } = await supabase.auth.exchangeCodeForSession(code);
           if (error) throw error;
@@ -37,7 +37,7 @@ export default function AuthCallbackPage() {
     }
     void finishAuthentication();
     return () => { active = false; };
-  }, [router, searchParams]);
+  }, [router]);
 
   return <main className="admin-loading"><div className="admin-spinner"/><h1 style={{color:"var(--green)",fontFamily:"Space Grotesk"}}>NIMechE-NSF</h1><p>{message}</p><Link href="/login" style={{color:"var(--orange)",fontWeight:700,fontSize:12}}>Continue to sign in</Link></main>;
 }
