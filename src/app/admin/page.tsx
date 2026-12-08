@@ -100,7 +100,7 @@ export default function AdminPage() {
         <a className="admin-nav active" href="#overview"><Activity size={17}/> Overview</a>
         <a className="admin-nav" href="#members"><Users size={17}/> Members <span>{stats.pendingMembers}</span></a>
         <a className="admin-nav" href="#stories"><BookOpen size={17}/> Story review <span>{stats.stories}</span></a>
-        <a className="admin-nav" href="#content"><FileText size={17}/> Content</a>
+        <Link className="admin-nav" href="/admin/content"><FileText size={17}/> Content management</Link>
         <a className="admin-nav" href="#media"><ImageIcon size={17}/> Media library</a>
         <div className="admin-sidebar-bottom"><div className="admin-user"><div className="admin-avatar">{email.slice(0,1).toUpperCase()}</div><div><strong>{email}</strong><small>{role}</small></div></div><button onClick={signOut} className="admin-signout"><LogOut size={16}/> Sign out</button></div>
       </aside>
