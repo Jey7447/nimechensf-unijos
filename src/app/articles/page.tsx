@@ -2,7 +2,7 @@
 import { useEffect,useState } from "react";
 import { InnerPage,PageCard } from "@/components/inner-page";
 import { Newspaper,Lightbulb,Wrench,GraduationCap,BookOpen } from "lucide-react";
-import { createClient } from "@/lib/supabase";
+import { createClient } from "@/lib/supabase";\nimport { contentMarkdownFirstImage, contentMarkdownToText } from "@/lib/content-markdown";
 type Article={id:string;title:string;slug:string;excerpt:string|null;body:string;author_name:string|null;published_at:string|null;created_at:string};
 const fallback:PageCard[]=[
 {title:"Engineering, explained",tag:"MAKE IT MAKE SENSE",description:"Accessible explainers about mechanical engineering ideas, tools and technologies.",icon:Wrench,tone:"mint"},
@@ -12,6 +12,6 @@ const fallback:PageCard[]=[
 export default function ArticlesPage(){
  const [items,setItems]=useState<Article[]>([]);const [loading,setLoading]=useState(true);
  useEffect(()=>{let active=true;async function load(){const {data,error}=await createClient().from("articles").select("id,title,slug,excerpt,body,author_name,published_at,created_at").eq("status","published").order("published_at",{ascending:false});if(active){if(!error)setItems((data??[]) as Article[]);setLoading(false);}}void load();return()=>{active=false;};},[]);
- const live:PageCard[]=items.map((item,index)=>({title:item.title,tag:item.author_name? "BY "+item.author_name.toUpperCase():"CHAPTER JOURNAL",description:item.excerpt||item.body.slice(0,150)+(item.body.length>150?"…":""),icon:BookOpen,tone:(["mint","peach","lilac","yellow"] as const)[index%4],href:"/articles/"+item.slug,action:"Read article"}));
+ const live:PageCard[]=items.map((item,index)=>({title:item.title,tag:item.author_name? "BY "+item.author_name.toUpperCase():"CHAPTER JOURNAL",description:item.excerpt||contentMarkdownToText(item.body,150),imageUrl:contentMarkdownFirstImage(item.body)?.url,icon:BookOpen,tone:(["mint","peach","lilac","yellow"] as const)[index%4],href:"/articles/"+item.slug,action:"Read article"}));
  return <InnerPage config={{eyebrow:"THE MECH E JOURNAL",title:"Ideas worth",accent:"passing around.",intro:"Weekly articles from the PRO, student contributors and invited voices. Engineering, campus life, career thinking and the things we are curious about.",noteTitle:"A growing editorial desk",note:loading?"Loading published journal articles…":items.length?items.length+" published article"+(items.length===1?"":"s")+". Choose a story to read the full article.":"No journal articles have been published yet. Check back soon.",sectionTitle:items.length?"Latest journal articles":"A few things we want to talk about",sectionText:items.length?"Perspectives and knowledge shared by the NIMechE-NSF community.":"The journal can grow into a lively archive of practical knowledge and student perspectives.",cards:live.length?live:fallback,cta:{label:"Share a student story",href:"/stories"}}}/>;
 }
