@@ -22,17 +22,14 @@ export default function AdminPage() {
   const [members, setMembers] = useState<Profile[]>([]);
 
   const loadDashboard = useCallback(async () => {
-    setRefreshing(true);
-    setError("");
+    setRefreshing(true); setError("");
     const supabase = createClient();
     const { data: { user }, error: userError } = await supabase.auth.getUser();
     if (userError || !user) { router.replace("/login"); return; }
     setEmail(user.email ?? "");
     const { data: adminRecord, error: roleError } = await supabase.from("chapter_admins").select("role").eq("user_id", user.id).eq("is_active", true).maybeSingle();
     if (roleError || !adminRecord || !["president", "administrator", "moderator", "editor", "finance"].includes(adminRecord.role)) {
-      await supabase.auth.signOut();
-      setError("This account does not have an active chapter administrator role.");
-      setLoading(false); setRefreshing(false); return;
+      await supabase.auth.signOut(); setError("This account does not have an active chapter administrator role."); setLoading(false); setRefreshing(false); return;
     }
     setRole(adminRecord.role);
     const [allMembers, pendingMembers, pendingStories, announcements, articles, storyRows, memberRows] = await Promise.all([
@@ -47,21 +44,14 @@ export default function AdminPage() {
     const firstError = [allMembers,pendingMembers,pendingStories,announcements,articles,storyRows,memberRows].find(result => result.error)?.error;
     if (firstError) setError(firstError.message);
     setStats({ members: allMembers.count ?? 0, pendingMembers: pendingMembers.count ?? 0, stories: pendingStories.count ?? 0, announcements: announcements.count ?? 0, articles: articles.count ?? 0 });
-    setStories(storyRows.data ?? []);
-    setMembers(memberRows.data ?? []);
-    setLoading(false);
-    setRefreshing(false);
+    setStories(storyRows.data ?? []); setMembers(memberRows.data ?? []); setLoading(false); setRefreshing(false);
   }, [router]);
 
   useEffect(() => { void loadDashboard(); }, [loadDashboard]);
 
   async function updateMemberStatus(id: string, status: "active" | "suspended") {
-    if (!["president", "administrator"].includes(role)) {
-      setError("Only the president or an administrator can change membership status.");
-      return;
-    }
-    const supabase = createClient();
-    const { error: updateError } = await supabase.from("profiles").update({ status, updated_at: new Date().toISOString() }).eq("id", id);
+    if (!["president", "administrator"].includes(role)) { setError("Only the president or an administrator can change membership status."); return; }
+    const { error: updateError } = await createClient().from("profiles").update({ status, updated_at: new Date().toISOString() }).eq("id", id);
     if (updateError) { setError(updateError.message); return; }
     await loadDashboard();
   }
@@ -75,12 +65,7 @@ export default function AdminPage() {
     await loadDashboard();
   }
 
-  async function signOut() {
-    const supabase = createClient();
-    await supabase.auth.signOut();
-    router.replace("/login");
-    router.refresh();
-  }
+  async function signOut() { await createClient().auth.signOut(); router.replace("/login"); router.refresh(); }
 
   if (loading) return <main className="admin-loading"><div className="admin-spinner"/><p>Securing your workspace…</p></main>;
   if (error && !role) return <main className="admin-loading"><div className="admin-error-card"><ShieldCheck size={30}/><h1>Access check</h1><p>{error}</p><Link href="/login">Return to sign in</Link></div></main>;
@@ -119,7 +104,7 @@ export default function AdminPage() {
             {members.length ? <div className="admin-member-list">{members.map(member=><article className="admin-member" key={member.id}><div className="admin-member-details"><strong>{member.full_name}</strong><span>{member.matric_number} · {member.level_id} Level</span><span>{member.email || "No email on file"}</span></div><div className="admin-member-controls"><span className={"member-status "+member.status}>{member.status.replaceAll("_"," ")}</span>{["president","administrator"].includes(role) && <div className="admin-member-actions">{member.status !== "active" && <button className="member-activate" onClick={()=>void updateMemberStatus(member.id,"active")}>Approve</button>}{member.status !== "suspended" && <button className="member-suspend" onClick={()=>void updateMemberStatus(member.id,"suspended")}>Suspend</button>}</div>}</div></article>)}</div> : <div className="admin-empty"><Users size={24}/><p>No student profiles have been registered yet.</p></div>}
           </section>
         </div>
-        <section className="admin-panel admin-quick-links" id="content"><div className="admin-panel-heading"><div><span className="admin-kicker">CONTENT & MEDIA</span><h3>Management areas</h3></div></div><div className="admin-quick-grid"><a href="/announcements"><Bell/><strong>Announcements</strong><span>Public noticeboard <ChevronRight size={15}/></span></a><a href="/articles"><FileText/><strong>Articles & journal</strong><span>Chapter publications <ChevronRight size={15}/></span></a><a href="/gallery" id="media"><Camera/><strong>Photo gallery</strong><span>Published chapter photos <ChevronRight size={15}/></span></a></div></section>
+        <section className="admin-panel admin-quick-links" id="content"><div className="admin-panel-heading"><div><span className="admin-kicker">CONTENT & MEDIA</span><h3>Management areas</h3></div></div><div className="admin-quick-grid"><Link href="/announcements"><Bell/><strong>Announcements</strong><span>Public noticeboard <ChevronRight size={15}/></span></Link><Link href="/articles"><FileText/><strong>Articles & journal</strong><span>Chapter publications <ChevronRight size={15}/></span></Link><Link href="/gallery" id="media"><Camera/><strong>Photo gallery</strong><span>Published chapter photos <ChevronRight size={15}/></span></Link></div></section>
         <footer className="admin-footer">NIMechE-NSF University of Jos Chapter · Admin workspace</footer>
       </section>
     </main>
