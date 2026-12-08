@@ -52,14 +52,28 @@ export default function ContentManagementPage() {
     const {data:{user}}=await db.auth.getUser();
     if(!user){router.replace("/login");return;}
     const now=new Date().toISOString();
-    const payload=kind==="announcement"
-      ? {title:form.title.trim(),body:form.body.trim(),category:form.category,is_pinned:form.is_pinned,updated_at:now,created_by:user.id}
-      : {title:form.title.trim(),slug:slugify(form.title),body:form.body.trim(),excerpt:form.excerpt.trim()||null,author_name:form.author_name.trim()||null,author_id:user.id,updated_at:now};
     const table=kind==="announcement"?"announcements":"articles";
-    const result=editing
-      ? await db.from(table).update(payload).eq("id",editing)
-      : await db.from(table).insert(payload);
-    if(result.error){setError(result.error.message);setSaving(false);return;}
+    let saveError: { message: string } | null = null;
+    if (kind === "announcement") {
+      const payload = {title:form.title.trim(),body:form.body.trim(),category:form.category,is_pinned:form.is_pinned,updated_at:now,created_by:user.id};
+      if (editing) {
+        const {error} = await db.from("announcements").update(payload).eq("id",editing);
+        saveError = error;
+      } else {
+        const {error} = await db.from("announcements").insert(payload);
+        saveError = error;
+      }
+    } else {
+      const payload = {title:form.title.trim(),slug:slugify(form.title),body:form.body.trim(),excerpt:form.excerpt.trim()||null,author_name:form.author_name.trim()||null,author_id:user.id,updated_at:now};
+      if (editing) {
+        const {error} = await db.from("articles").update(payload).eq("id",editing);
+        saveError = error;
+      } else {
+        const {error} = await db.from("articles").insert(payload);
+        saveError = error;
+      }
+    }
+    if(saveError){setError(saveError.message);setSaving(false);return;}
     setNotice(editing?"Changes saved.":"Draft created.");
     resetForm();
     await load();
