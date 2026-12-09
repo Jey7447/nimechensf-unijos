@@ -51,7 +51,7 @@ export default function RegisterPage() {
     const cleanEmail = email.trim().toLowerCase();
     if (cleanName.length < 3) return setError("Please enter your full name.");
     if (!/^[a-z0-9_]{3,20}$/.test(cleanUsername)) return setError("Choose a username of 3 to 20 characters using lowercase letters, numbers or underscores.");
-    if (!/^UJ\\/\\d{4}\\/EN\\/\\d{3}$/.test(cleanMatric)) return setError("Use the official format UJ/YYYY/EN/NNN (e.g. UJ/2020/EN/046).");
+    if (!/^UJ\/\d{4}\/EN\/\d{3}$/.test(cleanMatric)) return setError("Use the official format UJ/YYYY/EN/NNN (e.g. UJ/2020/EN/046).");
     if (!levelId) return setError("Select your current academic level.");
     if (password.length < 8) return setError("Your password must contain at least 8 characters.");
     if (password !== confirmPassword) return setError("The passwords do not match.");
