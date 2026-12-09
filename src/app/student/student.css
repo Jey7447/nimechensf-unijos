@@ -32,3 +32,16 @@
 .student-notice-content h1,.student-notice-content h2,.student-notice-content h3{margin:8px 0;color:var(--green);font-family:"Space Grotesk",sans-serif}
 .student-notice-content ul,.student-notice-content ol{margin:6px 0;padding-left:20px}
 .student-avatar-placeholder span{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:linear-gradient(145deg,#e4eee4,#f8e7d8);color:var(--green);font:700 32px "Space Grotesk",sans-serif;letter-spacing:-1px}
+
+
+.student-notice{grid-template-columns:38px minmax(0,1fr) 88px;align-items:start}
+.student-notice-main{min-width:0}
+.student-notice h3{margin:5px 0 6px}
+.student-notice-excerpt{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin:0;color:var(--muted);font-size:11px;line-height:1.65;overflow-wrap:anywhere}
+.student-notice-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:9px}
+.student-notice-footer small{display:block;margin:0;color:#9b9b8f;font-size:9px}
+.student-notice-read{display:inline-flex;align-items:center;gap:3px;color:var(--orange);font-size:9px;font-weight:800;white-space:nowrap}
+.student-notice-read:hover{color:var(--green)}
+.student-notice-thumb{display:block;width:88px;height:88px;overflow:hidden;border-radius:10px;border:1px solid var(--border);background:#fffdf9}
+.student-notice-thumb img{display:block;width:100%;height:100%;object-fit:cover}
+@media(max-width:700px){.student-notice{grid-template-columns:32px minmax(0,1fr) 66px;gap:9px}.student-notice-thumb{width:66px;height:66px}.student-notice-excerpt{font-size:10px;-webkit-line-clamp:3}.student-notice-footer{align-items:flex-start;flex-direction:column;gap:5px}.student-notice-read{font-size:9px}}
