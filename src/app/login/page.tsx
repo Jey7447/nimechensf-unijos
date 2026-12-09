@@ -16,6 +16,7 @@ export default function LoginPage() {
   const [error, setError] = useState("");
   useEffect(() => {
     const status = new URLSearchParams(window.location.search).get("status");
+    if (status === "verified") setError("Your email has been verified. You can now sign in.");
     if (status === "pending") setError("Your email is verified. Your student registration is awaiting chapter administrator approval.");
     if (status === "suspended") setError("This student account is suspended. Please contact a chapter administrator.");
   }, []);
