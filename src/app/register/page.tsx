@@ -1,21 +1,102 @@
-import { InnerPage } from "@/components/inner-page";
-import { UserRound, GraduationCap, ShieldCheck, Wallet } from "lucide-react";
+"use client";
+
+import { FormEvent, useEffect, useState } from "react";
+import Link from "next/link";
+import Image from "next/image";
+import { ArrowRight, Eye, EyeOff, GraduationCap, LockKeyhole, Mail, Phone, UserRound, Hash } from "lucide-react";
+import { createClient } from "@/lib/supabase";
+
+type AcademicLevel = { id: number; name: string };
 
 export default function RegisterPage() {
-  return <InnerPage config={{
-    eyebrow:"STUDENT PORTAL",
-    title:"Get your student",accent:"space.",
-    intro:"Register for the NIMechE-NSF student portal to access student services and manage your sessional departmental dues.",
-    noteTitle:"What students will need",
-    note:"Registration will collect the student's matriculation number, full name and academic level. Students must register before making a dues payment. Account creation and verification will be connected to the database in the next milestone.",
-    sectionTitle:"A simple route into the portal",
-    sectionText:"The portal is designed around the student details the association needs to identify each member.",
-    cards:[
-      {title:"Matriculation number",tag:"IDENTIFICATION",description:"Your university matriculation number will identify your student record.",icon:UserRound,tone:"mint"},
-      {title:"Name and level",tag:"STUDENT DETAILS",description:"Register your name and current academic level so the right services can be shown.",icon:GraduationCap,tone:"peach"},
-      {title:"Secure student access",tag:"ACCOUNT",description:"Your student account will provide access to your personal portal.",icon:ShieldCheck,tone:"lilac"},
-      {title:"Dues when you're ready",tag:"PAYMENTS",description:"After registration, view the dues amount assigned to your academic level.",icon:Wallet,tone:"yellow"}
-    ],
-    cta:{label:"Already registered? Sign in",href:"/login"}
-  }} />;
+  const [levels, setLevels] = useState<AcademicLevel[]>([]);
+  const [loadingLevels, setLoadingLevels] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [fullName, setFullName] = useState("");
+  const [matricNumber, setMatricNumber] = useState("");
+  const [levelId, setLevelId] = useState("");
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+
+  useEffect(() => {
+    let mounted = true;
+    async function loadLevels() {
+      try {
+        const { data, error } = await createClient().from("academic_levels")
+          .select("id,name").eq("is_active", true).order("sort_order");
+        if (error) throw error;
+        if (mounted) setLevels(data ?? []);
+      } catch (err) {
+        if (mounted) setError(err instanceof Error ? err.message : "Unable to load academic levels.");
+      } finally {
+        if (mounted) setLoadingLevels(false);
+      }
+    }
+    void loadLevels();
+    return () => { mounted = false; };
+  }, []);
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); setError(""); setSuccess("");
+    const cleanName = fullName.trim().replace(/\s+/g, " ");
+    const cleanMatric = matricNumber.trim().toUpperCase();
+    const cleanEmail = email.trim().toLowerCase();
+    if (cleanName.length < 3) return setError("Please enter your full name.");
+    if (cleanMatric.length < 4 || cleanMatric.length > 40) return setError("Enter a valid matriculation number (4 to 40 characters).");
+    if (!levelId) return setError("Select your current academic level.");
+    if (password.length < 8) return setError("Your password must contain at least 8 characters.");
+    if (password !== confirmPassword) return setError("The passwords do not match.");
+    setSubmitting(true);
+    try {
+      const { data, error } = await createClient().auth.signUp({
+        email: cleanEmail, password,
+        options: {
+          emailRedirectTo: `${window.location.origin}/auth/callback`,
+          data: { full_name: cleanName, matric_number: cleanMatric, level_id: Number(levelId), phone: phone.trim() || null },
+        },
+      });
+      if (error) throw error;
+      setSuccess(data.session
+        ? "Your account has been created. Your student profile is awaiting chapter administrator verification."
+        : "Registration received. Check your email and follow the verification link. After verifying your email, a chapter administrator must approve your student record before portal access is activated.");
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "We couldn't complete registration. Please try again.";
+      if (/matric_number|profiles_matric_number|duplicate key/i.test(message)) setError("That matriculation number is already registered. Check the number or contact a chapter administrator.");
+      else if (/user already registered/i.test(message)) setError("An account already exists for this email address. Please sign in instead.");
+      else setError(message);
+    } finally { setSubmitting(false); }
+  }
+
+  if (success) return <main className="auth-shell"><section className="auth-card">
+    <Link href="/" className="auth-back">← Back to NIMechE-NSF</Link>
+    <div className="auth-mark auth-logo"><Image src="/images/nimeche-logo.png" alt="NIMechE-NSF emblem" width={76} height={76} priority /></div>
+    <p className="auth-eyebrow">REGISTRATION RECEIVED</p><h1>One more <em>step.</em></h1>
+    <p className="auth-intro">{success}</p><p className="auth-foot"><Link href="/login">Continue to sign in</Link></p>
+    <p className="auth-secure">Keep an eye on your inbox, including spam or junk folders.</p>
+  </section></main>;
+
+  return <main className="auth-shell"><section className="auth-card auth-card-wide">
+    <Link href="/" className="auth-back">← Back to NIMechE-NSF</Link>
+    <div className="auth-mark auth-logo"><Image src="/images/nimeche-logo.png" alt="NIMechE-NSF emblem" width={76} height={76} priority /></div>
+    <p className="auth-eyebrow">STUDENT PORTAL REGISTRATION</p><h1>Join your <em>chapter.</em></h1>
+    <p className="auth-intro">Create your student account. A chapter administrator must verify your details before portal access is activated.</p>
+    <form onSubmit={handleSubmit} className="auth-form">
+      <label htmlFor="full-name">Full name</label><div className="auth-input"><UserRound size={18}/><input id="full-name" autoComplete="name" required minLength={3} maxLength={120} value={fullName} onChange={e=>setFullName(e.target.value)} placeholder="As shown in your university records"/></div>
+      <label htmlFor="matric-number">Matriculation number</label><div className="auth-input"><Hash size={18}/><input id="matric-number" required minLength={4} maxLength={40} value={matricNumber} onChange={e=>setMatricNumber(e.target.value)} placeholder="Your university matric number"/></div>
+      <label htmlFor="academic-level">Current academic level</label><div className="auth-input"><GraduationCap size={18}/><select id="academic-level" required value={levelId} onChange={e=>setLevelId(e.target.value)} disabled={loadingLevels || !levels.length}><option value="">{loadingLevels ? "Loading levels..." : "Select your level"}</option>{levels.map(level=><option key={level.id} value={level.id}>{level.name}</option>)}</select></div>
+      <label htmlFor="email">Email address</label><div className="auth-input"><Mail size={18}/><input id="email" type="email" autoComplete="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com"/></div>
+      <label htmlFor="phone">Phone number <span>(optional)</span></label><div className="auth-input"><Phone size={18}/><input id="phone" type="tel" autoComplete="tel" maxLength={30} value={phone} onChange={e=>setPhone(e.target.value)} placeholder="Your contact number"/></div>
+      <label htmlFor="password">Password</label><div className="auth-input"><LockKeyhole size={18}/><input id="password" type={showPassword ? "text" : "password"} autoComplete="new-password" required minLength={8} value={password} onChange={e=>setPassword(e.target.value)} placeholder="At least 8 characters"/><button type="button" aria-label={showPassword ? "Hide password" : "Show password"} onClick={()=>setShowPassword(v=>!v)}>{showPassword ? <EyeOff size={17}/> : <Eye size={17}/>}</button></div>
+      <label htmlFor="confirm-password">Confirm password</label><div className="auth-input"><LockKeyhole size={18}/><input id="confirm-password" type="password" autoComplete="new-password" required minLength={8} value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)} placeholder="Enter your password again"/></div>
+      {error && <p className="auth-error" role="alert">{error}</p>}
+      <button className="auth-submit" disabled={submitting || loadingLevels || !levels.length}>{submitting ? "Creating your account..." : "Create student account"} <ArrowRight size={17}/></button>
+    </form>
+    <p className="auth-foot">Already registered? <Link href="/login">Sign in</Link></p>
+    <p className="auth-secure">Email verification and chapter approval are both required.</p>
+  </section></main>;
 }
