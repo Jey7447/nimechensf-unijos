@@ -61,6 +61,26 @@ export default function RegisterPage() {
     try {
       const supabase = createClient();
 
+      // Check duplicate identifiers before Auth creates a user. This function
+      // returns availability booleans only and never exposes profile records.
+      const supabase = createClient();
+      const { data: availability, error: availabilityError } = await supabase.rpc(
+        "check_student_registration_availability",
+        { p_username: cleanUsername, p_matric_number: cleanMatric },
+      );
+
+      if (availabilityError) {
+        throw new Error("We couldn't verify your username and matriculation number. Please try again.");
+      }
+      if (availability?.username_available === false) {
+        setError("That username is already taken. Please choose another one.");
+        return;
+      }
+      if (availability?.matric_number_available === false) {
+        setError("That matriculation number is already registered. Please check it or contact a chapter administrator.");
+        return;
+      }
+
       const { data, error } = await supabase.auth.signUp({
         email: cleanEmail, password,
         options: {
