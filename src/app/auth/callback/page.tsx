@@ -42,6 +42,7 @@ export default function AuthCallbackPage() {
         if (!profile) throw new Error("Your email is verified, but we couldn't find your student record. Please contact a chapter administrator.");
         if (active && profile.status === "active") router.replace("/login?status=verified");
         else if (active && profile.status === "pending_verification") router.replace("/login?status=pending");
+        else if (active && profile.status === "rejected") { await supabase.auth.signOut(); router.replace("/login?status=rejected"); }
         else if (active) {
           setMessage("This student account is currently suspended. Please contact a chapter administrator.");
           await supabase.auth.signOut();
