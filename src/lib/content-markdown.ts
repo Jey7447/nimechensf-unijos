@@ -1,18 +1,18 @@
 export function escapeHtml(value:string){return value.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");}
 function inline(value:string){
  let s=escapeHtml(value);
- s=s.replace(/!\\[([^\\]]*)\\]\\((https?:\\/\\/[^\\s)]+)\\)/g,(_,alt,url)=>'<img src="'+escapeHtml(url)+'" alt="'+escapeHtml(alt)+'" loading="lazy" />');
- s=s.replace(/\\[([^\\]]+)\\]\\((https?:\\/\\/[^\\s)]+)\\)/g,(_,label,url)=>{
-  const isImage=/\\.(?:png|jpe?g|gif|webp|avif)(?:[?#].*)?$/i.test(url)||/\\/storage\\/v1\\/object\\/public\\//i.test(url);
+ s=s.replace(/!\[([^\]]*)\]\((https?:\/\/[^\s)]+)\)/g,(_,alt,url)=>'<img src="'+escapeHtml(url)+'" alt="'+escapeHtml(alt)+'" loading="lazy" />');
+ s=s.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,(_,label,url)=>{
+  const isImage=/\.(?:png|jpe?g|gif|webp|avif)(?:[?#].*)?$/i.test(url)||/\/storage\/v1\/object\/public\//i.test(url);
   return isImage?'<img src="'+escapeHtml(url)+'" alt="'+label+'" loading="lazy" />':'<a href="'+escapeHtml(url)+'" target="_blank" rel="noopener noreferrer">'+label+'</a>';
  });
- s=s.replace(/(^|\\s)(https?:\\/\\/[^\\s<]+)/g,(match,prefix,url)=>{
+ s=s.replace(/(^|\s)(https?:\/\/[^\s<]+)/g,(match,prefix,url)=>{
   const clean=url.replace(/[),.]+$/g,"");
   const trailing=url.slice(clean.length);
-  const isImage=/\\.(?:png|jpe?g|gif|webp|avif)(?:[?#].*)?$/i.test(clean)||/\\/storage\\/v1\\/object\\/public\\//i.test(clean);
+  const isImage=/\.(?:png|jpe?g|gif|webp|avif)(?:[?#].*)?$/i.test(clean)||/\/storage\/v1\/object\/public\//i.test(clean);
   return isImage?prefix+'<img src="'+escapeHtml(clean)+'" alt="Chapter announcement image" loading="lazy" />'+trailing:match;
  });
- s=s.replace(/\\*\\*([^*]+)\\*\\*/g,"<strong>$1</strong>").replace(/(^|[^*])\\*([^*]+)\\*/g,"$1<em>$2</em>").replace(/~~([^~]+)~~/g,"<del>$1</del>").replace(/\\`([^\\`]+)\\`/g,"<code>$1</code>");
+ s=s.replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>").replace(/(^|[^*])\*([^*]+)\*/g,"$1<em>$2</em>").replace(/~~([^~]+)~~/g,"<del>$1</del>").replace(/\`([^\`]+)\`/g,"<code>$1</code>");
  return s;
 }
 export function contentMarkdownFirstImage(markdown:string){const match=(markdown||"").match(/!\[([^\]]*)\]\((https?:\/\/[^\s)]+)\)/);return match?{url:match[2],alt:match[1]||"Chapter publication image"}:null;}
