@@ -855,3 +855,15 @@ html { scroll-padding-top: 100px; }
 @media (prefers-reduced-motion: reduce) {
   .skip-link { transition: none; }
 }
+
+
+/* Student registration identity preview */
+.username-at{color:var(--orange);font-weight:800;font-size:16px;}
+.username-hint{margin:-2px 0 3px;color:var(--muted);font-size:11px;line-height:1.5;}
+.profile-preview{display:flex;align-items:center;gap:12px;margin:2px 0 12px;padding:14px;border:1px solid #dce8dc;border-radius:12px;background:#f1f6ef;}
+.profile-preview-avatar{width:42px;height:42px;display:grid;place-items:center;flex-shrink:0;border-radius:50%;color:white;background:var(--green);font:700 17px "Space Grotesk",sans-serif;}
+.profile-preview>div:nth-child(2){display:grid;gap:3px;min-width:0;}
+.profile-preview span{color:var(--muted);font-size:8px;font-weight:800;letter-spacing:1px;}
+.profile-preview strong{color:var(--green);font-size:12px;overflow-wrap:anywhere;}
+.profile-preview small{color:var(--orange);font-size:11px;font-weight:700;}
+.profile-preview>b{margin-left:auto;padding:6px 8px;border-radius:20px;color:var(--green);background:#e0ebdf;font-size:8px;letter-spacing:.7px;}
