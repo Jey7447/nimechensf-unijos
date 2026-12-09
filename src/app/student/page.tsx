@@ -10,7 +10,7 @@ import {
   Settings2, ShieldCheck, Sparkles, Upload, Wallet, X
 } from "lucide-react";
 import { createClient } from "@/lib/supabase";
-import { contentMarkdownToHtml } from "@/lib/content-markdown";
+import { contentMarkdownFirstImage, contentMarkdownToText } from "@/lib/content-markdown";
 import "./student.css";
 
 type StudentProfile = {
@@ -196,7 +196,7 @@ export default function StudentPage() {
             <section className="student-section" id="updates">
               <div className="student-section-heading"><div><span className="student-section-eyebrow">THE LATEST</span><h2>Noticeboard <Megaphone size={20}/></h2></div><Link href="/announcements">All updates <ArrowUpRight size={15}/></Link></div>
               {announcements.length ? <div className="student-notice-list">{announcements.map((item, index) => (
-                <article className="student-notice" key={item.id}><span className={index === 0 ? "notice-index notice-hot" : "notice-index"}>{String(index + 1).padStart(2, "0")}</span><div><span className="notice-category">{item.is_pinned ? "PINNED UPDATE" : item.category.replace(/_/g, " ").toUpperCase()}</span><h3>{item.title}</h3><div className="student-notice-content rich-content-body" dangerouslySetInnerHTML={{__html:contentMarkdownToHtml(item.body)}} />{item.published_at && <small>{dateLabel(item.published_at)}</small>}</div><ArrowUpRight className="notice-arrow" size={18}/></article>
+                <article className="student-notice" key={item.id}><span className={index === 0 ? "notice-index notice-hot" : "notice-index"}>{String(index + 1).padStart(2, "0")}</span><div className="student-notice-main"><span className="notice-category">{item.is_pinned ? "PINNED UPDATE" : item.category.replace(/_/g, " ").toUpperCase()}</span><h3>{item.title}</h3><p className="student-notice-excerpt">{contentMarkdownToText(item.body, 190)}</p><div className="student-notice-footer">{item.published_at && <small>{dateLabel(item.published_at)}</small>}<Link href={`/announcements/${item.id}`} className="student-notice-read">Read announcement <ArrowUpRight size={13}/></Link></div></div>{contentMarkdownFirstImage(item.body) && <Link href={`/announcements/${item.id}`} className="student-notice-thumb" aria-label={`View image in ${item.title}`}><Image src={contentMarkdownFirstImage(item.body)!.url} alt={contentMarkdownFirstImage(item.body)!.alt} width={88} height={88} unoptimized /></Link>}</article>
               ))}</div> : <div className="student-empty"><Megaphone/><strong>All quiet on the noticeboard.</strong><span>New chapter updates will appear here.</span></div>}
             </section>
 
