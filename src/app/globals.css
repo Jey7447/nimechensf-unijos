@@ -867,3 +867,12 @@ html { scroll-padding-top: 100px; }
 .profile-preview strong{color:var(--green);font-size:12px;overflow-wrap:anywhere;}
 .profile-preview small{color:var(--orange);font-size:11px;font-weight:700;}
 .profile-preview>b{margin-left:auto;padding:6px 8px;border-radius:20px;color:var(--green);background:#e0ebdf;font-size:8px;letter-spacing:.7px;}
+
+
+/* Matriculation number split-entry control */
+.matric-composer{gap:7px;}
+.matric-composer .matric-constant{flex:0 0 auto;color:var(--green);font-size:13px;font-weight:800;white-space:nowrap;}
+.matric-composer input{min-width:0;flex:1;text-align:center;font-weight:600;letter-spacing:.4px;}
+.matric-composer input:first-of-type{max-width:66px;}
+.matric-composer input:last-of-type{max-width:86px;}
+.matric-composer input::placeholder{color:#a4aaa4;font-size:12px;letter-spacing:0;font-weight:400;}
