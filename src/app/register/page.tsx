@@ -53,7 +53,7 @@ export default function RegisterPage() {
     if (cleanName.length < 3) return setError("Please enter your full name.");
     if (!/^[a-z0-9_]{3,20}$/.test(cleanUsername)) return setError("Choose a username of 3 to 20 characters using lowercase letters, numbers or underscores.");
     if (!/^\d{4}$/.test(admissionYear)) return setError("Enter your four-digit year of admission.");
-    if (!/^\d{3,4}$/.test(matricSuffix)) return setError("Enter your 3- or 4-digit unique student number.");
+    if (!/^\d{2,4}$/.test(matricSuffix)) return setError("Enter your 2- to 4-digit unique student number.");
     if (!levelId) return setError("Select your current academic level.");
     if (password.length < 8) return setError("Your password must contain at least 8 characters.");
     if (password !== confirmPassword) return setError("The passwords do not match.");
