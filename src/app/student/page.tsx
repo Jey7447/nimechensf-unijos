@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 import { LogOut, GraduationCap, ShieldCheck } from "lucide-react";
 import { createClient } from "@/lib/supabase";
 
-type StudentProfile = { full_name: string; matric_number: string; level_id: number; status: string };
+type StudentProfile = { full_name: string; username: string; matric_number: string; level_id: number; status: string };
 
 export default function StudentPage() {
   const router = useRouter();
@@ -24,7 +24,7 @@ export default function StudentPage() {
         .eq("user_id", user.id).eq("is_active", true).maybeSingle();
       if (admin) { router.replace("/admin"); return; }
       const { data, error: profileError } = await supabase.from("profiles")
-        .select("full_name,matric_number,level_id,status").eq("id", user.id).maybeSingle();
+        .select("full_name,username,matric_number,level_id,status").eq("id", user.id).maybeSingle();
       if (profileError || !data) { if (mounted) { setError(profileError?.message ?? "Student profile not found."); setLoading(false); } return; }
       if (data.status !== "active") {
         await supabase.auth.signOut();
@@ -44,7 +44,7 @@ export default function StudentPage() {
     <p className="auth-eyebrow">STUDENT PORTAL</p><h1>Welcome, <em>{profile?.full_name.split(" ")[0] ?? "student"}.</em></h1>
     {error ? <p className="auth-error">{error}</p> : <><p className="auth-intro">Your student membership is approved.</p>
       <div className="auth-success"><ShieldCheck size={18}/> Membership active</div>
-      <p className="auth-intro"><strong>Matriculation number:</strong> {profile?.matric_number}<br/><strong>Academic level:</strong> {profile?.level_id} Level</p>
+      <p className="auth-intro"><strong>Portal username:</strong> @{profile?.username}<br/><strong>Matriculation number:</strong> {profile?.matric_number}<br/><strong>Academic level:</strong> {profile?.level_id} Level</p>
       <p className="auth-secure">Student services, academic resources and dues management will be added to this portal in the next stage.</p></>}
     <button className="auth-submit" onClick={signOut}>Sign out <LogOut size={17}/></button>
   </section></main>;
