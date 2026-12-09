@@ -19,6 +19,7 @@ export default function LoginPage() {
     if (status === "verified") setError("Your email has been verified. You can now sign in.");
     if (status === "pending") setError("Your email is verified. Your student registration is awaiting chapter administrator approval.");
     if (status === "suspended") setError("This student account is suspended. Please contact a chapter administrator.");
+    if (status === "rejected") setError("Your student application was not approved. Please review the administrator’s note or contact the chapter office.");
   }, []);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -38,6 +39,10 @@ export default function LoginPage() {
       if (profile.status === "pending_verification") {
         await supabase.auth.signOut();
         throw new Error("Your email is verified, but your student registration is still awaiting chapter administrator approval.");
+      }
+      if (profile.status === "rejected") {
+        await supabase.auth.signOut();
+        throw new Error("Your student application was not approved. Please contact a chapter administrator for guidance.");
       }
       if (profile.status === "suspended") {
         await supabase.auth.signOut();
