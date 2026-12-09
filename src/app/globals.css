@@ -855,3 +855,34 @@ html { scroll-padding-top: 100px; }
 @media (prefers-reduced-motion: reduce) {
   .skip-link { transition: none; }
 }
+
+
+/* Student registration identity preview */
+.username-at{color:var(--orange);font-weight:800;font-size:16px;}
+.username-hint{margin:-2px 0 3px;color:var(--muted);font-size:11px;line-height:1.5;}
+.profile-preview{display:flex;align-items:center;gap:12px;margin:2px 0 12px;padding:14px;border:1px solid #dce8dc;border-radius:12px;background:#f1f6ef;}
+.profile-preview-avatar{width:42px;height:42px;display:grid;place-items:center;flex-shrink:0;border-radius:50%;color:white;background:var(--green);font:700 17px "Space Grotesk",sans-serif;}
+.profile-preview>div:nth-child(2){display:grid;gap:3px;min-width:0;}
+.profile-preview span{color:var(--muted);font-size:8px;font-weight:800;letter-spacing:1px;}
+.profile-preview strong{color:var(--green);font-size:12px;overflow-wrap:anywhere;}
+.profile-preview small{color:var(--orange);font-size:11px;font-weight:700;}
+.profile-preview>b{margin-left:auto;padding:6px 8px;border-radius:20px;color:var(--green);background:#e0ebdf;font-size:8px;letter-spacing:.7px;}
+
+
+/* Matriculation number split-entry control */
+.matric-composer{gap:7px;}
+.matric-composer .matric-constant{flex:0 0 auto;color:var(--green);font-size:13px;font-weight:800;white-space:nowrap;}
+.matric-composer input{min-width:0;flex:1;text-align:center;font-weight:600;letter-spacing:.4px;}
+.matric-composer input:first-of-type{max-width:66px;}
+.matric-composer input:last-of-type{max-width:86px;}
+.matric-composer input::placeholder{color:#a4aaa4;font-size:12px;letter-spacing:0;font-weight:400;}
+
+/* Student application review */
+.member-review-notice{display:flex;align-items:center;gap:9px;margin:15px 0;padding:13px 15px;border:1px solid #cfe4d3;border-radius:9px;color:#17643a;background:#edf7ef;font-size:12px;font-weight:700}
+.member-filter-row{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0 14px}.member-filter-row button{padding:10px 14px;border:1px solid #e2e9e0;border-radius:8px;color:#66766a;background:#fff;font-size:11px;font-weight:700;cursor:pointer}.member-filter-row button.selected{border-color:#115c31;color:#115c31;background:#eaf2eb}
+.member-applications-panel{min-height:240px}.member-application{padding:20px 0;border-top:1px solid #edf0eb}.member-application-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.member-identity{display:flex;align-items:center;gap:12px}.member-initial{width:42px;height:42px;display:grid;place-items:center;border-radius:50%;color:#fff;background:#115c31;font:700 17px "Space Grotesk"}.member-identity h3{margin:0 0 4px;color:#193d2b;font:700 15px "Space Grotesk"}.member-identity span{color:#db6418;font-size:11px;font-weight:700}
+.member-detail-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:19px 0}.member-detail-grid>div{min-width:0;display:grid;gap:5px}.member-detail-grid small{color:#9aa59b;font-size:8px;font-weight:800;letter-spacing:.8px}.member-detail-grid strong{overflow-wrap:anywhere;color:#425b49;font-size:11px;font-weight:650}.member-email-verified{color:#17643a!important}.member-email-pending{color:#b45b18!important}
+.member-decision-area{padding:14px;border-radius:9px;background:#f7f9f6}.member-decision-actions{display:flex;align-items:center;justify-content:space-between;gap:12px}.member-decision-actions>span{display:flex;align-items:center;gap:7px;color:#718075;font-size:10px}.member-decision-actions>div{display:flex;gap:8px}
+.member-approve-button,.member-reject-button,.member-cancel,.member-reject-confirm{padding:9px 12px;border:0;border-radius:7px;font-size:10px;font-weight:800;cursor:pointer}.member-approve-button{color:#fff;background:#115c31}.member-approve-button:disabled{opacity:.4;cursor:not-allowed}.member-reject-button{color:#a34838;background:#fff0ed}.member-reject-confirm{color:#fff;background:#a34838}.member-reject-confirm:disabled{opacity:.45;cursor:not-allowed}.member-cancel{color:#66766a;background:#e9eee8}
+.member-reject-form{display:grid;gap:8px}.member-reject-form label{color:#526657;font-size:10px;font-weight:800}.member-reject-form textarea{width:100%;min-height:76px;padding:10px;border:1px solid #dfe7dd;border-radius:7px;font:inherit;font-size:11px;resize:vertical}.member-reject-form>div{display:flex;justify-content:flex-end;gap:8px}.member-rejection-note{padding:10px;border-radius:7px;color:#865044;background:#fff3ef;font-size:10px;line-height:1.6}
+@media(max-width:700px){.member-detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.member-decision-actions{align-items:flex-start;flex-direction:column}.member-decision-actions>div{width:100%}.member-decision-actions button{flex:1}}
