@@ -59,8 +59,6 @@ export default function RegisterPage() {
     if (password !== confirmPassword) return setError("The passwords do not match.");
     setSubmitting(true);
     try {
-      const supabase = createClient();
-
       // Check duplicate identifiers before Auth creates a user. This function
       // returns availability booleans only and never exposes profile records.
       const supabase = createClient();
