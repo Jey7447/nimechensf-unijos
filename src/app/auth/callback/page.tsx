@@ -40,7 +40,7 @@ export default function AuthCallbackPage() {
           .select("status").eq("id", data.user.id).maybeSingle();
         if (profileError) throw profileError;
         if (!profile) throw new Error("Your email is verified, but we couldn't find your student record. Please contact a chapter administrator.");
-        if (active && profile.status === "active") router.replace("/student");
+        if (active && profile.status === "active") router.replace("/login?status=verified");
         else if (active && profile.status === "pending_verification") router.replace("/login?status=pending");
         else if (active) {
           setMessage("This student account is currently suspended. Please contact a chapter administrator.");
