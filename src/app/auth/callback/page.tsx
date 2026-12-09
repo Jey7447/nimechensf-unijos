@@ -7,8 +7,7 @@ import { createClient } from "@/lib/supabase";
 
 export default function AuthCallbackPage() {
   const router = useRouter();
-  const [message, setMessage] = useState("Verifying your invitation…");
-
+  const [message, setMessage] = useState("Verifying your email…");
   useEffect(() => {
     let active = true;
     async function finishAuthentication() {
@@ -26,23 +25,34 @@ export default function AuthCallbackPage() {
           if (error) throw error;
         }
         const { data, error } = await supabase.auth.getUser();
-        if (error || !data.user) throw error ?? new Error("The invitation could not be verified. Please request a fresh link.");
-        if (active) {
-          if (type === "recovery" || params.get("next") === "/auth/reset-password") {
-            setMessage("Recovery link verified. Choose your new password…");
-            router.replace("/auth/reset-password");
-          } else {
-            setMessage("Email verified. Taking you to your chapter workspace…");
-            router.replace("/admin");
-          }
+        if (error || !data.user) throw error ?? new Error("The verification link could not be confirmed. Please request a fresh link.");
+        if (type === "recovery" || params.get("next") === "/auth/reset-password") {
+          if (active) { setMessage("Recovery link verified. Choose your new password…"); router.replace("/auth/reset-password"); }
+          return;
+        }
+        const { data: admin } = await supabase.from("chapter_admins").select("role")
+          .eq("user_id", data.user.id).eq("is_active", true).maybeSingle();
+        if (admin) {
+          if (active) { setMessage("Email verified. Opening your chapter workspace…"); router.replace("/admin"); }
+          return;
+        }
+        const { data: profile, error: profileError } = await supabase.from("profiles")
+          .select("status").eq("id", data.user.id).maybeSingle();
+        if (profileError) throw profileError;
+        if (!profile) throw new Error("Your email is verified, but we couldn't find your student record. Please contact a chapter administrator.");
+        if (active && profile.status === "active") router.replace("/student");
+        else if (active && profile.status === "pending_verification") router.replace("/login?status=pending");
+        else if (active) {
+          setMessage("This student account is currently suspended. Please contact a chapter administrator.");
+          await supabase.auth.signOut();
+          router.replace("/login?status=suspended");
         }
       } catch (err) {
-        if (active) setMessage(err instanceof Error ? err.message : "We couldn't complete sign-in. Please return to the login page.");
+        if (active) setMessage(err instanceof Error ? err.message : "We couldn't complete verification. Please return to the login page.");
       }
     }
     void finishAuthentication();
     return () => { active = false; };
   }, [router]);
-
   return <main className="admin-loading"><div className="admin-spinner"/><h1 style={{color:"var(--green)",fontFamily:"Space Grotesk"}}>NIMechE-NSF</h1><p>{message}</p><Link href="/login" style={{color:"var(--orange)",fontWeight:700,fontSize:12}}>Continue to sign in</Link></main>;
 }
