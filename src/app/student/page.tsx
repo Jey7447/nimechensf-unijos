@@ -28,7 +28,7 @@ export default function StudentPage() {
       if (profileError || !data) { if (mounted) { setError(profileError?.message ?? "Student profile not found."); setLoading(false); } return; }
       if (data.status !== "active") {
         await supabase.auth.signOut();
-        router.replace("/login?status=" + (data.status === "suspended" ? "suspended" : "pending"));
+        router.replace("/login?status=" + (data.status === "suspended" ? "suspended" : data.status === "rejected" ? "rejected" : "pending"));
         return;
       }
       if (mounted) { setProfile(data); setLoading(false); }
