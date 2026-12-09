@@ -70,7 +70,7 @@ export default function RegisterPage() {
         : "Registration received. Check your email and follow the verification link. After verifying your email, a chapter administrator must approve your student record before portal access is activated.");
     } catch (err) {
       const message = err instanceof Error ? err.message : "We couldn't complete registration. Please try again.";
-      if (/username|profiles_username|duplicate key/i.test(message)) setError("That username is already taken. Try another one.");
+      if (/profiles_username_lower_uidx|username/i.test(message)) setError("That username is already taken. Try another one.");
       else if (/matric_number|profiles_matric_number|duplicate key/i.test(message)) setError("That matriculation number is already registered. Check the number or contact a chapter administrator.");
       else if (/user already registered/i.test(message)) setError("An account already exists for this email address. Please sign in instead.");
       else setError(message);
