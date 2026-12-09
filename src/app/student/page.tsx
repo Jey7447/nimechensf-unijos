@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   ArrowUpRight, BookOpen, CalendarDays, CheckCircle2, ChevronRight,
-  CircleUserRound, FileText, GraduationCap, LogOut, Megaphone,
+  FileText, GraduationCap, LogOut, Megaphone,
   Settings2, ShieldCheck, Sparkles, Upload, Wallet, X
 } from "lucide-react";
 import { createClient } from "@/lib/supabase";
