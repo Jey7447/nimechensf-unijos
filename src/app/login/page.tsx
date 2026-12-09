@@ -1,23 +1,24 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { ArrowRight, Eye, EyeOff, LockKeyhole, Mail } from "lucide-react";
 import { createClient } from "@/lib/supabase";
 
 export default function LoginPage() {
   const router = useRouter();
-  const searchParams = useSearchParams();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(
-    searchParams.get("status") === "pending" ? "Your email is verified. Your student registration is awaiting chapter administrator approval."
-    : searchParams.get("status") === "suspended" ? "This student account is suspended. Please contact a chapter administrator." : ""
-  );
+  const [error, setError] = useState("");
+  useEffect(() => {
+    const status = new URLSearchParams(window.location.search).get("status");
+    if (status === "pending") setError("Your email is verified. Your student registration is awaiting chapter administrator approval.");
+    if (status === "suspended") setError("This student account is suspended. Please contact a chapter administrator.");
+  }, []);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setLoading(true); setError("");
