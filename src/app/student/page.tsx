@@ -131,7 +131,7 @@ export default function StudentPage() {
 
   if (loading) return <main className="student-loading"><div className="admin-spinner" /><p>Getting your student space ready…</p></main>;
 
-  if (error || !profile) return <main className="student-loading"><section className="student-error"><ShieldCheck size={30}/><h1>We couldn't load your portal.</h1><p>{error || "Please sign in again."}</p><Link href="/login" className="student-primary-button">Return to sign in</Link></section></main>;
+  if (error || !profile) return <main className="student-loading"><section className="student-error"><ShieldCheck size={30}/><h1>We couldn&apos;t load your portal.</h1><p>{error || "Please sign in again."}</p><Link href="/login" className="student-primary-button">Return to sign in</Link></section></main>;
 
   const firstName = profile.full_name.trim().split(/\s+/)[0];
   const upcomingDate = events[0]?.starts_at;
