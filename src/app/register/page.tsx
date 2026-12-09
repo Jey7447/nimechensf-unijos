@@ -14,6 +14,8 @@ export default function RegisterPage() {
   const [submitting, setSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [fullName, setFullName] = useState("");
+  const [username, setUsername] = useState("");
+  const [usernameTouched, setUsernameTouched] = useState(false);
   const [matricNumber, setMatricNumber] = useState("");
   const [levelId, setLevelId] = useState("");
   const [email, setEmail] = useState("");
@@ -45,8 +47,10 @@ export default function RegisterPage() {
     event.preventDefault(); setError(""); setSuccess("");
     const cleanName = fullName.trim().replace(/\s+/g, " ");
     const cleanMatric = matricNumber.trim().toUpperCase();
+    const cleanUsername = username.trim().toLowerCase();
     const cleanEmail = email.trim().toLowerCase();
     if (cleanName.length < 3) return setError("Please enter your full name.");
+    if (!/^[a-z0-9_]{3,20}$/.test(cleanUsername)) return setError("Choose a username of 3 to 20 characters using lowercase letters, numbers or underscores.");
     if (cleanMatric.length < 4 || cleanMatric.length > 40) return setError("Enter a valid matriculation number (4 to 40 characters).");
     if (!levelId) return setError("Select your current academic level.");
     if (password.length < 8) return setError("Your password must contain at least 8 characters.");
@@ -57,7 +61,7 @@ export default function RegisterPage() {
         email: cleanEmail, password,
         options: {
           emailRedirectTo: `${window.location.origin}/auth/callback`,
-          data: { full_name: cleanName, matric_number: cleanMatric, level_id: Number(levelId), phone: phone.trim() || null },
+          data: { full_name: cleanName, username: cleanUsername, matric_number: cleanMatric, level_id: Number(levelId), phone: phone.trim() || null },
         },
       });
       if (error) throw error;
@@ -66,7 +70,8 @@ export default function RegisterPage() {
         : "Registration received. Check your email and follow the verification link. After verifying your email, a chapter administrator must approve your student record before portal access is activated.");
     } catch (err) {
       const message = err instanceof Error ? err.message : "We couldn't complete registration. Please try again.";
-      if (/matric_number|profiles_matric_number|duplicate key/i.test(message)) setError("That matriculation number is already registered. Check the number or contact a chapter administrator.");
+      if (/username|profiles_username|duplicate key/i.test(message)) setError("That username is already taken. Try another one.");
+      else if (/matric_number|profiles_matric_number|duplicate key/i.test(message)) setError("That matriculation number is already registered. Check the number or contact a chapter administrator.");
       else if (/user already registered/i.test(message)) setError("An account already exists for this email address. Please sign in instead.");
       else setError(message);
     } finally { setSubmitting(false); }
@@ -86,8 +91,8 @@ export default function RegisterPage() {
     <p className="auth-eyebrow">STUDENT PORTAL REGISTRATION</p><h1>Join your <em>chapter.</em></h1>
     <p className="auth-intro">Create your student account. A chapter administrator must verify your details before portal access is activated.</p>
     <form onSubmit={handleSubmit} className="auth-form">
-      <label htmlFor="full-name">Full name</label><div className="auth-input"><UserRound size={18}/><input id="full-name" autoComplete="name" required minLength={3} maxLength={120} value={fullName} onChange={e=>setFullName(e.target.value)} placeholder="As shown in your university records"/></div>
-      <label htmlFor="matric-number">Matriculation number</label><div className="auth-input"><Hash size={18}/><input id="matric-number" required minLength={4} maxLength={40} value={matricNumber} onChange={e=>setMatricNumber(e.target.value)} placeholder="Your university matric number"/></div>
+      <label htmlFor="full-name">Official full name</label><div className="auth-input"><UserRound size={18}/><input id="full-name" autoComplete="name" required minLength={3} maxLength={120} value={fullName} onChange={e=>{const value=e.target.value;setFullName(value);if(!usernameTouched){const suggested=value.toLowerCase().trim().replace(/[^a-z0-9]+/g,"_").replace(/^_+|_+$/g,"").slice(0,20);setUsername(suggested.length>=3?suggested:"");}}} placeholder="As shown in your university records"/></div>
+      <label htmlFor="username">Portal username</label><div className="auth-input"><span className="username-at">@</span><input id="username" autoComplete="username" required minLength={3} maxLength={20} pattern="[a-z0-9_]{3,20}" value={username} onChange={e=>{setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g,""));setUsernameTouched(true);}} placeholder="Choose your username"/></div><p className="username-hint">Your public identity in the student portal. 3–20 characters, letters, numbers or underscores.</p><div className="profile-preview"><div className="profile-preview-avatar">{(fullName.trim()[0] || "S").toUpperCase()}</div><div><span>YOUR PROFILE PREVIEW</span><strong>{fullName.trim() || "Your name"}</strong><small>@{username || "yourusername"}</small></div><b>STUDENT</b></div><label htmlFor="matric-number">Matriculation number</label><div className="auth-input"><Hash size={18}/><input id="matric-number" required minLength={4} maxLength={40} value={matricNumber} onChange={e=>setMatricNumber(e.target.value)} placeholder="Your university matric number"/></div>
       <label htmlFor="academic-level">Current academic level</label><div className="auth-input"><GraduationCap size={18}/><select id="academic-level" required value={levelId} onChange={e=>setLevelId(e.target.value)} disabled={loadingLevels || !levels.length}><option value="">{loadingLevels ? "Loading levels..." : "Select your level"}</option>{levels.map(level=><option key={level.id} value={level.id}>{level.name}</option>)}</select></div>
       <label htmlFor="email">Email address</label><div className="auth-input"><Mail size={18}/><input id="email" type="email" autoComplete="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com"/></div>
       <label htmlFor="phone">Phone number <span>(optional)</span></label><div className="auth-input"><Phone size={18}/><input id="phone" type="tel" autoComplete="tel" maxLength={30} value={phone} onChange={e=>setPhone(e.target.value)} placeholder="Your contact number"/></div>
