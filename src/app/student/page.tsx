@@ -10,6 +10,7 @@ import {
   Settings2, ShieldCheck, Sparkles, Upload, Wallet, X
 } from "lucide-react";
 import { createClient } from "@/lib/supabase";
+import { contentMarkdownToHtml } from "@/lib/content-markdown";
 import "./student.css";
 
 type StudentProfile = {
@@ -32,6 +33,7 @@ export default function StudentPage() {
   const router = useRouter();
   const [profile, setProfile] = useState<StudentProfile | null>(null);
   const [avatarUrl, setAvatarUrl] = useState("");
+  const [avatarFailed, setAvatarFailed] = useState(false);
   const [announcements, setAnnouncements] = useState<Announcement[]>([]);
   const [events, setEvents] = useState<EventItem[]>([]);
   const [articles, setArticles] = useState<Article[]>([]);
@@ -77,6 +79,7 @@ export default function StudentPage() {
       if (mounted) {
         setProfile(data);
         setAvatarUrl(avatar.publicUrl);
+        setAvatarFailed(false);
         setAnnouncements(announcementResult.data ?? []);
         setEvents(eventResult.data ?? []);
         setArticles(articleResult.data ?? []);
@@ -108,6 +111,7 @@ export default function StudentPage() {
     } else {
       const { data } = supabase.storage.from("student-avatars").getPublicUrl(`${profile.id}/avatar`);
       setAvatarUrl(`${data.publicUrl}?v=${Date.now()}`);
+      setAvatarFailed(false);
       setMessage("Profile picture updated.");
     }
     setUploading(false);
@@ -119,7 +123,7 @@ export default function StudentPage() {
     setUploading(true);
     const { error: removeError } = await createClient().storage.from("student-avatars").remove([`${profile.id}/avatar`]);
     setMessage(removeError ? removeError.message : "Profile picture removed.");
-    if (!removeError) setAvatarUrl("");
+    if (!removeError) { setAvatarUrl(""); setAvatarFailed(false); }
     setUploading(false);
   }
 
@@ -192,7 +196,7 @@ export default function StudentPage() {
             <section className="student-section" id="updates">
               <div className="student-section-heading"><div><span className="student-section-eyebrow">THE LATEST</span><h2>Noticeboard <Megaphone size={20}/></h2></div><Link href="/announcements">All updates <ArrowUpRight size={15}/></Link></div>
               {announcements.length ? <div className="student-notice-list">{announcements.map((item, index) => (
-                <article className="student-notice" key={item.id}><span className={index === 0 ? "notice-index notice-hot" : "notice-index"}>{String(index + 1).padStart(2, "0")}</span><div><span className="notice-category">{item.is_pinned ? "PINNED UPDATE" : item.category.replace(/_/g, " ").toUpperCase()}</span><h3>{item.title}</h3><p>{item.body}</p>{item.published_at && <small>{dateLabel(item.published_at)}</small>}</div><ArrowUpRight className="notice-arrow" size={18}/></article>
+                <article className="student-notice" key={item.id}><span className={index === 0 ? "notice-index notice-hot" : "notice-index"}>{String(index + 1).padStart(2, "0")}</span><div><span className="notice-category">{item.is_pinned ? "PINNED UPDATE" : item.category.replace(/_/g, " ").toUpperCase()}</span><h3>{item.title}</h3><div className="student-notice-content rich-content-body" dangerouslySetInnerHTML={{__html:contentMarkdownToHtml(item.body)}} />{item.published_at && <small>{dateLabel(item.published_at)}</small>}</div><ArrowUpRight className="notice-arrow" size={18}/></article>
               ))}</div> : <div className="student-empty"><Megaphone/><strong>All quiet on the noticeboard.</strong><span>New chapter updates will appear here.</span></div>}
             </section>
 
@@ -211,7 +215,7 @@ export default function StudentPage() {
             <section className="student-profile-card">
               <div className="profile-card-top"><span>YOUR PROFILE</span><Settings2 size={17}/></div>
               <div className="student-avatar-wrap">
-                {avatarUrl ? <Image src={avatarUrl} alt={`${profile.full_name} profile picture`} width={112} height={112} unoptimized className="student-avatar"/> : <div className="student-avatar student-avatar-placeholder"><CircleUserRound size={49}/></div>}
+                {avatarUrl && !avatarFailed ? <Image src={avatarUrl} alt={`${profile.full_name} profile picture`} width={112} height={112} unoptimized className="student-avatar" onError={() => setAvatarFailed(true)}/> : <div className="student-avatar student-avatar-placeholder" aria-label="Profile picture placeholder"><span>{profile.full_name.split(/\s+/).filter(Boolean).slice(0,2).map(part=>part[0]).join("").toUpperCase()}</span></div>}
                 <label className="avatar-upload-button" title="Change profile picture"><Upload size={15}/><input type="file" accept="image/jpeg,image/png,image/webp" onChange={uploadAvatar} disabled={uploading} /></label>
               </div>
               <h3>{profile.full_name}</h3><p className="profile-username">@{profile.username}</p>
