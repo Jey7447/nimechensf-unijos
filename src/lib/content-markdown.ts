@@ -29,14 +29,17 @@ export function contentMarkdownToHtml(markdown:string){const lines=(markdown||""
  flush();closeList();return out.join("\n");
 }
 export function contentMarkdownToText(markdown:string,maxLength=180){
- const plain=(markdown||"").split("\n").map(line=>{
-  const image=line.match(/!\[([^\]]*)\]\((https?:\/\/[^\s)]+)\)/);
-  if(image) line=line.replace(image[0],image[1] ? image[1]+" [image]" : "[image]");
-  line=line.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,"$1");
-  line=line.replace(/^#{1,3}\s+/,"").replace(/^>\s?/,"");
-  line=line.replace(/^\s*[-*]\s+/,"• ").replace(/^\s*\d+\.\s+/,"");
-  line=line.replace(/\*\*(.*?)\*\*/g,"$1").replace(/\*(.*?)\*/g,"$1").replace(/~~(.*?)~~/g,"$1");
-  return line;
- }).join(" ").replace(/\s+/g," ").trim();
+ let plain=(markdown||"");
+ // Remove image syntax entirely so attachment filenames never leak into card previews.
+ plain=plain.replace(/!\[([^\]]*)\]\((https?:\/\/[^\s)]+)\)/g," ");
+ plain=plain.replace(/\[([^\]]*)\]\((https?:\/\/[^\s)]+)\)/g,(_match,label,url)=>{
+  const isImage=/\.(?:png|jpe?g|gif|webp|avif)(?:[?#].*)?$/i.test(url)||/\/storage\/v1\/object\/public\//i.test(url);
+  return isImage?" ":label;
+ });
+ plain=plain.replace(/https?:\/\/[^\s<)]+/g,url=>/\.(?:png|jpe?g|gif|webp|avif)(?:[?#].*)?$/i.test(url)||/\/storage\/v1\/object\/public\//i.test(url)?" ":url);
+ plain=plain.replace(/^#{1,3}\s+/gm,"").replace(/^>\s?/gm,"");
+ plain=plain.replace(/^\s*[-*]\s+/gm,"• ").replace(/^\s*\d+\.\s+/gm,"");
+ plain=plain.replace(/\*\*(.*?)\*\*/g,"$1").replace(/\*(.*?)\*/g,"$1").replace(/~~(.*?)~~/g,"$1");
+ plain=plain.replace(/\s+/g," ").trim();
  return plain.length>maxLength?plain.slice(0,maxLength).trimEnd()+"…":plain;
 }
