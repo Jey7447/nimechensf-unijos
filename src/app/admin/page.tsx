@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { Activity, Bell, BookOpen, CalendarDays, Camera, ChevronRight, CircleUserRound, FileText, Image as ImageIcon, LogOut, RefreshCw, ShieldCheck, Users, Wallet } from "lucide-react";
+import { Activity, Bell, BookOpen, CalendarDays, Camera, ChevronRight, CircleUserRound, FileText, GraduationCap, Image as ImageIcon, LogOut, RefreshCw, ShieldCheck, Users, Wallet } from "lucide-react";
 import { createClient } from "@/lib/supabase";
 
 type Story = { id: string; title: string; display_name: string | null; body: string; created_at: string };
