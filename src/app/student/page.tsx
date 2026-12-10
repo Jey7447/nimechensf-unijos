@@ -156,6 +156,7 @@ export default function StudentPage() {
           <Link href="/events">Events</Link>
         </nav>
         <div className="student-top-actions">
+          {hasExecutiveAccess && <Link href="/admin" className="student-executive-switch"><ShieldCheck size={16}/><span>Admin workspace</span></Link>}
           <span className="student-member-pill"><span/> Active member</span>
           <button className="student-signout" onClick={signOut} aria-label="Sign out"><LogOut size={17}/><span>Sign out</span></button>
         </div>
