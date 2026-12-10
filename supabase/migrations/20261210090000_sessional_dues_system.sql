@@ -17,7 +17,9 @@ alter table public.payments
   add column if not exists notes text;
 
 alter table public.payments
-  alter column provider set default 'manual';
+  alter column provider set default 'manual',
+  alter column provider_reference set default
+    ('DUES-' || upper(replace(gen_random_uuid()::text, '-', '')));
 
 alter table public.payments
   add constraint payments_provider_check
@@ -83,6 +85,348 @@ create table if not exists public.payment_evidence (
   file_size_bytes bigint not null,
   uploaded_by uuid not null references auth.users(id),
   uploaded_at timestamptz not null default now(),
+  constraint payment_evidence_path_format_check check (
+    storage_path ~ '^[0-9a-fA-F-]{36}/[0-9a-fA-F-]{36}/[^/]+ check (file_size_bytes > 0 and file_size_bytes <= 5242880),
+  constraint payment_evidence_mime_check check (mime_type in ('image/jpeg', 'image/png', 'application/pdf'))
+);
+
+create index if not exists payment_evidence_payment_id_idx
+  on public.payment_evidence(payment_id);
+
+-- Append-only audit trail for payment lifecycle events.
+create table if not exists public.payment_audit_logs (
+  id bigint generated always as identity primary key,
+  payment_id uuid not null references public.payments(id) on delete restrict,
+  action text not null,
+  previous_status text,
+  new_status text,
+  actor_id uuid references auth.users(id),
+  details jsonb not null default '{}'::jsonb,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists payment_audit_logs_payment_created_idx
+  on public.payment_audit_logs(payment_id, created_at desc);
+
+-- Validate a manual payment once on insertion. After creation, financial identity
+-- fields are immutable; only the controlled verification transition is allowed.
+create or replace function app_private.validate_manual_dues_payment()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $
+declare
+  v_dues public.level_dues%rowtype;
+  v_profile public.profiles%rowtype;
+  v_actor uuid := auth.uid();
+begin
+  if tg_op = 'INSERT' then
+    if new.payment_method is null then
+      return new; -- Preserve legacy Paystack rows.
+    end if;
+
+    select * into v_dues from public.level_dues where id = new.dues_id;
+    if not found or v_dues.is_active is not true then
+      raise exception 'Active dues configuration not found';
+    end if;
+
+    select * into v_profile from public.profiles where id = new.profile_id;
+    if not found or v_profile.status <> 'active' then
+      raise exception 'Only active students can make dues payments';
+    end if;
+
+    if v_profile.level_id <> v_dues.level_id then
+      raise exception 'Dues configuration does not match the student academic level';
+    end if;
+
+    if new.amount_minor <> v_dues.amount_minor or new.currency <> v_dues.currency then
+      raise exception 'Payment must equal the full configured dues amount';
+    end if;
+
+    if new.provider <> 'manual' then
+      raise exception 'Manual payment methods must use the manual provider';
+    end if;
+
+    if new.payment_method = 'cash' then
+      if new.status <> 'success'
+        or v_actor is null
+        or not app_private.has_role(array['finance'::public.chapter_role])
+        or new.recorded_by is distinct from v_actor
+        or new.verified_by is distinct from v_actor then
+        raise exception 'Only finance officers can record cash already received';
+      end if;
+      new.verified_at := coalesce(new.verified_at, now());
+      new.paid_at := coalesce(new.paid_at, now());
+    elsif new.payment_method = 'bank_transfer' then
+      if new.status <> 'pending'
+        or new.recorded_by is not null
+        or new.verified_by is not null
+        or new.verified_at is not null
+        or new.paid_at is not null then
+        raise exception 'Bank-transfer claims must begin pending and unverified';
+      end if;
+    else
+      raise exception 'Unsupported manual payment method';
+    end if;
+
+    return new;
+  end if;
+
+  -- Keep all identity and amount fields fixed after the original submission.
+  if row(new.profile_id, new.dues_id, new.amount_minor, new.currency,
+         new.payment_method, new.provider, new.provider_reference,
+         new.provider_transaction_id, new.submitted_reference,
+         new.recorded_by, new.created_at)
+     is distinct from
+     row(old.profile_id, old.dues_id, old.amount_minor, old.currency,
+         old.payment_method, old.provider, old.provider_reference,
+         old.provider_transaction_id, old.submitted_reference,
+         old.recorded_by, old.created_at) then
+    raise exception 'Payment identity and amount fields cannot be changed';
+  end if;
+
+  if old.payment_method is null then
+    raise exception 'Legacy gateway payments cannot be modified through manual verification';
+  end if;
+
+  if old.payment_method = 'cash' then
+    raise exception 'Recorded cash payments are immutable';
+  end if;
+
+  if old.status <> 'pending'
+     or new.status not in ('success', 'rejected', 'cancelled')
+     or new.status = old.status then
+    raise exception 'Invalid payment status transition';
+  end if;
+
+  if v_actor is null
+     or not app_private.has_role(array['president'::public.chapter_role, 'finance'::public.chapter_role])
+     or new.verified_by is distinct from v_actor then
+    raise exception 'Only finance or the president can verify a bank transfer';
+  end if;
+
+  if new.status = 'rejected' and nullif(btrim(new.rejection_reason), '') is null then
+    raise exception 'A rejection reason is required';
+  end if;
+
+  if new.status = 'success' then
+    new.paid_at := coalesce(new.paid_at, now());
+  else
+    new.paid_at := null;
+  end if;
+  new.verified_at := now();
+
+  return new;
+end;
+$;
+
+drop trigger if exists validate_manual_dues_payment on public.payments;
+create trigger validate_manual_dues_payment
+before insert or update on public.payments
+for each row execute function app_private.validate_manual_dues_payment();
+
+-- Log every manual payment creation and every status transition.
+create or replace function app_private.audit_dues_payment()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_actor uuid;
+  v_action text;
+begin
+  v_actor := coalesce(auth.uid(), new.verified_by, new.recorded_by);
+  if tg_op = 'INSERT' then
+    v_action := case when new.payment_method = 'cash' then 'cash_recorded' else 'payment_submitted' end;
+    insert into public.payment_audit_logs(payment_id, action, new_status, actor_id, details)
+    values (new.id, v_action, new.status, v_actor,
+      jsonb_build_object('method', new.payment_method, 'amount_minor', new.amount_minor, 'currency', new.currency));
+  elsif old.status is distinct from new.status then
+    insert into public.payment_audit_logs(payment_id, action, previous_status, new_status, actor_id, details)
+    values (new.id, 'status_changed', old.status::text, new.status::text, v_actor,
+      jsonb_build_object('method', new.payment_method, 'rejection_reason', new.rejection_reason));
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists audit_dues_payment on public.payments;
+create trigger audit_dues_payment
+after insert or update on public.payments
+for each row execute function app_private.audit_dues_payment();
+
+-- Restrict direct table access. RLS is the row-level boundary; grants are the
+-- table-level boundary and deliberately avoid anon access to financial records.
+alter table public.payment_settings enable row level security;
+alter table public.payment_evidence enable row level security;
+alter table public.payment_audit_logs enable row level security;
+
+drop policy if exists "Students read active payment settings" on public.payment_settings;
+create policy "Students read active payment settings"
+on public.payment_settings for select to authenticated
+using (is_active = true);
+
+drop policy if exists "Finance manages payment settings" on public.payment_settings;
+create policy "Finance manages payment settings"
+on public.payment_settings for all to authenticated
+using (app_private.has_role(array['president'::public.chapter_role, 'finance'::public.chapter_role]))
+with check (app_private.has_role(array['president'::public.chapter_role, 'finance'::public.chapter_role]));
+
+drop policy if exists "Students read own payment evidence" on public.payment_evidence;
+create policy "Students read own payment evidence"
+on public.payment_evidence for select to authenticated
+using (
+  uploaded_by = (select auth.uid())
+  and exists (
+    select 1 from public.payments p
+    where p.id = payment_id and p.profile_id = (select auth.uid())
+  )
+);
+
+drop policy if exists "Students upload own payment evidence" on public.payment_evidence;
+create policy "Students upload own payment evidence"
+on public.payment_evidence for insert to authenticated
+with check (
+  uploaded_by = (select auth.uid())
+  and storage_path like (select auth.uid())::text || '/' || payment_id::text || '/%'
+  and exists (
+    select 1 from public.payments p
+    where p.id = payment_id
+      and p.profile_id = (select auth.uid())
+      and p.payment_method = 'bank_transfer'
+      and p.status = 'pending'
+  )
+  and not exists (
+    select 1 from public.payment_evidence e where e.payment_id = payment_id
+  )
+);
+
+drop policy if exists "Finance reads all payment evidence" on public.payment_evidence;
+create policy "Finance reads all payment evidence"
+on public.payment_evidence for select to authenticated
+using (app_private.has_role(array['president'::public.chapter_role, 'finance'::public.chapter_role]));
+
+drop policy if exists "Finance reads payment audit" on public.payment_audit_logs;
+create policy "Finance reads payment audit"
+on public.payment_audit_logs for select to authenticated
+using (app_private.has_role(array['president'::public.chapter_role, 'finance'::public.chapter_role]));
+
+drop policy if exists "Students read own payment audit" on public.payment_audit_logs;
+create policy "Students read own payment audit"
+on public.payment_audit_logs for select to authenticated
+using (exists (
+  select 1 from public.payments p
+  where p.id = payment_id and p.profile_id = (select auth.uid())
+));
+
+
+-- Private bucket for bank-transfer evidence. Public URLs are deliberately disabled.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('dues-payment-evidence', 'dues-payment-evidence', false, 5242880,
+  array['image/jpeg', 'image/png', 'application/pdf'])
+on conflict (id) do update set
+  public = false,
+  file_size_limit = 5242880,
+  allowed_mime_types = array['image/jpeg', 'image/png', 'application/pdf'];
+
+drop policy if exists "Students upload own dues evidence" on storage.objects;
+create policy "Students upload own dues evidence"
+on storage.objects for insert to authenticated
+with check (
+  bucket_id = 'dues-payment-evidence'
+  and (storage.foldername(name))[1] = (select auth.uid())::text
+  and array_length(storage.foldername(name), 1) = 2
+  and exists (
+    select 1 from public.payments p
+    where p.id::text = (storage.foldername(name))[2]
+      and p.profile_id = (select auth.uid())
+      and p.payment_method = 'bank_transfer'
+      and p.status = 'pending'
+      and not exists (select 1 from public.payment_evidence e where e.payment_id = p.id)
+  )
+);
+
+drop policy if exists "Students read own dues evidence" on storage.objects;
+create policy "Students read own dues evidence"
+on storage.objects for select to authenticated
+using (
+  bucket_id = 'dues-payment-evidence'
+  and (
+    app_private.has_role(array['president'::public.chapter_role, 'finance'::public.chapter_role])
+    or exists (
+      select 1 from public.payment_evidence e
+      join public.payments p on p.id = e.payment_id
+      where e.storage_path = name
+        and p.profile_id = (select auth.uid())
+    )
+  )
+);
+
+-- Evidence objects are retained with their immutable metadata for audit purposes.
+drop policy if exists "Finance deletes dues evidence" on storage.objects;
+
+-- No client may edit or delete audit history.
+revoke insert, update, delete, truncate, references, trigger on public.payment_audit_logs from anon, authenticated;
+grant select on public.payment_audit_logs to authenticated;
+
+-- Replace broad existing payment policies with explicit policies.
+drop policy if exists "Students read own payments" on public.payments;
+drop policy if exists "Finance and president read all payments" on public.payments;
+
+create policy "Students read own payments"
+on public.payments for select to authenticated
+using (profile_id = (select auth.uid()));
+
+create policy "Finance reads all payments"
+on public.payments for select to authenticated
+using (app_private.has_role(array['president'::public.chapter_role, 'finance'::public.chapter_role]));
+
+drop policy if exists "Students submit own bank transfer claims" on public.payments;
+create policy "Students submit own bank transfer claims"
+on public.payments for insert to authenticated
+with check (
+  profile_id = (select auth.uid())
+  and payment_method = 'bank_transfer'
+  and provider = 'manual'
+  and status = 'pending'
+  and recorded_by is null
+  and verified_by is null
+);
+
+drop policy if exists "Finance records cash payments" on public.payments;
+create policy "Finance records cash payments"
+on public.payments for insert to authenticated
+with check (
+  payment_method = 'cash'
+  and provider = 'manual'
+  and status = 'success'
+  and recorded_by = (select auth.uid())
+  and verified_by = (select auth.uid())
+  and app_private.has_role(array['finance'::public.chapter_role])
+);
+
+drop policy if exists "Finance verifies or rejects payments" on public.payments;
+create policy "Finance verifies or rejects payments"
+on public.payments for update to authenticated
+using (app_private.has_role(array['president'::public.chapter_role, 'finance'::public.chapter_role]))
+with check (
+  app_private.has_role(array['president'::public.chapter_role, 'finance'::public.chapter_role])
+  and verified_by = (select auth.uid())
+);
+
+-- Restrict anonymous access to financial configuration and payment records.
+revoke all on public.payment_settings, public.payment_evidence, public.payment_audit_logs from anon;
+revoke insert, update, delete on public.payment_settings, public.payment_evidence from anon;
+grant select, insert, update, delete on public.payment_settings to authenticated;
+grant select, insert on public.payment_evidence to authenticated;
+grant select on public.payment_audit_logs to authenticated;
+grant usage, select on sequence public.payment_audit_logs_id_seq to authenticated;
+
+commit;
+
+  ),
   constraint payment_evidence_file_size_check check (file_size_bytes > 0 and file_size_bytes <= 5242880),
   constraint payment_evidence_mime_check check (mime_type in ('image/jpeg', 'image/png', 'application/pdf'))
 );
@@ -105,56 +449,122 @@ create table if not exists public.payment_audit_logs (
 create index if not exists payment_audit_logs_payment_created_idx
   on public.payment_audit_logs(payment_id, created_at desc);
 
--- Ensure a payment is for the student's current level and the correct session amount.
+-- Validate a manual payment once on insertion. After creation, financial identity
+-- fields are immutable; only the controlled verification transition is allowed.
 create or replace function app_private.validate_manual_dues_payment()
 returns trigger
 language plpgsql
 security definer
 set search_path = ''
-as $$
+as $
 declare
   v_dues public.level_dues%rowtype;
   v_profile public.profiles%rowtype;
+  v_actor uuid := auth.uid();
 begin
-  if new.payment_method is null then
-    -- Preserve existing gateway-created records that predate this workflow.
+  if tg_op = 'INSERT' then
+    if new.payment_method is null then
+      return new; -- Preserve legacy Paystack rows.
+    end if;
+
+    select * into v_dues from public.level_dues where id = new.dues_id;
+    if not found or v_dues.is_active is not true then
+      raise exception 'Active dues configuration not found';
+    end if;
+
+    select * into v_profile from public.profiles where id = new.profile_id;
+    if not found or v_profile.status <> 'active' then
+      raise exception 'Only active students can make dues payments';
+    end if;
+
+    if v_profile.level_id <> v_dues.level_id then
+      raise exception 'Dues configuration does not match the student academic level';
+    end if;
+
+    if new.amount_minor <> v_dues.amount_minor or new.currency <> v_dues.currency then
+      raise exception 'Payment must equal the full configured dues amount';
+    end if;
+
+    if new.provider <> 'manual' then
+      raise exception 'Manual payment methods must use the manual provider';
+    end if;
+
+    if new.payment_method = 'cash' then
+      if new.status <> 'success'
+        or v_actor is null
+        or not app_private.has_role(array['finance'::public.chapter_role])
+        or new.recorded_by is distinct from v_actor
+        or new.verified_by is distinct from v_actor then
+        raise exception 'Only finance officers can record cash already received';
+      end if;
+      new.verified_at := coalesce(new.verified_at, now());
+      new.paid_at := coalesce(new.paid_at, now());
+    elsif new.payment_method = 'bank_transfer' then
+      if new.status <> 'pending'
+        or new.recorded_by is not null
+        or new.verified_by is not null
+        or new.verified_at is not null
+        or new.paid_at is not null then
+        raise exception 'Bank-transfer claims must begin pending and unverified';
+      end if;
+    else
+      raise exception 'Unsupported manual payment method';
+    end if;
+
     return new;
   end if;
 
-  select * into v_dues from public.level_dues where id = new.dues_id;
-  if not found then
-    raise exception 'Dues configuration not found';
+  -- Keep all identity and amount fields fixed after the original submission.
+  if row(new.profile_id, new.dues_id, new.amount_minor, new.currency,
+         new.payment_method, new.provider, new.provider_reference,
+         new.provider_transaction_id, new.submitted_reference,
+         new.recorded_by, new.created_at)
+     is distinct from
+     row(old.profile_id, old.dues_id, old.amount_minor, old.currency,
+         old.payment_method, old.provider, old.provider_reference,
+         old.provider_transaction_id, old.submitted_reference,
+         old.recorded_by, old.created_at) then
+    raise exception 'Payment identity and amount fields cannot be changed';
   end if;
 
-  select * into v_profile from public.profiles where id = new.profile_id;
-  if not found or v_profile.status <> 'active' then
-    raise exception 'Only active students can make dues payments';
+  if old.payment_method is null then
+    raise exception 'Legacy gateway payments cannot be modified through manual verification';
   end if;
 
-  if v_profile.level_id <> v_dues.level_id then
-    raise exception 'Dues amount does not match the student academic level';
+  if old.payment_method = 'cash' then
+    raise exception 'Recorded cash payments are immutable';
   end if;
 
-  if new.amount_minor <> v_dues.amount_minor or new.currency <> v_dues.currency then
-    raise exception 'Payment must equal the full configured dues amount';
+  if old.status <> 'pending'
+     or new.status not in ('success', 'rejected', 'cancelled')
+     or new.status = old.status then
+    raise exception 'Invalid payment status transition';
   end if;
 
-  if new.payment_method = 'cash' and new.status <> 'success' then
-    raise exception 'Cash can only be entered by finance as received and confirmed';
+  if v_actor is null
+     or not app_private.has_role(array['president'::public.chapter_role, 'finance'::public.chapter_role])
+     or new.verified_by is distinct from v_actor then
+    raise exception 'Only finance or the president can verify a bank transfer';
   end if;
 
-  if new.payment_method = 'bank_transfer' and new.status not in ('pending', 'success', 'rejected', 'cancelled') then
-    raise exception 'Invalid bank transfer status';
+  if new.status = 'rejected' and nullif(btrim(new.rejection_reason), '') is null then
+    raise exception 'A rejection reason is required';
   end if;
+
+  if new.status = 'success' then
+    new.paid_at := coalesce(new.paid_at, now());
+  else
+    new.paid_at := null;
+  end if;
+  new.verified_at := now();
 
   return new;
 end;
-$$;
+$;
 
 drop trigger if exists validate_manual_dues_payment on public.payments;
 create trigger validate_manual_dues_payment
-before insert or update of profile_id, dues_id, amount_minor, currency, payment_method, status
-on public.payments
+before insert or update on public.payments
 for each row execute function app_private.validate_manual_dues_payment();
 
 -- Log every manual payment creation and every status transition.
@@ -168,7 +578,7 @@ declare
   v_actor uuid;
   v_action text;
 begin
-  v_actor := coalesce(auth.uid(), new.recorded_by, new.verified_by);
+  v_actor := coalesce(auth.uid(), new.verified_by, new.recorded_by);
   if tg_op = 'INSERT' then
     v_action := case when new.payment_method = 'cash' then 'cash_recorded' else 'payment_submitted' end;
     insert into public.payment_audit_logs(payment_id, action, new_status, actor_id, details)
