@@ -48,19 +48,28 @@ export default function AdminDuesPage() {
     const { data: admin } = await supabase.from("chapter_admins").select("role").eq("user_id", user.id).eq("is_active", true).maybeSingle();
     if (!admin || !["president", "administrator", "finance"].includes(admin.role)) { router.replace("/admin"); return; }
     setRole(admin.role);
-    const [levelResult, duesResult, settingsResult, paymentResult, profileResult] = await Promise.all([
+    const [levelResult, duesResult, settingsResult, profileResult] = await Promise.all([
       supabase.from("academic_levels").select("id,name").order("id"),
       supabase.from("level_dues").select("id,level_id,academic_session,amount_minor,currency,is_active").order("academic_session").order("level_id"),
       supabase.from("payment_settings").select("academic_session,bank_name,account_name,account_number,transfer_instructions,is_active").eq("is_active", true).maybeSingle(),
-      supabase.from("payments").select("id,profile_id,amount_minor,currency,payment_method,status,submitted_reference,created_at,rejection_reason,dues_id").eq("provider", "manual").order("created_at", { ascending: false }).limit(100),
       supabase.from("profiles").select("id,full_name,matric_number,level_id").eq("status", "active").order("full_name").limit(1000)
     ]);
-    const paymentRows = (paymentResult.data ?? []) as Payment[];
-    const paymentIds = paymentRows.map(payment => payment.id);
+    const paymentRows: Payment[] = [];
+    let paymentLoadError: { message: string } | null = null;
+    for (let offset = 0; ; offset += 500) {
+      const { data, error: pageError } = await supabase.from("payments")
+        .select("id,profile_id,amount_minor,currency,payment_method,status,submitted_reference,created_at,rejection_reason,dues_id")
+        .eq("provider", "manual").order("created_at", { ascending: false }).range(offset, offset + 499);
+      if (pageError) { paymentLoadError = pageError; break; }
+      const page = (data ?? []) as Payment[];
+      paymentRows.push(...page);
+      if (page.length < 500) break;
+    }
+    const paymentIds = paymentRows.filter(payment => payment.status === "pending").map(payment => payment.id);
     const evidenceResult = paymentIds.length
       ? await supabase.from("payment_evidence").select("payment_id,storage_path,original_filename").in("payment_id", paymentIds)
       : { data: [], error: null };
-    const firstError = [levelResult,duesResult,settingsResult,paymentResult,profileResult,evidenceResult].find(x=>x.error)?.error;
+    const firstError = [levelResult,duesResult,settingsResult,profileResult,evidenceResult].find(x=>x.error)?.error ?? paymentLoadError;
     if (firstError) setError(firstError.message);
     setLevels((levelResult.data ?? []) as Level[]);
     setDues((duesResult.data ?? []) as Dues[]);
@@ -190,7 +199,14 @@ export default function AdminDuesPage() {
       {activeSection === "offline" && ["administrator","finance"].includes(role) && <section className="finance-panel"><span className="finance-eyebrow"><Search size={14}/> OFFLINE PAYMENT CONFIRMATION</span><h2>Confirm an offline payment</h2><p className="finance-muted">Find the student by matriculation number. Confirm only after you have verified that the student has already paid offline. The configured full dues amount will be recorded and a receipt will appear in their portal.</p><form className="finance-cash-form" onSubmit={findOfflineStudent}><label>Student matriculation number<input value={matricSearch} onChange={e=>setMatricSearch(e.target.value.toUpperCase())} placeholder="Enter exact matric number" required/></label><button><Search size={15}/> Find student</button></form>{offlineStudent && <div className="finance-offline-match"><div><strong>{offlineStudent.full_name}</strong><small>{offlineStudent.matric_number} · {offlineStudent.level_id} Level · {settings.academic_session}</small><b>{naira(dues.find(d=>d.level_id===offlineStudent.level_id && d.academic_session===settings.academic_session && d.is_active)?.amount_minor ?? 0)}</b></div><label>Optional note<input value={offlineNote} onChange={e=>setOfflineNote(e.target.value)} placeholder="e.g. Cash received at department office"/></label><button disabled={busy==="offline"} onClick={()=>void confirmOfflinePayment()}><CheckCircle2 size={15}/>{busy==="offline"?"Confirming…":"Confirm payment and issue receipt"}</button></div>}</section>}
       {activeSection === "cash" && ["administrator","finance"].includes(role) && <section className="finance-panel"><span className="finance-eyebrow"><Banknote size={14}/> CASH DESK</span><h2>Record cash received</h2><form className="finance-cash-form" onSubmit={recordCash}><label>Student<select required value={cash.profile_id} onChange={e=>setCash({...cash,profile_id:e.target.value})}><option value="">Choose student</option>{Object.values(profiles).map(p=><option key={p.id} value={p.id}>{p.full_name} · {p.matric_number} · {p.level_id} Level</option>)}</select></label><button disabled={busy==="cash" || !cash.profile_id}>{busy==="cash"?"Recording…":"Record full cash payment"}</button></form><p className="finance-muted">Cash is recorded as received and confirmed immediately. The configured full amount for the student’s level is used.</p></section>}
       {activeSection === "claims" && <section className="finance-panel" id="claims"><span className="finance-eyebrow"><Clock3 size={14}/> TRANSFER VERIFICATION</span><h2>Claims awaiting review</h2>{pending.length ? <div className="finance-claim-list">{pending.map(payment=>{const student=profiles[payment.profile_id];return <article key={payment.id}><div className="finance-claim-head"><div><strong>{student?.full_name ?? "Student record unavailable"}</strong><small>{student?.matric_number ?? payment.profile_id} · {student?.level_id ?? "?"} Level</small></div><b>{naira(payment.amount_minor)}</b></div><p>Bank reference: <strong>{payment.submitted_reference || "Not supplied"}</strong></p><p>{evidence[payment.id] ? <button className="finance-evidence-link" onClick={()=>void openEvidence(payment.id)}>View {evidence[payment.id].original_filename || "transfer evidence"}</button> : <strong className="finance-no-evidence">Evidence missing</strong>}</p><small>Submitted {new Date(payment.created_at).toLocaleString("en-NG")}</small><div className="finance-claim-actions">{rejecting===payment.id?<div className="finance-reject"><input value={reason} onChange={e=>setReason(e.target.value)} placeholder="Reason for rejection"/><button disabled={busy===payment.id || !reason.trim()} onClick={()=>void decide(payment,"rejected")}><XCircle size={15}/> Confirm rejection</button><button onClick={()=>{setRejecting("");setReason("");}}>Cancel</button></div>:<><button disabled={busy===payment.id || !evidence[payment.id]} onClick={()=>void decide(payment,"success")}><CheckCircle2 size={15}/> Verify payment</button><button className="finance-reject-button" disabled={busy===payment.id} onClick={()=>{setRejecting(payment.id);setReason("");}}>Reject claim</button></>}</div></article>})}</div>:<p className="finance-muted">No bank-transfer claims are waiting for review.</p>}</section>}
-      {activeSection === "ledger" && <section className="finance-panel"><span className="finance-eyebrow">RECENT ACTIVITY</span><h2>Payment ledger</h2><div className="finance-ledger">{payments.slice(0,20).map(p=><div key={p.id}><span>{profiles[p.profile_id]?.full_name ?? "Student"}<small>{p.payment_method?.replaceAll("_"," ") ?? "Online"} · {new Date(p.created_at).toLocaleDateString("en-NG")}</small></span><b>{naira(p.amount_minor)}</b><em className={"ledger-"+p.status}>{p.status}</em></div>)}</div></section>}
+      {activeSection === "ledger" && (() => {
+        const confirmedPayments = payments.filter(payment => payment.status === "success");
+        const currentSessionDuesIds = new Set(dues.filter(item => item.academic_session === settings.academic_session).map(item => item.id));
+        const sessionPayments = confirmedPayments.filter(payment => currentSessionDuesIds.has(payment.dues_id));
+        const totalCollected = sessionPayments.reduce((sum, payment) => sum + payment.amount_minor, 0);
+        const allTimeCollected = confirmedPayments.reduce((sum, payment) => sum + payment.amount_minor, 0);
+        return <><section className="finance-ledger-summary"><article><span>COLLECTED THIS SESSION · {settings.academic_session}</span><strong>{naira(totalCollected)}</strong><small>{sessionPayments.length} confirmed payments</small></article><article><span>ALL-TIME COLLECTIONS</span><strong>{naira(allTimeCollected)}</strong><small>{confirmedPayments.length} confirmed payments</small></article><article><span>AWAITING CONFIRMATION</span><strong>{payments.filter(payment=>payment.status==="pending").length}</strong><small>Pending bank-transfer claims excluded from totals</small></article></section><section className="finance-panel"><span className="finance-eyebrow">PAYMENT RECORDS</span><h2>Payment ledger</h2>{payments.length ? <div className="finance-ledger">{payments.slice(0,100).map(p=><div key={p.id}><span>{profiles[p.profile_id]?.full_name ?? "Student"}<small>{p.payment_method?.replaceAll("_"," ") ?? "Online"} · {new Date(p.created_at).toLocaleDateString("en-NG")}</small></span><b>{naira(p.amount_minor)}</b><em className={"ledger-"+p.status}>{p.status}</em></div>)}</div> : <p className="finance-muted">No payment records yet.</p>}</section></>;
+      })()}
       <footer className="finance-footer"><ShieldCheck size={15}/> All payment decisions are recorded in the audit history.</footer>
     </section>
   </main>;
