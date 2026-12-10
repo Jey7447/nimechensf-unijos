@@ -12,7 +12,7 @@ type Level = { id: number; name: string };
 type Dues = { id: string; level_id: number; academic_session: string; amount_minor: number; currency: string; is_active: boolean };
 type Settings = { academic_session: string; bank_name: string | null; account_name: string | null; account_number: string | null; transfer_instructions: string | null; is_active: boolean };
 type Payment = { id: string; profile_id: string; amount_minor: number; currency: string; payment_method: string; status: string; submitted_reference: string | null; created_at: string; rejection_reason: string | null; dues_id: string };
-type Profile = { id: string; full_name: string; matric_number: string; level_id: number };
+type Profile = { id: string; full_name: string; matric_number: string; level_id: number };\ntype Evidence = { payment_id: string; storage_path: string; original_filename: string | null };
 
 const naira = (minor: number) => new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN" }).format(minor / 100);
 
@@ -24,7 +24,7 @@ export default function AdminDuesPage() {
   const [dues, setDues] = useState<Dues[]>([]);
   const [settings, setSettings] = useState<Settings>({ academic_session: "2026/2027", bank_name: "", account_name: "", account_number: "", transfer_instructions: "", is_active: true });
   const [payments, setPayments] = useState<Payment[]>([]);
-  const [profiles, setProfiles] = useState<Record<string, Profile>>({});
+  const [profiles, setProfiles] = useState<Record<string, Profile>>({});\n  const [evidence, setEvidence] = useState<Record<string, Evidence>>({});
   const [cash, setCash] = useState({ profile_id: "", level_id: "", amount: "" });
   const [rejecting, setRejecting] = useState("");
   const [reason, setReason] = useState("");
@@ -82,6 +82,14 @@ export default function AdminDuesPage() {
     setBusy(""); await load();
   }
 
+  async function openEvidence(paymentId: string) {
+    const item = evidence[paymentId];
+    if (!item) { setError("No transfer evidence has been uploaded for this claim."); return; }
+    const { data, error: signedError } = await createClient().storage.from("dues-payment-evidence").createSignedUrl(item.storage_path, 600);
+    if (signedError || !data?.signedUrl) { setError(signedError?.message ?? "Could not open transfer evidence."); return; }
+    window.open(data.signedUrl, "_blank", "noopener,noreferrer");
+  }
+
   async function decide(payment: Payment, status: "success" | "rejected") {
     if (status === "rejected" && !reason.trim()) { setError("Add a reason before rejecting this claim."); return; }
     setBusy(payment.id); setError(""); setNotice("");
@@ -131,7 +139,7 @@ export default function AdminDuesPage() {
       </form></section>
       <section className="finance-panel"><span className="finance-eyebrow">LEVEL-BASED PRICING</span><h2>Set sessional dues</h2><p className="finance-muted">Amounts are entered in naira. The database stores them in kobo.</p><div className="finance-level-grid">{levels.map(level=>{const row=dues.find(d=>d.level_id===level.id && d.academic_session===settings.academic_session);return <LevelAmount key={level.id} level={level} current={row} busy={busy==="level-"+level.id} onSave={amount=>void saveDues(level.id,amount)}/>})}</div></section>
       {role==="finance" && <section className="finance-panel"><span className="finance-eyebrow"><Banknote size={14}/> CASH DESK</span><h2>Record cash received</h2><form className="finance-cash-form" onSubmit={recordCash}><label>Student<select required value={cash.profile_id} onChange={e=>setCash({...cash,profile_id:e.target.value})}><option value="">Choose student</option>{Object.values(profiles).map(p=><option key={p.id} value={p.id}>{p.full_name} · {p.matric_number} · {p.level_id} Level</option>)}</select></label><button disabled={busy==="cash" || !cash.profile_id}>{busy==="cash"?"Recording…":"Record full cash payment"}</button></form><p className="finance-muted">Cash is recorded as received and confirmed immediately. The configured full amount for the student’s level is used.</p></section>}
-      <section className="finance-panel" id="claims"><span className="finance-eyebrow"><Clock3 size={14}/> TRANSFER VERIFICATION</span><h2>Claims awaiting review</h2>{pending.length ? <div className="finance-claim-list">{pending.map(payment=>{const student=profiles[payment.profile_id];return <article key={payment.id}><div className="finance-claim-head"><div><strong>{student?.full_name ?? "Student record unavailable"}</strong><small>{student?.matric_number ?? payment.profile_id} · {student?.level_id ?? "?"} Level</small></div><b>{naira(payment.amount_minor)}</b></div><p>Bank reference: <strong>{payment.submitted_reference || "Not supplied"}</strong></p><small>Submitted {new Date(payment.created_at).toLocaleString("en-NG")}</small><div className="finance-claim-actions">{rejecting===payment.id?<div className="finance-reject"><input value={reason} onChange={e=>setReason(e.target.value)} placeholder="Reason for rejection"/><button disabled={busy===payment.id || !reason.trim()} onClick={()=>void decide(payment,"rejected")}><XCircle size={15}/> Confirm rejection</button><button onClick={()=>{setRejecting("");setReason("");}}>Cancel</button></div>:<><button disabled={busy===payment.id} onClick={()=>void decide(payment,"success")}><CheckCircle2 size={15}/> Verify payment</button><button className="finance-reject-button" disabled={busy===payment.id} onClick={()=>{setRejecting(payment.id);setReason("");}}>Reject claim</button></>}</div></article>})}</div>:<p className="finance-muted">No bank-transfer claims are waiting for review.</p>}</section>
+      <section className="finance-panel" id="claims"><span className="finance-eyebrow"><Clock3 size={14}/> TRANSFER VERIFICATION</span><h2>Claims awaiting review</h2>{pending.length ? <div className="finance-claim-list">{pending.map(payment=>{const student=profiles[payment.profile_id];return <article key={payment.id}><div className="finance-claim-head"><div><strong>{student?.full_name ?? "Student record unavailable"}</strong><small>{student?.matric_number ?? payment.profile_id} · {student?.level_id ?? "?"} Level</small></div><b>{naira(payment.amount_minor)}</b></div><p>Bank reference: <strong>{payment.submitted_reference || "Not supplied"}</strong></p><p>{evidence[payment.id] ? <button className="finance-evidence-link" onClick={()=>void openEvidence(payment.id)}>View {evidence[payment.id].original_filename || "transfer evidence"}</button> : <strong className="finance-no-evidence">Evidence missing</strong>}</p><small>Submitted {new Date(payment.created_at).toLocaleString("en-NG")}</small><div className="finance-claim-actions">{rejecting===payment.id?<div className="finance-reject"><input value={reason} onChange={e=>setReason(e.target.value)} placeholder="Reason for rejection"/><button disabled={busy===payment.id || !reason.trim()} onClick={()=>void decide(payment,"rejected")}><XCircle size={15}/> Confirm rejection</button><button onClick={()=>{setRejecting("");setReason("");}}>Cancel</button></div>:<><button disabled={busy===payment.id || !evidence[payment.id]} onClick={()=>void decide(payment,"success")}><CheckCircle2 size={15}/> Verify payment</button><button className="finance-reject-button" disabled={busy===payment.id} onClick={()=>{setRejecting(payment.id);setReason("");}}>Reject claim</button></>}</div></article>})}</div>:<p className="finance-muted">No bank-transfer claims are waiting for review.</p>}</section>
       <section className="finance-panel"><span className="finance-eyebrow">RECENT ACTIVITY</span><h2>Payment ledger</h2><div className="finance-ledger">{payments.slice(0,20).map(p=><div key={p.id}><span>{profiles[p.profile_id]?.full_name ?? "Student"}<small>{p.payment_method?.replaceAll("_"," ") ?? "Online"} · {new Date(p.created_at).toLocaleDateString("en-NG")}</small></span><b>{naira(p.amount_minor)}</b><em className={"ledger-"+p.status}>{p.status}</em></div>)}</div></section>
       <footer className="finance-footer"><ShieldCheck size={15}/> All payment decisions are recorded in the audit history.</footer>
     </section>
