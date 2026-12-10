@@ -249,6 +249,43 @@ using (exists (
   where p.id = payment_id and p.profile_id = (select auth.uid())
 ));
 
+
+-- Private bucket for bank-transfer evidence. Public URLs are deliberately disabled.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('dues-payment-evidence', 'dues-payment-evidence', false, 5242880,
+  array['image/jpeg', 'image/png', 'application/pdf'])
+on conflict (id) do update set
+  public = false,
+  file_size_limit = 5242880,
+  allowed_mime_types = array['image/jpeg', 'image/png', 'application/pdf'];
+
+drop policy if exists "Students upload own dues evidence" on storage.objects;
+create policy "Students upload own dues evidence"
+on storage.objects for insert to authenticated
+with check (
+  bucket_id = 'dues-payment-evidence'
+  and (storage.foldername(name))[1] = (select auth.uid())::text
+);
+
+drop policy if exists "Students read own dues evidence" on storage.objects;
+create policy "Students read own dues evidence"
+on storage.objects for select to authenticated
+using (
+  bucket_id = 'dues-payment-evidence'
+  and (
+    (storage.foldername(name))[1] = (select auth.uid())::text
+    or app_private.has_role(array['president'::public.chapter_role, 'finance'::public.chapter_role])
+  )
+);
+
+drop policy if exists "Finance deletes dues evidence" on storage.objects;
+create policy "Finance deletes dues evidence"
+on storage.objects for delete to authenticated
+using (
+  bucket_id = 'dues-payment-evidence'
+  and app_private.has_role(array['president'::public.chapter_role, 'finance'::public.chapter_role])
+);
+
 -- No client may edit or delete audit history.
 revoke insert, update, delete, truncate, references, trigger on public.payment_audit_logs from anon, authenticated;
 grant select on public.payment_audit_logs to authenticated;
