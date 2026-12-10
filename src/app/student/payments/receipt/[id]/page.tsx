@@ -42,7 +42,7 @@ export default function PaymentReceiptPage() {
   return <main className="receipt-shell">
     <div className="receipt-toolbar"><Link href="/student/payments"><ArrowLeft size={16}/> Back to payments</Link><button onClick={()=>window.print()}><Printer size={16}/> Print receipt</button></div>
     <article className="receipt-paper">
-      <header><div className="receipt-brand-mark">N</div><div><strong>NIMechE-NSF</strong><small>UNIVERSITY OF JOS CHAPTER</small></div><span className="receipt-paid">PAID</span></header>
+      <header><img className="receipt-logo" src="/images/nimeche-logo.png" alt="NIMechE-NSF University of Jos logo" /><div><strong>NIMechE-NSF</strong><small>UNIVERSITY OF JOS CHAPTER</small></div><span className="receipt-paid">PAID</span></header>
       <div className="receipt-rule"/>
       <p className="receipt-eyebrow">OFFICIAL PAYMENT RECEIPT</p><h1>Payment received.</h1><p className="receipt-subtitle">This receipt confirms that your sessional departmental dues have been recorded by the chapter finance office.</p>
       <section className="receipt-amount"><small>AMOUNT PAID</small><strong>{formatMoney(payment.amount_minor,payment.currency)}</strong><span>{dues?.academic_session??"Academic session"}</span></section>
