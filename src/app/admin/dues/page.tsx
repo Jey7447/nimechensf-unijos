@@ -1,0 +1,145 @@
+"use client";
+
+import { FormEvent, useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import Image from "next/image";
+import { useRouter } from "next/navigation";
+import { ArrowLeft, Banknote, CheckCircle2, Clock3, LogOut, RefreshCw, Save, ShieldCheck, Wallet, XCircle } from "lucide-react";
+import { createClient } from "@/lib/supabase";
+import "./dues.css";
+
+type Level = { id: number; name: string };
+type Dues = { id: string; level_id: number; academic_session: string; amount_minor: number; currency: string; is_active: boolean };
+type Settings = { academic_session: string; bank_name: string | null; account_name: string | null; account_number: string | null; transfer_instructions: string | null; is_active: boolean };
+type Payment = { id: string; profile_id: string; amount_minor: number; currency: string; payment_method: string; status: string; submitted_reference: string | null; created_at: string; rejection_reason: string | null; dues_id: string };
+type Profile = { id: string; full_name: string; matric_number: string; level_id: number };
+
+const naira = (minor: number) => new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN" }).format(minor / 100);
+
+export default function AdminDuesPage() {
+  const router = useRouter();
+  const [role, setRole] = useState("");
+  const [email, setEmail] = useState("");
+  const [levels, setLevels] = useState<Level[]>([]);
+  const [dues, setDues] = useState<Dues[]>([]);
+  const [settings, setSettings] = useState<Settings>({ academic_session: "2026/2027", bank_name: "", account_name: "", account_number: "", transfer_instructions: "", is_active: true });
+  const [payments, setPayments] = useState<Payment[]>([]);
+  const [profiles, setProfiles] = useState<Record<string, Profile>>({});
+  const [cash, setCash] = useState({ profile_id: "", level_id: "", amount: "" });
+  const [rejecting, setRejecting] = useState("");
+  const [reason, setReason] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState("");
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+
+  const load = useCallback(async () => {
+    setError("");
+    const supabase = createClient();
+    const { data: { user }, error: authError } = await supabase.auth.getUser();
+    if (authError || !user) { router.replace("/login"); return; }
+    setEmail(user.email ?? "");
+    const { data: admin } = await supabase.from("chapter_admins").select("role").eq("user_id", user.id).eq("is_active", true).maybeSingle();
+    if (!admin || !["president", "finance"].includes(admin.role)) { router.replace("/admin"); return; }
+    setRole(admin.role);
+    const [levelResult, duesResult, settingsResult, paymentResult, profileResult] = await Promise.all([
+      supabase.from("academic_levels").select("id,name").order("id"),
+      supabase.from("level_dues").select("id,level_id,academic_session,amount_minor,currency,is_active").order("academic_session").order("level_id"),
+      supabase.from("payment_settings").select("academic_session,bank_name,account_name,account_number,transfer_instructions,is_active").eq("is_active", true).maybeSingle(),
+      supabase.from("payments").select("id,profile_id,amount_minor,currency,payment_method,status,submitted_reference,created_at,rejection_reason,dues_id").eq("provider", "manual").order("created_at", { ascending: false }).limit(100),
+      supabase.from("profiles").select("id,full_name,matric_number,level_id").eq("status", "active").order("full_name").limit(1000)
+    ]);
+    const firstError = [levelResult,duesResult,settingsResult,paymentResult,profileResult].find(x=>x.error)?.error;
+    if (firstError) setError(firstError.message);
+    setLevels((levelResult.data ?? []) as Level[]);
+    setDues((duesResult.data ?? []) as Dues[]);
+    if (settingsResult.data) setSettings(settingsResult.data as Settings);
+    setPayments((paymentResult.data ?? []) as Payment[]);
+    setProfiles(Object.fromEntries(((profileResult.data ?? []) as Profile[]).map(p=>[p.id,p])));
+    setLoading(false);
+  }, [router]);
+
+  useEffect(() => { void load(); }, [load]);
+
+  async function saveSettings(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); setBusy("settings"); setError(""); setNotice("");
+    const supabase = createClient();
+    const { error: offError } = await supabase.from("payment_settings").update({ is_active: false }).eq("is_active", true);
+    if (offError) { setError(offError.message); setBusy(""); return; }
+    const payload = { ...settings, bank_name: settings.bank_name || null, account_name: settings.account_name || null, account_number: settings.account_number || null, transfer_instructions: settings.transfer_instructions || null, is_active: true };
+    const { error: saveError } = await supabase.from("payment_settings").upsert(payload, { onConflict: "academic_session" });
+    if (saveError) setError(saveError.message); else setNotice("Session and bank instructions saved.");
+    setBusy(""); await load();
+  }
+
+  async function saveDues(levelId: number, amount: string) {
+    const value = Number(amount);
+    if (!Number.isFinite(value) || value <= 0) { setError("Enter a valid dues amount greater than zero."); return; }
+    setBusy("level-"+levelId); setError(""); setNotice("");
+    const payload = { level_id: levelId, academic_session: settings.academic_session, amount_minor: Math.round(value * 100), currency: "NGN", is_active: true };
+    const { error: saveError } = await createClient().from("level_dues").upsert(payload, { onConflict: "level_id,academic_session" });
+    if (saveError) setError(saveError.message); else setNotice("Level dues updated.");
+    setBusy(""); await load();
+  }
+
+  async function decide(payment: Payment, status: "success" | "rejected") {
+    if (status === "rejected" && !reason.trim()) { setError("Add a reason before rejecting this claim."); return; }
+    setBusy(payment.id); setError(""); setNotice("");
+    const supabase = createClient();
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) { router.replace("/login"); return; }
+    const { error: updateError } = await supabase.from("payments").update({
+      status, verified_by: user.id, rejection_reason: status === "rejected" ? reason.trim() : null
+    }).eq("id", payment.id).eq("status", "pending");
+    if (updateError) setError(updateError.message); else setNotice(status === "success" ? "Transfer marked as paid." : "Transfer claim rejected.");
+    setBusy(""); setRejecting(""); setReason(""); await load();
+  }
+
+  async function recordCash(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (role !== "finance") { setError("Only finance officers can record cash payments."); return; }
+    const student = profiles[cash.profile_id];
+    const levelDues = dues.find(d=>d.level_id===student?.level_id && d.academic_session===settings.academic_session && d.is_active);
+    if (!student || !levelDues) { setError("Choose an active student with dues configured for the current session."); return; }
+    const { data: { user } } = await createClient().auth.getUser();
+    if (!user) return router.replace("/login");
+    setBusy("cash"); setError(""); setNotice("");
+    const { error: insertError } = await createClient().from("payments").insert({
+      profile_id: student.id, dues_id: levelDues.id, amount_minor: levelDues.amount_minor, currency: levelDues.currency,
+      provider: "manual", payment_method: "cash", status: "success", recorded_by: user.id, verified_by: user.id
+    });
+    if (insertError) setError(insertError.message); else { setNotice("Cash payment recorded and confirmed."); setCash({profile_id:"",level_id:"",amount:""}); }
+    setBusy(""); await load();
+  }
+
+  async function signOut() { await createClient().auth.signOut(); router.replace("/login"); router.refresh(); }
+
+  if (loading) return <main className="finance-loading">Loading finance workspace…</main>;
+  const pending = payments.filter(p=>p.status==="pending" && p.payment_method==="bank_transfer");
+  return <main className="finance-shell">
+    <aside className="finance-sidebar"><Link href="/" className="finance-brand"><Image src="/images/nimeche-logo.png" alt="" width={44} height={44}/><span><b>NIMechE-NSF</b><small>UNIVERSITY OF JOS</small></span></Link><p>FINANCE WORKSPACE</p><Link href="/admin"><ArrowLeft size={16}/> Admin overview</Link><a className="active" href="#claims"><Wallet size={16}/> Dues & payments <b>{pending.length}</b></a><div className="finance-user"><span>{email}</span><small>{role}</small><button onClick={signOut}><LogOut size={15}/> Sign out</button></div></aside>
+    <section className="finance-main"><header className="finance-top"><div><span>CHAPTER FINANCE</span><h1>Dues management</h1></div><button onClick={()=>void load()}><RefreshCw size={15}/> Refresh</button></header>
+      {error && <div className="finance-error" role="alert">{error}</div>}{notice && <div className="finance-notice" role="status"><CheckCircle2 size={17}/>{notice}</div>}
+      <div className="finance-stats"><article><small>AWAITING REVIEW</small><strong>{pending.length}</strong></article><article><small>PAYMENT RECORDS</small><strong>{payments.length}</strong></article><article><small>ACTIVE SESSION</small><strong>{settings.academic_session}</strong></article></div>
+      <section className="finance-panel"><span className="finance-eyebrow">SESSION & TRANSFER DETAILS</span><h2>Payment instructions</h2><form className="finance-settings-form" onSubmit={saveSettings}>
+        <label>Academic session<input required value={settings.academic_session} onChange={e=>setSettings({...settings,academic_session:e.target.value})} placeholder="2026/2027" pattern="[0-9]{4}/[0-9]{4}"/></label>
+        <label>Bank name<input value={settings.bank_name ?? ""} onChange={e=>setSettings({...settings,bank_name:e.target.value})}/></label>
+        <label>Account name<input value={settings.account_name ?? ""} onChange={e=>setSettings({...settings,account_name:e.target.value})}/></label>
+        <label>Account number<input value={settings.account_number ?? ""} onChange={e=>setSettings({...settings,account_number:e.target.value})} inputMode="numeric" maxLength={20}/></label>
+        <label className="wide">Transfer instructions<textarea value={settings.transfer_instructions ?? ""} onChange={e=>setSettings({...settings,transfer_instructions:e.target.value})}/></label>
+        <button disabled={busy==="settings"}><Save size={16}/>{busy==="settings"?"Saving…":"Save session & bank details"}</button>
+      </form></section>
+      <section className="finance-panel"><span className="finance-eyebrow">LEVEL-BASED PRICING</span><h2>Set sessional dues</h2><p className="finance-muted">Amounts are entered in naira. The database stores them in kobo.</p><div className="finance-level-grid">{levels.map(level=>{const row=dues.find(d=>d.level_id===level.id && d.academic_session===settings.academic_session);return <LevelAmount key={level.id} level={level} current={row} busy={busy==="level-"+level.id} onSave={amount=>void saveDues(level.id,amount)}/>})}</div></section>
+      {role==="finance" && <section className="finance-panel"><span className="finance-eyebrow"><Banknote size={14}/> CASH DESK</span><h2>Record cash received</h2><form className="finance-cash-form" onSubmit={recordCash}><label>Student<select required value={cash.profile_id} onChange={e=>setCash({...cash,profile_id:e.target.value})}><option value="">Choose student</option>{Object.values(profiles).map(p=><option key={p.id} value={p.id}>{p.full_name} · {p.matric_number} · {p.level_id} Level</option>)}</select></label><button disabled={busy==="cash" || !cash.profile_id}>{busy==="cash"?"Recording…":"Record full cash payment"}</button></form><p className="finance-muted">Cash is recorded as received and confirmed immediately. The configured full amount for the student’s level is used.</p></section>}
+      <section className="finance-panel" id="claims"><span className="finance-eyebrow"><Clock3 size={14}/> TRANSFER VERIFICATION</span><h2>Claims awaiting review</h2>{pending.length ? <div className="finance-claim-list">{pending.map(payment=>{const student=profiles[payment.profile_id];return <article key={payment.id}><div className="finance-claim-head"><div><strong>{student?.full_name ?? "Student record unavailable"}</strong><small>{student?.matric_number ?? payment.profile_id} · {student?.level_id ?? "?"} Level</small></div><b>{naira(payment.amount_minor)}</b></div><p>Bank reference: <strong>{payment.submitted_reference || "Not supplied"}</strong></p><small>Submitted {new Date(payment.created_at).toLocaleString("en-NG")}</small><div className="finance-claim-actions">{rejecting===payment.id?<div className="finance-reject"><input value={reason} onChange={e=>setReason(e.target.value)} placeholder="Reason for rejection"/><button disabled={busy===payment.id || !reason.trim()} onClick={()=>void decide(payment,"rejected")}><XCircle size={15}/> Confirm rejection</button><button onClick={()=>{setRejecting("");setReason("");}}>Cancel</button></div>:<><button disabled={busy===payment.id} onClick={()=>void decide(payment,"success")}><CheckCircle2 size={15}/> Verify payment</button><button className="finance-reject-button" disabled={busy===payment.id} onClick={()=>{setRejecting(payment.id);setReason("");}}>Reject claim</button></>}</div></article>})}</div>:<p className="finance-muted">No bank-transfer claims are waiting for review.</p>}</section>
+      <section className="finance-panel"><span className="finance-eyebrow">RECENT ACTIVITY</span><h2>Payment ledger</h2><div className="finance-ledger">{payments.slice(0,20).map(p=><div key={p.id}><span>{profiles[p.profile_id]?.full_name ?? "Student"}<small>{p.payment_method?.replaceAll("_"," ") ?? "Online"} · {new Date(p.created_at).toLocaleDateString("en-NG")}</small></span><b>{naira(p.amount_minor)}</b><em className={"ledger-"+p.status}>{p.status}</em></div>)}</div></section>
+      <footer className="finance-footer"><ShieldCheck size={15}/> All payment decisions are recorded in the audit history.</footer>
+    </section>
+  </main>;
+}
+
+function LevelAmount({level,current,busy,onSave}:{level:Level;current?:Dues;busy:boolean;onSave:(amount:string)=>void}) {
+  const [amount,setAmount]=useState(current ? String(current.amount_minor/100) : "");
+  useEffect(()=>setAmount(current ? String(current.amount_minor/100) : ""),[current?.amount_minor]);
+  return <form className="finance-level-card" onSubmit={e=>{e.preventDefault();onSave(amount);}}><span>{level.name}</span><strong>{current ? naira(current.amount_minor) : "Not configured"}</strong><label>Amount (₦)<input required type="number" min="1" step="0.01" value={amount} onChange={e=>setAmount(e.target.value)} placeholder="e.g. 5000"/></label><button disabled={busy}>{busy?"Saving…":current?"Update amount":"Set amount"}</button></form>;
+}
