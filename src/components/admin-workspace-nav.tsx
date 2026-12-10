@@ -8,7 +8,7 @@ import { createClient } from "@/lib/supabase";
 
 const items = [
   { href: "/admin", label: "Overview", icon: Activity, roles: ["president","administrator","moderator","editor","finance","vice_president","general_secretary","assistant_secretary_general","public_relations_officer","financial_secretary","treasurer","welfare_secretary","director_socials","director_sports"] },
-  { href: "/admin#student-analytics", label: "Student analytics", icon: Users, roles: ["president","administrator","moderator","editor","finance","vice_president","general_secretary","assistant_secretary_general","public_relations_officer","financial_secretary","treasurer","welfare_secretary","director_socials","director_sports"] },
+  { href: "/admin#student-analytics", label: "Student analytics", icon: Users, roles: ["president","administrator","moderator","editor","finance","vice_president","general_secretary","assistant_secretary_general","public_relations_officer","financial_secretary","treasurer","director_socials"] },
   { href: "/admin/members", label: "Student applications", icon: Users, roles: ["president","administrator","vice_president","general_secretary","assistant_secretary_general"] },
   { href: "/admin/dues", label: "Dues & payments", icon: Wallet, roles: ["president","administrator","finance","financial_secretary","treasurer"] },
   { href: "/admin/stories", label: "Story review", icon: BookOpen, roles: ["president","administrator","moderator","editor","general_secretary","assistant_secretary_general","public_relations_officer"] },
