@@ -167,7 +167,7 @@ export default function AdminMembersPage() {
       <Link href="/" className="admin-brand"><span className="admin-brand-mark"><Image src="/images/nimeche-logo.png" alt="NIMechE-NSF emblem" width={48} height={48}/></span><span><strong>NIMechE-NSF</strong><small>UNIVERSITY OF JOS</small></span></Link>
       <div id="admin-workspace-navigation" className="admin-sidebar-navigation"><p className="admin-nav-label">WORKSPACE</p>
       <Link className="admin-nav" href="/admin"><ArrowLeft size={17}/> Overview</Link>
-      <Link onClick={() => setMobileNavOpen(false)} className="admin-nav active" href="/admin/members"><Users size={17}/> Student applications</Link>
+      <Link className="admin-nav active" href="/admin/members"><Users size={17}/> Student applications</Link>
       </div>
       <div className="admin-sidebar-bottom"><div className="admin-user"><div className="admin-avatar">{email.slice(0,1).toUpperCase()}</div><div><strong>{email}</strong><small>{role}</small></div></div><button onClick={signOut} className="admin-signout"><LogOut size={16}/> Sign out</button></div>
     </aside>
