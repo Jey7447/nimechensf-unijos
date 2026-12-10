@@ -13,7 +13,20 @@ using ((select auth.uid()) = 'f3cc7f4c-2768-43b8-ac21-42672cf6ab09'::uuid);
 -- The admin workspace reads the current user's appointment and the super-admin
 -- panel reads the roster. RLS above and the existing self/President policy
 -- constrain which rows authenticated users can see.
-grant select on public.chapter_admins to authenticated;
+create policy "Super admin inserts chapter appointments"
+on public.chapter_admins
+for insert
+to authenticated
+with check ((select auth.uid()) = 'f3cc7f4c-2768-43b8-ac21-42672cf6ab09'::uuid);
+
+create policy "Super admin updates chapter appointments"
+on public.chapter_admins
+for update
+to authenticated
+using ((select auth.uid()) = 'f3cc7f4c-2768-43b8-ac21-42672cf6ab09'::uuid)
+with check ((select auth.uid()) = 'f3cc7f4c-2768-43b8-ac21-42672cf6ab09'::uuid);
+
+grant select, insert, update on public.chapter_admins to authenticated;
 
 create or replace function public.manage_chapter_appointment(
   p_user_id uuid,
@@ -22,8 +35,8 @@ create or replace function public.manage_chapter_appointment(
 )
 returns void
 language plpgsql
-security definer
-set search_path = ''
+security invoker
+set search_path = public, pg_temp
 as $function$
 declare
   v_actor uuid := (select auth.uid());
