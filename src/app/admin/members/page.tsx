@@ -54,8 +54,8 @@ export default function AdminMembersPage() {
   useEffect(() => { void load(); }, [load]);
 
   async function decide(student: Student, status: "active" | "rejected" | "suspended") {
-    if (!["president", "administrator"].includes(role)) {
-      setError("Only the chapter president or an administrator can approve, reject or suspend student registrations."); return;
+    if (!["president", "administrator", "general_secretary", "assistant_secretary_general"].includes(role)) {
+      setError("Your role does not permit student membership decisions."); return;
     }
     if (status === "active" && !student.email_verified_at) {
       setError("This student must verify their email address before approval."); return;
@@ -80,7 +80,7 @@ export default function AdminMembersPage() {
   }
 
   async function signOut() { await createClient().auth.signOut(); router.replace("/login"); router.refresh(); }
-  const canReview = ["president", "administrator"].includes(role);
+  const canReview = ["president", "administrator", "general_secretary", "assistant_secretary_general"].includes(role);
   const counts = { pending_verification: "Awaiting review", active: "Approved", rejected: "Rejected", suspended: "Suspended" };
 
   if (loading) return <main className="admin-loading"><div className="admin-spinner"/><p>Loading student applications…</p></main>;
