@@ -12,7 +12,7 @@ type Level = { id: number; name: string };
 type Dues = { id: string; level_id: number; academic_session: string; amount_minor: number; currency: string; is_active: boolean };
 type Settings = { academic_session: string; bank_name: string | null; account_name: string | null; account_number: string | null; transfer_instructions: string | null; is_active: boolean };
 type Payment = { id: string; profile_id: string; amount_minor: number; currency: string; payment_method: string; status: string; submitted_reference: string | null; created_at: string; rejection_reason: string | null; dues_id: string };
-type Profile = { id: string; full_name: string; matric_number: string; level_id: number };\ntype Evidence = { payment_id: string; storage_path: string; original_filename: string | null };
+type Profile = { id: string; full_name: string; matric_number: string; level_id: number; status?: string };\ntype Evidence = { payment_id: string; storage_path: string; original_filename: string | null };
 
 const naira = (minor: number) => new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN" }).format(minor / 100);
 
