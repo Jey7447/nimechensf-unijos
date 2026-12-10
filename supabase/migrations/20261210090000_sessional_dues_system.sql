@@ -77,6 +77,20 @@ create unique index if not exists payment_settings_one_active_session_idx
 insert into public.payment_settings (academic_session, is_active)
 values ('2026/2027', true)
 on conflict (academic_session) do nothing;
+ 
+-- Approved 2026/2027 sessional dues: 100 Level = ₦5,000;
+-- 200-500 Level = ₦3,500. Amounts are stored in kobo.
+insert into public.level_dues (level_id, academic_session, amount_minor, currency, is_active)
+select id, '2026/2027',
+       case when id = 1 then 500000 else 350000 end,
+       'NGN', true
+from public.academic_levels
+where id between 1 and 5
+on conflict (level_id, academic_session) do update
+set amount_minor = excluded.amount_minor,
+    currency = excluded.currency,
+    is_active = true;
+
 
 -- Evidence metadata points to files in a private Storage bucket.
 create table if not exists public.payment_evidence (
