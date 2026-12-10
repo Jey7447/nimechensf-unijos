@@ -50,8 +50,12 @@ export default function AuthCallbackPage() {
           if (error) exchangeError = error;
         }
 
-        // A mail security scanner, a second tab, or Supabase's URL session
-        // detection may have consumed the one-time link before this page runs.
+        // Do not let an unrelated pre-existing session turn a failed
+        // PKCE/token-hash exchange into a false success. The implicit flow is
+        // different: Supabase has already consumed its fragment into this
+        // browser session during client initialization.
+        if (exchangeError && !hasImplicitTokens) throw exchangeError;
+
         // Trust only a server-confirmed user with email_confirmed_at.
         const { data, error: userError } = await supabase.auth.getUser();
         if (userError || !data.user) {
