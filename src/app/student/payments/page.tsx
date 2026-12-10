@@ -10,7 +10,7 @@ import "./payments.css";
 type Profile = { id: string; full_name: string; level_id: number; status: string };
 type Dues = { id: string; level_id: number; academic_session: string; amount_minor: number; currency: string; is_active: boolean };
 type Settings = { academic_session: string; bank_name: string | null; account_name: string | null; account_number: string | null; transfer_instructions: string | null };
-type Payment = { id: string; amount_minor: number; currency: string; payment_method: string | null; status: string; submitted_reference: string | null; rejection_reason: string | null; created_at: string; paid_at: string | null };
+type Payment = { id: string; provider_reference: string; amount_minor: number; currency: string; payment_method: string | null; status: string; submitted_reference: string | null; rejection_reason: string | null; created_at: string; paid_at: string | null };
 
 const money = (amount: number, currency = "NGN") => new Intl.NumberFormat("en-NG", { style: "currency", currency }).format(amount / 100);
 const statusLabel: Record<string, string> = { pending: "Awaiting verification", success: "Paid", rejected: "Rejected", cancelled: "Cancelled", initialized: "Not completed", failed: "Failed", abandoned: "Abandoned", refunded: "Refunded" };
@@ -43,7 +43,7 @@ export default function PaymentsPage() {
       if (duesError) setError(duesError.message);
       currentDues = duesRow as Dues | null;
     }
-    const { data: history, error: historyError } = await supabase.from("payments").select("id,amount_minor,currency,payment_method,status,submitted_reference,rejection_reason,created_at,paid_at").eq("profile_id", user.id).order("created_at", { ascending: false });
+    const { data: history, error: historyError } = await supabase.from("payments").select("id,provider_reference,amount_minor,currency,payment_method,status,submitted_reference,rejection_reason,created_at,paid_at").eq("profile_id", user.id).order("created_at", { ascending: false });
     if (historyError) setError(historyError.message);
     setProfile(student as Profile);
     setSettings(activeSettings as Settings | null);
@@ -119,7 +119,7 @@ export default function PaymentsPage() {
         </section>
       </div>}
     <section className="dues-panel dues-history"><span className="dues-kicker"><ReceiptText size={14}/> PAYMENT RECORD</span><h2>Payment history</h2>
-      {payments.length ? <div className="dues-history-list">{payments.map(p=><article key={p.id}><div><strong>{money(p.amount_minor,p.currency)}</strong><small>{new Date(p.created_at).toLocaleDateString("en-NG",{day:"numeric",month:"short",year:"numeric"})} · {(p.payment_method ?? "online").replaceAll("_"," ")}</small>{p.rejection_reason && <small className="dues-reason">Reason: {p.rejection_reason}</small>}</div><span className={"dues-status status-"+p.status}>{statusLabel[p.status] ?? p.status}</span></article>)}</div> : <p className="dues-muted">No payments recorded for your account yet.</p>}
+      {payments.length ? <div className="dues-history-list">{payments.map(p=><article key={p.id}><div><strong>{money(p.amount_minor,p.currency)}</strong><small>{new Date(p.created_at).toLocaleDateString("en-NG",{day:"numeric",month:"short",year:"numeric"})} · {(p.payment_method ?? "online").replaceAll("_"," ")}</small>{p.rejection_reason && <small className="dues-reason">Reason: {p.rejection_reason}</small>}</div><div className="dues-history-actions"><span className={"dues-status status-"+p.status}>{statusLabel[p.status] ?? p.status}</span>{p.status === "success" && <Link href={`/student/payments/receipt/${p.id}`} className="dues-receipt-link">View receipt <ReceiptText size={14}/></Link>}</div></article>)}</div> : <p className="dues-muted">No payments recorded for your account yet.</p>}
     </section>
     <footer className="dues-footer"><ShieldCheck size={16}/> Payments are not confirmed until verified by an authorised chapter finance officer.</footer>
   </main>;
