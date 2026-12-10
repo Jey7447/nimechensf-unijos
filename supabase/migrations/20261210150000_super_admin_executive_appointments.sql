@@ -36,7 +36,7 @@ create or replace function public.manage_chapter_appointment(
 returns void
 language plpgsql
 security invoker
-set search_path = public, pg_temp
+set search_path = ''
 as $function$
 declare
   v_actor uuid := (select auth.uid());
