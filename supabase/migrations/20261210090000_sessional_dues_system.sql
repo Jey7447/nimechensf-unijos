@@ -17,7 +17,7 @@ alter table public.payments
   add column if not exists notes text;
 
 alter table public.payments
-  alter column provider set default 'manual',
+  alter column provider set default 'paystack',
   alter column provider_reference set default
     ('DUES-' || upper(replace(gen_random_uuid()::text, '-', '')));
 
@@ -70,6 +70,9 @@ create table if not exists public.payment_settings (
       and nullif(btrim(account_number), '') is not null)
   )
 );
+
+create unique index if not exists payment_settings_one_active_session_idx
+  on public.payment_settings(is_active) where is_active = true;
 
 insert into public.payment_settings (academic_session, is_active)
 values ('2026/2027', true)
@@ -159,7 +162,8 @@ begin
       new.verified_at := coalesce(new.verified_at, now());
       new.paid_at := coalesce(new.paid_at, now());
     elsif new.payment_method = 'bank_transfer' then
-      if new.status <> 'pending'
+      if nullif(btrim(new.submitted_reference), '') is null
+        or new.status <> 'pending'
         or new.recorded_by is not null
         or new.verified_by is not null
         or new.verified_at is not null
@@ -194,6 +198,14 @@ begin
     raise exception 'Recorded cash payments are immutable';
   end if;
 
+  if row(new.verified_by, new.verified_at, new.paid_at, new.rejection_reason)
+     is distinct from
+     row(old.verified_by, old.verified_at, old.paid_at, old.rejection_reason) then
+    if new.verified_by is distinct from v_actor then
+      raise exception 'Verifier must match the authenticated finance user';
+    end if;
+  end if;
+
   if old.status <> 'pending'
      or new.status not in ('success', 'rejected', 'cancelled')
      or new.status = old.status then
@@ -220,6 +232,8 @@ begin
   return new;
 end;
 $$;
+
+revoke all on function app_private.validate_manual_dues_payment() from public, anon, authenticated;
 
 drop trigger if exists validate_manual_dues_payment on public.payments;
 create trigger validate_manual_dues_payment
