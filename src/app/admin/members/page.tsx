@@ -6,6 +6,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, CheckCircle2, Clock3, LogOut, Menu, RefreshCw, ShieldCheck, UserCheck, UserX, Users, X } from "lucide-react";
 import { createClient } from "@/lib/supabase";
+import AdminWorkspaceNav from "@/components/admin-workspace-nav";
 
 type Student = {
   id: string; full_name: string; username: string; matric_number: string;
@@ -162,7 +163,7 @@ export default function AdminMembersPage() {
 
   if (loading) return <main className="admin-loading"><div className="admin-spinner"/><p>Loading student applications…</p></main>;
 
-  return <main className="admin-shell">
+  return <main className="admin-shell"><AdminWorkspaceNav/>
     <aside className={`admin-sidebar${mobileNavOpen ? " is-open" : ""}`}>
       <Link href="/" className="admin-brand"><span className="admin-brand-mark"><Image src="/images/nimeche-logo.png" alt="NIMechE-NSF emblem" width={48} height={48}/></span><span><strong>NIMechE-NSF</strong><small>UNIVERSITY OF JOS</small></span></Link>
       <button type="button" className="admin-mobile-menu" aria-expanded={mobileNavOpen} aria-controls="admin-workspace-navigation" onClick={() => setMobileNavOpen(open => !open)}><span>{mobileNavOpen ? "Close menu" : "Workspace menu"}</span>{mobileNavOpen ? <X size={18}/> : <Menu size={18}/>}</button>
