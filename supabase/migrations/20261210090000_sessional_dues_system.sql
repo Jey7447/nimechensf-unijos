@@ -103,7 +103,9 @@ create table if not exists public.payment_evidence (
   uploaded_by uuid not null references auth.users(id),
   uploaded_at timestamptz not null default now(),
   constraint payment_evidence_path_format_check check (
-    storage_path ~ '^[0-9a-fA-F-]{36}/[0-9a-fA-F-]{36}/[^/]+
+    storage_path ~ '^[0-9a-fA-F-]{36}/[0-9a-fA-F-]{36}/[^/]+$'
+  ),
+  constraint payment_evidence_file_size_check check (file_size_bytes > 0 and file_size_bytes <= 5242880),
   constraint payment_evidence_mime_check check (mime_type in ('image/jpeg', 'image/png', 'application/pdf'))
 );
 
