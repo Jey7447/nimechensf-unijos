@@ -115,7 +115,7 @@ returns trigger
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $$
 declare
   v_dues public.level_dues%rowtype;
   v_profile public.profiles%rowtype;
@@ -219,7 +219,7 @@ begin
 
   return new;
 end;
-$;
+$$;
 
 drop trigger if exists validate_manual_dues_payment on public.payments;
 create trigger validate_manual_dues_payment
@@ -456,7 +456,7 @@ returns trigger
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $$
 declare
   v_dues public.level_dues%rowtype;
   v_profile public.profiles%rowtype;
@@ -560,7 +560,7 @@ begin
 
   return new;
 end;
-$;
+$$;
 
 drop trigger if exists validate_manual_dues_payment on public.payments;
 create trigger validate_manual_dues_payment
