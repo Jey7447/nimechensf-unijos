@@ -1,6 +1,6 @@
 "use client";
 
-import { ChangeEvent, useEffect, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, CheckCircle2, Clock3, FileUp, ReceiptText, ShieldCheck, Wallet } from "lucide-react";
@@ -54,7 +54,7 @@ export default function PaymentsPage() {
 
   useEffect(() => { void load(); }, []);
 
-  async function submitClaim(event: ChangeEvent<HTMLFormElement>) {
+  async function submitClaim(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!profile || !dues || !file) return;
     setSubmitting(true); setError(""); setNotice("");
