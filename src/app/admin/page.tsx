@@ -32,7 +32,7 @@ export default function AdminPage() {
     if (userError || !user) { router.replace("/login"); return; }
     setEmail(user.email ?? "");
     const { data: adminRecord, error: roleError } = await supabase.from("chapter_admins").select("role").eq("user_id", user.id).eq("is_active", true).maybeSingle();
-    if (roleError || !adminRecord || !["president", "administrator", "moderator", "editor", "finance"].includes(adminRecord.role)) {
+    if (roleError || !adminRecord || !["president","administrator","moderator","editor","finance","vice_president","general_secretary","assistant_secretary_general","public_relations_officer","financial_secretary","treasurer","welfare_secretary","director_socials","director_sports"].includes(adminRecord.role)) {
       await supabase.auth.signOut(); setError("This account does not have an active chapter administrator role."); setLoading(false); setRefreshing(false); return;
     }
     setRole(adminRecord.role);
@@ -64,7 +64,7 @@ export default function AdminPage() {
   useEffect(() => { void loadDashboard(); }, [loadDashboard]);
 
   async function updateMemberStatus(id: string, status: "active" | "suspended") {
-    if (!["president", "administrator"].includes(role)) { setError("Only the president or an administrator can change membership status."); return; }
+    if (!["president", "administrator", "general_secretary", "assistant_secretary_general"].includes(role)) { setError("Your executive role cannot change membership status."); return; }
     const { error: updateError } = await createClient().from("profiles").update({ status, updated_at: new Date().toISOString() }).eq("id", id);
     if (updateError) { setError(updateError.message); return; }
     await loadDashboard();
@@ -99,12 +99,12 @@ export default function AdminPage() {
         <p className="admin-nav-label">WORKSPACE</p>
         <a className="admin-nav active" href="#overview"><Activity size={17}/> Overview</a>
         <a className="admin-nav" href="#student-analytics"><Users size={17}/> Student analytics</a>
-        <Link className="admin-nav" href="/admin/members"><Users size={17}/> Student applications <span>{stats.pendingMembers}</span></Link>
-        {["president","administrator","finance"].includes(role) && <Link className="admin-nav" href="/admin/dues"><Wallet size={17}/> Dues & payments</Link>}
-        <a className="admin-nav" href="#stories"><BookOpen size={17}/> Story review <span>{stats.stories}</span></a>
-        <Link className="admin-nav" href="/admin/content"><FileText size={17}/> Content management</Link>
-        <Link className="admin-nav" href="/admin/events"><CalendarDays size={17}/> Events management</Link>
-        <Link className="admin-nav" href="/admin/gallery"><ImageIcon size={17}/> Media library</Link>
+        {["president","administrator","vice_president","general_secretary","assistant_secretary_general"].includes(role) && <Link className="admin-nav" href="/admin/members"><Users size={17}/> Student applications <span>{stats.pendingMembers}</span></Link>}
+        {["president","administrator","finance","financial_secretary","treasurer"].includes(role) && <Link className="admin-nav" href="/admin/dues"><Wallet size={17}/> Dues & payments</Link>}
+        {["president","administrator","moderator","editor","general_secretary","assistant_secretary_general","public_relations_officer"].includes(role) && <a className="admin-nav" href="#stories"><BookOpen size={17}/> Story review <span>{stats.stories}</span></a>}
+        {["president","administrator","editor","general_secretary","assistant_secretary_general","public_relations_officer","director_socials"].includes(role) && <Link className="admin-nav" href="/admin/content"><FileText size={17}/> Content management</Link>}
+        {["president","administrator","editor","general_secretary","assistant_secretary_general","director_socials","director_sports"].includes(role) && <Link className="admin-nav" href="/admin/events"><CalendarDays size={17}/> Events management</Link>}
+        {["president","administrator","editor","public_relations_officer","director_socials"].includes(role) && <Link className="admin-nav" href="/admin/gallery"><ImageIcon size={17}/> Media library</Link>}
         <div className="admin-sidebar-bottom"><div className="admin-user"><div className="admin-avatar">{email.slice(0,1).toUpperCase()}</div><div><strong>{email}</strong><small>{role}</small></div></div><button onClick={signOut} className="admin-signout"><LogOut size={16}/> Sign out</button></div>
       </aside>
       <section className="admin-main">
@@ -126,7 +126,7 @@ export default function AdminPage() {
             {stories.length ? <div className="admin-review-list">{stories.map(story=><article className="admin-review-item" key={story.id}><div className="admin-review-meta"><strong>{story.title}</strong><span>{story.display_name || "Anonymous"} · {new Date(story.created_at).toLocaleDateString()}</span></div><p>{story.body.slice(0,180)}{story.body.length>180?"…":""}</p><div className="admin-review-actions"><button onClick={()=>void moderateStory(story.id,"published")} className="approve">Publish story</button><button onClick={()=>void moderateStory(story.id,"rejected")} className="reject">Reject</button></div></article>)}</div> : <div className="admin-empty"><BookOpen size={24}/><p>No stories are waiting for review.</p></div>}
           </section>
           <section className="admin-panel" id="members"><div className="admin-panel-heading"><div><span className="admin-kicker">MEMBERSHIP</span><h3>Recent student records</h3></div><span className="admin-count">{stats.pendingMembers} pending</span></div>
-            {members.length ? <div className="admin-member-list">{members.map(member=><article className="admin-member" key={member.id}><div className="admin-member-details"><strong>{member.full_name}</strong><span>{member.matric_number} · {member.level_id} Level</span><span>{member.email || "No email on file"}</span></div><div className="admin-member-controls"><span className={"member-status "+member.status}>{member.status.replaceAll("_"," ")}</span>{["president","administrator"].includes(role) && <div className="admin-member-actions">{member.status !== "active" && <button className="member-activate" onClick={()=>void updateMemberStatus(member.id,"active")}>Approve</button>}{member.status !== "suspended" && <button className="member-suspend" onClick={()=>void updateMemberStatus(member.id,"suspended")}>Suspend</button>}</div>}</div></article>)}</div> : <div className="admin-empty"><Users size={24}/><p>No student profiles have been registered yet.</p></div>}
+            {members.length ? <div className="admin-member-list">{members.map(member=><article className="admin-member" key={member.id}><div className="admin-member-details"><strong>{member.full_name}</strong><span>{member.matric_number} · {member.level_id} Level</span><span>{member.email || "No email on file"}</span></div><div className="admin-member-controls"><span className={"member-status "+member.status}>{member.status.replaceAll("_"," ")}</span>{["president","administrator","general_secretary","assistant_secretary_general"].includes(role) && <div className="admin-member-actions">{member.status !== "active" && <button className="member-activate" onClick={()=>void updateMemberStatus(member.id,"active")}>Approve</button>}{member.status !== "suspended" && <button className="member-suspend" onClick={()=>void updateMemberStatus(member.id,"suspended")}>Suspend</button>}</div>}</div></article>)}</div> : <div className="admin-empty"><Users size={24}/><p>No student profiles have been registered yet.</p></div>}
           </section>
         </div>
         <section className="admin-panel admin-quick-links" id="content"><div className="admin-panel-heading"><div><span className="admin-kicker">CONTENT & MEDIA</span><h3>Management areas</h3></div></div><div className="admin-quick-grid"><Link href="/admin/members"><Users/><strong>Student applications</strong><span>{stats.pendingMembers} awaiting review <ChevronRight size={15}/></span></Link><Link href="/announcements"><Bell/><strong>Announcements</strong><span>Public noticeboard <ChevronRight size={15}/></span></Link><Link href="/articles"><FileText/><strong>Articles & journal</strong><span>Chapter publications <ChevronRight size={15}/></span></Link><Link href="/gallery" id="media"><Camera/><strong>Photo gallery</strong><span>Published chapter photos <ChevronRight size={15}/></span></Link></div></section>
