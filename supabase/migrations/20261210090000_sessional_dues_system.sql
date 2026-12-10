@@ -122,6 +122,7 @@ as $$
 declare
   v_dues public.level_dues%rowtype;
   v_profile public.profiles%rowtype;
+  v_active_session text;
   v_actor uuid := auth.uid();
 begin
   if tg_op = 'INSERT' then
@@ -141,6 +142,12 @@ begin
 
     if v_profile.level_id <> v_dues.level_id then
       raise exception 'Dues configuration does not match the student academic level';
+    end if;
+
+    select academic_session into v_active_session
+    from public.payment_settings where is_active = true;
+    if v_active_session is null or v_dues.academic_session <> v_active_session then
+      raise exception 'Payment must use the currently active academic session';
     end if;
 
     if new.amount_minor <> v_dues.amount_minor or new.currency <> v_dues.currency then
@@ -198,12 +205,17 @@ begin
     raise exception 'Recorded cash payments are immutable';
   end if;
 
-  if row(new.verified_by, new.verified_at, new.paid_at, new.rejection_reason)
-     is distinct from
-     row(old.verified_by, old.verified_at, old.paid_at, old.rejection_reason) then
-    if new.verified_by is distinct from v_actor then
-      raise exception 'Verifier must match the authenticated finance user';
-    end if;
+  if new.verified_by is distinct from v_actor then
+    raise exception 'Verifier must match the authenticated finance user';
+  end if;
+
+  if new.verified_at is distinct from old.verified_at
+     and new.verified_at is not null then
+    raise exception 'Verification timestamp is assigned by the database';
+  end if;
+  if new.paid_at is distinct from old.paid_at
+     and new.paid_at is not null then
+    raise exception 'Payment timestamp is assigned by the database';
   end if;
 
   if old.status <> 'pending'
