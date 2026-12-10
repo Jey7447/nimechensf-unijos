@@ -54,12 +54,18 @@ export default function AdminDuesPage() {
       supabase.from("payments").select("id,profile_id,amount_minor,currency,payment_method,status,submitted_reference,created_at,rejection_reason,dues_id").eq("provider", "manual").order("created_at", { ascending: false }).limit(100),
       supabase.from("profiles").select("id,full_name,matric_number,level_id").eq("status", "active").order("full_name").limit(1000)
     ]);
-    const firstError = [levelResult,duesResult,settingsResult,paymentResult,profileResult].find(x=>x.error)?.error;
+    const paymentRows = (paymentResult.data ?? []) as Payment[];
+    const paymentIds = paymentRows.map(payment => payment.id);
+    const evidenceResult = paymentIds.length
+      ? await supabase.from("payment_evidence").select("payment_id,storage_path,original_filename").in("payment_id", paymentIds)
+      : { data: [], error: null };
+    const firstError = [levelResult,duesResult,settingsResult,paymentResult,profileResult,evidenceResult].find(x=>x.error)?.error;
     if (firstError) setError(firstError.message);
     setLevels((levelResult.data ?? []) as Level[]);
     setDues((duesResult.data ?? []) as Dues[]);
     if (settingsResult.data) setSettings(settingsResult.data as Settings);
-    setPayments((paymentResult.data ?? []) as Payment[]);
+    setPayments(paymentRows);
+    setEvidence(Object.fromEntries(((evidenceResult.data ?? []) as Evidence[]).map(item=>[item.payment_id,item])));
     setProfiles(Object.fromEntries(((profileResult.data ?? []) as Profile[]).map(p=>[p.id,p])));
     setLoading(false);
   }, [router]);
