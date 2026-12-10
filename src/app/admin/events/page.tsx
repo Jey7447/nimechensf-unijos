@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft,CalendarDays,MapPin,Plus,Pencil,Trash2,Send,Archive,ExternalLink } from "lucide-react";
 import { createClient } from "@/lib/supabase";
+import AdminWorkspaceNav from "@/components/admin-workspace-nav";
 type EventRow={id:string;title:string;description:string;venue:string|null;starts_at:string;ends_at:string|null;cover_image_url:string|null;registration_url:string|null;status:string;created_at:string};
 const empty={title:"",description:"",venue:"",starts_at:"",ends_at:"",cover_image_url:"",registration_url:""};
 const toLocal=(value:string|null)=>value?new Date(value).toISOString().slice(0,16):"";
@@ -18,7 +19,7 @@ export default function AdminEventsPage(){
  async function remove(row:EventRow){if(!window.confirm("Permanently delete "+row.title+"?"))return;const {error}=await createClient().from("events").delete().eq("id",row.id);if(error)setError(error.message);else{if(editing===row.id)reset();setNotice("Event deleted.");await load();}}
  if(loading)return <main className="content-admin-loading">Loading events workspace…</main>;
  if(error&&!role)return <main className="content-admin-loading"><div className="content-admin-alert">{error}<p><Link href="/admin">Return to dashboard</Link></p></div></main>;
- return <main className="content-admin-shell"><header className="content-admin-top"><Link href="/admin" className="content-back"><ArrowLeft size={16}/> Dashboard</Link><span className="content-role">{role}</span></header><div className="content-admin-wrap"><div className="content-admin-heading"><div><span className="admin-kicker">CHAPTER CALENDAR</span><h1>Events management</h1><p>Create events, manage registrations and publish the chapter calendar.</p></div></div>{error&&<div className="content-admin-alert">{error}</div>}{notice&&<div className="content-admin-notice">{notice}</div>}
+ return <main className="content-admin-shell"><AdminWorkspaceNav/><header className="content-admin-top"><Link href="/admin" className="content-back"><ArrowLeft size={16}/> Dashboard</Link><span className="content-role">{role}</span></header><div className="content-admin-wrap"><div className="content-admin-heading"><div><span className="admin-kicker">CHAPTER CALENDAR</span><h1>Events management</h1><p>Create events, manage registrations and publish the chapter calendar.</p></div></div>{error&&<div className="content-admin-alert">{error}</div>}{notice&&<div className="content-admin-notice">{notice}</div>}
  <section className="content-editor-panel"><div className="content-panel-heading"><div><span className="admin-kicker">{editing?"EDIT EVENT":"NEW EVENT"}</span><h2>{editing?"Update event":"Create an event"}</h2></div><button type="button" className="content-new-button" onClick={reset}><Plus size={15}/> New</button></div><form className="content-editor-form" onSubmit={save}>
  <label>Event title<input required maxLength={180} value={form.title} onChange={e=>setForm({...form,title:e.target.value})} placeholder="e.g. Mechanical Engineering Design Workshop"/></label>
  <label>Description<textarea required rows={6} value={form.description} onChange={e=>setForm({...form,description:e.target.value})} placeholder="Tell students what the event is about…"/></label>
