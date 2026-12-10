@@ -466,4 +466,12 @@ grant select, insert on public.payment_evidence to authenticated;
 grant select on public.payment_audit_logs to authenticated;
 grant usage, select on sequence public.payment_audit_logs_id_seq to authenticated;
 
+
+-- Temporary testing access: administrators can manage sessional dues rates.
+drop policy if exists "Finance and president manage dues" on public.level_dues;
+create policy "Finance, president and administrators manage dues"
+on public.level_dues for all to authenticated
+using (app_private.has_role(array['administrator'::public.chapter_role, 'president'::public.chapter_role, 'finance'::public.chapter_role]))
+with check (app_private.has_role(array['administrator'::public.chapter_role, 'president'::public.chapter_role, 'finance'::public.chapter_role]));
+
 commit;
