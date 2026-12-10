@@ -32,6 +32,7 @@ const dateFull = (value: string) => new Intl.DateTimeFormat("en-NG", { weekday: 
 export default function StudentPage() {
   const router = useRouter();
   const [profile, setProfile] = useState<StudentProfile | null>(null);
+  const [hasExecutiveAccess, setHasExecutiveAccess] = useState(false);
   const [avatarUrl, setAvatarUrl] = useState("");
   const [avatarFailed, setAvatarFailed] = useState(false);
   const [announcements, setAnnouncements] = useState<Announcement[]>([]);
@@ -51,7 +52,7 @@ export default function StudentPage() {
       if (authError || !user) { router.replace("/login"); return; }
       const { data: admin } = await supabase.from("chapter_admins").select("role")
         .eq("user_id", user.id).eq("is_active", true).maybeSingle();
-      if (admin) { router.replace("/admin"); return; }
+      if (admin?.role && admin.is_active) setHasExecutiveAccess(true);
       const { data, error: profileError } = await supabase.from("profiles")
         .select("id,full_name,username,matric_number,level_id,status")
         .eq("id", user.id).maybeSingle();
@@ -151,6 +152,7 @@ export default function StudentPage() {
           <a className="is-current" href="#overview">My space</a>
           <a href="#updates">Noticeboard</a>
           <a href="#resources">Study corner</a>
+          {hasExecutiveAccess && <Link href="/admin">Executive dashboard</Link>}
           <Link href="/events">Events</Link>
         </nav>
         <div className="student-top-actions">
