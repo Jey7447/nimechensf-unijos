@@ -4,11 +4,13 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { Activity, Bell, BookOpen, CalendarDays, Camera, ChevronRight, CircleUserRound, FileText, Image as ImageIcon, LogOut, RefreshCw, ShieldCheck, Users } from "lucide-react";
+import { Activity, Bell, BookOpen, CalendarDays, Camera, ChevronRight, CircleUserRound, FileText, Image as ImageIcon, LogOut, RefreshCw, ShieldCheck, Users, Wallet } from "lucide-react";
 import { createClient } from "@/lib/supabase";
 
 type Story = { id: string; title: string; display_name: string | null; body: string; created_at: string };
 type Profile = { id: string; full_name: string; matric_number: string; email: string | null; status: string; level_id: number };
+type StudentAnalyticsRow = { level_id: number; status: string; gender: string | null; created_at: string };
+type AcademicLevel = { id: number; name: string };
 
 export default function AdminPage() {
   const router = useRouter();
@@ -20,6 +22,8 @@ export default function AdminPage() {
   const [stats, setStats] = useState({ members: 0, pendingMembers: 0, stories: 0, announcements: 0, articles: 0 });
   const [stories, setStories] = useState<Story[]>([]);
   const [members, setMembers] = useState<Profile[]>([]);
+  const [studentAnalytics, setStudentAnalytics] = useState<StudentAnalyticsRow[]>([]);
+  const [academicLevels, setAcademicLevels] = useState<AcademicLevel[]>([]);
 
   const loadDashboard = useCallback(async () => {
     setRefreshing(true); setError("");
@@ -32,7 +36,7 @@ export default function AdminPage() {
       await supabase.auth.signOut(); setError("This account does not have an active chapter administrator role."); setLoading(false); setRefreshing(false); return;
     }
     setRole(adminRecord.role);
-    const [allMembers, pendingMembers, pendingStories, announcements, articles, storyRows, memberRows] = await Promise.all([
+    const [allMembers, pendingMembers, pendingStories, announcements, articles, storyRows, memberRows, levelRows] = await Promise.all([
       supabase.from("profiles").select("id", { count: "exact", head: true }),
       supabase.from("profiles").select("id", { count: "exact", head: true }).eq("status", "pending_verification"),
       supabase.from("stories").select("id", { count: "exact", head: true }).eq("status", "pending_review"),
@@ -40,11 +44,21 @@ export default function AdminPage() {
       supabase.from("articles").select("id", { count: "exact", head: true }),
       supabase.from("stories").select("id,title,display_name,body,created_at").eq("status", "pending_review").order("created_at", { ascending: false }).limit(6),
       supabase.from("profiles").select("id,full_name,matric_number,email,status,level_id").order("created_at", { ascending: false }).limit(8),
+      supabase.from("academic_levels").select("id,name").eq("is_active", true).order("sort_order"),
     ]);
-    const firstError = [allMembers,pendingMembers,pendingStories,announcements,articles,storyRows,memberRows].find(result => result.error)?.error;
+    const analyticsRows: StudentAnalyticsRow[] = [];
+    let analyticsError: { message: string } | null = null;
+    for (let offset = 0; ; offset += 500) {
+      const { data, error: pageError } = await supabase.from("profiles").select("level_id,status,gender,created_at").order("created_at", { ascending: false }).range(offset, offset + 499);
+      if (pageError) { analyticsError = pageError; break; }
+      const page = (data ?? []) as StudentAnalyticsRow[];
+      analyticsRows.push(...page);
+      if (page.length < 500) break;
+    }
+    const firstError = [allMembers,pendingMembers,pendingStories,announcements,articles,storyRows,memberRows,levelRows].find(result => result.error)?.error ?? analyticsError;
     if (firstError) setError(firstError.message);
     setStats({ members: allMembers.count ?? 0, pendingMembers: pendingMembers.count ?? 0, stories: pendingStories.count ?? 0, announcements: announcements.count ?? 0, articles: articles.count ?? 0 });
-    setStories(storyRows.data ?? []); setMembers(memberRows.data ?? []); setLoading(false); setRefreshing(false);
+    setStories(storyRows.data ?? []); setMembers(memberRows.data ?? []); setStudentAnalytics(analyticsRows); setAcademicLevels(levelRows.data ?? []); setLoading(false); setRefreshing(false);
   }, [router]);
 
   useEffect(() => { void loadDashboard(); }, [loadDashboard]);
@@ -84,7 +98,9 @@ export default function AdminPage() {
         <Link href="/" className="admin-brand"><span className="admin-brand-mark"><Image src="/images/nimeche-logo.png" alt="NIMechE-NSF emblem" width={48} height={48} priority /></span><span><strong>NIMechE-NSF</strong><small>UNIVERSITY OF JOS</small></span></Link>
         <p className="admin-nav-label">WORKSPACE</p>
         <a className="admin-nav active" href="#overview"><Activity size={17}/> Overview</a>
+        <a className="admin-nav" href="#student-analytics"><Users size={17}/> Student analytics</a>
         <Link className="admin-nav" href="/admin/members"><Users size={17}/> Student applications <span>{stats.pendingMembers}</span></Link>
+        {["president","administrator","finance"].includes(role) && <Link className="admin-nav" href="/admin/dues"><Wallet size={17}/> Dues & payments</Link>}
         <a className="admin-nav" href="#stories"><BookOpen size={17}/> Story review <span>{stats.stories}</span></a>
         <Link className="admin-nav" href="/admin/content"><FileText size={17}/> Content management</Link>
         <Link className="admin-nav" href="/admin/events"><CalendarDays size={17}/> Events management</Link>
@@ -96,6 +112,15 @@ export default function AdminPage() {
         <div className="admin-welcome"><div><span>YOUR CHAPTER, IN GOOD ORDER</span><h2>Welcome to your workspace.</h2><p>Manage membership, review student contributions and keep chapter information current.</p></div><div className="admin-welcome-icon"><CalendarDays size={38}/></div></div>
         {error && <div className="admin-alert">{error}</div>}
         <div className="admin-stat-grid">{cards.map(card=>{const Icon=card.icon;return <article className="admin-stat" key={card.label}><div className={"admin-stat-icon "+card.tone}><Icon size={19}/></div><span>{card.label}</span><strong>{card.value.toLocaleString()}</strong></article>})}</div>
+        <section className="admin-panel admin-analytics" id="student-analytics">
+          <div className="admin-panel-heading"><div><span className="admin-kicker">CHAPTER INTELLIGENCE</span><h3>Student records & demographics</h3></div><span className="admin-count">{studentAnalytics.length} {studentAnalytics.length === 1 ? "profile" : "profiles"}</span></div>
+          <div className="admin-analytics-grid">
+            <article><h4>Students by academic level</h4><div className="admin-analytics-list">{academicLevels.map(level=>{const rows=studentAnalytics.filter(row=>row.level_id===level.id);const active=rows.filter(row=>row.status==="active").length;return <div key={level.id}><span>{level.name}</span><strong>{rows.length}</strong><small>{active} active · {rows.filter(row=>row.gender==="male").length} male · {rows.filter(row=>row.gender==="female").length} female</small></div>})}</div></article>
+            <article><h4>Gender distribution</h4><div className="admin-analytics-list">{[{key:"male",label:"Male"},{key:"female",label:"Female"}].map(item=><div key={item.key}><span>{item.label}</span><strong>{studentAnalytics.filter(row=>row.gender===item.key).length}</strong></div>)}<div><span>Not provided / legacy records</span><strong>{studentAnalytics.filter(row=>!row.gender).length}</strong></div></div><p className="admin-analytics-note">Counts are aggregated. Gender is self-reported and is not used for membership decisions.</p></article>
+            <article><h4>Membership status</h4><div className="admin-analytics-list">{[{key:"active",label:"Active"},{key:"pending_verification",label:"Awaiting verification"},{key:"suspended",label:"Suspended"},{key:"rejected",label:"Rejected"}].map(item=><div key={item.key}><span>{item.label}</span><strong>{studentAnalytics.filter(row=>row.status===item.key).length}</strong></div>)}</div></article>
+            <article><h4>Registration activity</h4><div className="admin-analytics-list"><div><span>Registered in last 30 days</span><strong>{studentAnalytics.filter(row=>Date.now()-new Date(row.created_at).getTime()<=30*24*60*60*1000).length}</strong></div><div><span>Total student profiles</span><strong>{studentAnalytics.length}</strong></div></div></article>
+          </div>
+        </section>
         <div className="admin-columns">
           <section className="admin-panel" id="stories"><div className="admin-panel-heading"><div><span className="admin-kicker">COMMUNITY VOICES</span><h3>Stories awaiting review</h3></div><span className="admin-count">{stats.stories} pending</span></div>
             {stories.length ? <div className="admin-review-list">{stories.map(story=><article className="admin-review-item" key={story.id}><div className="admin-review-meta"><strong>{story.title}</strong><span>{story.display_name || "Anonymous"} · {new Date(story.created_at).toLocaleDateString()}</span></div><p>{story.body.slice(0,180)}{story.body.length>180?"…":""}</p><div className="admin-review-actions"><button onClick={()=>void moderateStory(story.id,"published")} className="approve">Publish story</button><button onClick={()=>void moderateStory(story.id,"rejected")} className="reject">Reject</button></div></article>)}</div> : <div className="admin-empty"><BookOpen size={24}/><p>No stories are waiting for review.</p></div>}
