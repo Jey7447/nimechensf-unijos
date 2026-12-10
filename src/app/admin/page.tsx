@@ -37,24 +37,28 @@ export default function AdminPage() {
       await supabase.auth.signOut(); setError("This account does not have an active chapter administrator role."); setLoading(false); setRefreshing(false); return;
     }
     setRole(adminRecord.role);
+    const canViewStudentRecords = ["president","administrator","vice_president","general_secretary","assistant_secretary_general","financial_secretary","treasurer","finance","moderator","editor","public_relations_officer","director_socials"].includes(adminRecord.role);
+    const canReviewStories = ["president","administrator","moderator","editor","general_secretary","assistant_secretary_general","public_relations_officer"].includes(adminRecord.role);
     const [allMembers, pendingMembers, pendingStories, announcements, articles, storyRows, memberRows, levelRows] = await Promise.all([
-      supabase.from("profiles").select("id", { count: "exact", head: true }),
-      supabase.from("profiles").select("id", { count: "exact", head: true }).eq("status", "pending_verification"),
-      supabase.from("stories").select("id", { count: "exact", head: true }).eq("status", "pending_review"),
+      canViewStudentRecords ? supabase.from("profiles").select("id", { count: "exact", head: true }) : Promise.resolve({ count: null, error: null }),
+      canViewStudentRecords ? supabase.from("profiles").select("id", { count: "exact", head: true }).eq("status", "pending_verification") : Promise.resolve({ count: null, error: null }),
+      canReviewStories ? supabase.from("stories").select("id", { count: "exact", head: true }).eq("status", "pending_review") : Promise.resolve({ count: null, error: null }),
       supabase.from("announcements").select("id", { count: "exact", head: true }),
       supabase.from("articles").select("id", { count: "exact", head: true }),
-      supabase.from("stories").select("id,title,display_name,body,created_at").eq("status", "pending_review").order("created_at", { ascending: false }).limit(6),
-      supabase.from("profiles").select("id,full_name,matric_number,email,status,level_id").order("created_at", { ascending: false }).limit(8),
-      supabase.from("academic_levels").select("id,name").eq("is_active", true).order("sort_order"),
+      canReviewStories ? supabase.from("stories").select("id,title,display_name,body,created_at").eq("status", "pending_review").order("created_at", { ascending: false }).limit(6) : Promise.resolve({ data: [], error: null }),
+      canViewStudentRecords ? supabase.from("profiles").select("id,full_name,matric_number,email,status,level_id").order("created_at", { ascending: false }).limit(8) : Promise.resolve({ data: [], error: null }),
+      canViewStudentRecords ? supabase.from("academic_levels").select("id,name").eq("is_active", true).order("sort_order") : Promise.resolve({ data: [], error: null }),
     ]);
     const analyticsRows: StudentAnalyticsRow[] = [];
     let analyticsError: { message: string } | null = null;
-    for (let offset = 0; ; offset += 500) {
-      const { data, error: pageError } = await supabase.from("profiles").select("level_id,status,gender,created_at").order("created_at", { ascending: false }).range(offset, offset + 499);
-      if (pageError) { analyticsError = pageError; break; }
-      const page = (data ?? []) as StudentAnalyticsRow[];
-      analyticsRows.push(...page);
-      if (page.length < 500) break;
+    if (canViewStudentRecords) {
+      for (let offset = 0; ; offset += 500) {
+        const { data, error: pageError } = await supabase.from("profiles").select("level_id,status,gender,created_at").order("created_at", { ascending: false }).range(offset, offset + 499);
+        if (pageError) { analyticsError = pageError; break; }
+        const page = (data ?? []) as StudentAnalyticsRow[];
+        analyticsRows.push(...page);
+        if (page.length < 500) break;
+      }
     }
     const firstError = [allMembers,pendingMembers,pendingStories,announcements,articles,storyRows,memberRows,levelRows].find(result => result.error)?.error ?? analyticsError;
     if (firstError) setError(firstError.message);
