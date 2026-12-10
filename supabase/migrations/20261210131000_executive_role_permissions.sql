@@ -75,6 +75,39 @@ with check (app_private.has_role(array[
   'assistant_secretary_general'::public.chapter_role
 ]));
 
+
+-- Secretariat may change only membership decision fields on student profiles.
+-- This prevents their broader SELECT access from becoming a profile-edit privilege.
+create or replace function app_private.guard_secretariat_profile_review()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+begin
+  if app_private.has_role(array[
+    'general_secretary'::public.chapter_role,
+    'assistant_secretary_general'::public.chapter_role
+  ]) and not app_private.has_role(array[
+    'president'::public.chapter_role,
+    'administrator'::public.chapter_role
+  ]) then
+    if (to_jsonb(new) - array['status','reviewed_at','reviewed_by','rejection_reason','updated_at'])
+       is distinct from
+       (to_jsonb(old) - array['status','reviewed_at','reviewed_by','rejection_reason','updated_at']) then
+      raise exception 'Secretariat officers may only update student membership review fields';
+    end if;
+  end if;
+  return new;
+end;
+$function$;
+
+revoke all on function app_private.guard_secretariat_profile_review() from public, anon, authenticated;
+drop trigger if exists guard_secretariat_profile_review on public.profiles;
+create trigger guard_secretariat_profile_review
+before update on public.profiles
+for each row execute function app_private.guard_secretariat_profile_review();
+
 -- Announcements and articles: secretary team and communications officers.
 drop policy if exists "Editors manage announcements" on public.announcements;
 create policy "Authorized officers manage announcements"
