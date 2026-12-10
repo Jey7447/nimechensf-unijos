@@ -439,7 +439,7 @@ drop policy if exists "Finance records cash payments" on public.payments;
 create policy "Finance records cash payments"
 on public.payments for insert to authenticated
 with check (
-  payment_method = 'cash'
+  payment_method in ('cash', 'offline')
   and provider = 'manual'
   and status = 'success'
   and recorded_by = (select auth.uid())
