@@ -123,7 +123,8 @@ with check (app_private.has_role(array[
   'editor'::public.chapter_role,'general_secretary'::public.chapter_role,
   'assistant_secretary_general'::public.chapter_role,
   'public_relations_officer'::public.chapter_role,
-  'director_socials'::public.chapter_role
+  'director_socials'::public.chapter_role,
+  'welfare_secretary'::public.chapter_role
 ]));
 
 drop policy if exists "Editors manage articles" on public.articles;
@@ -141,8 +142,7 @@ with check (app_private.has_role(array[
   'editor'::public.chapter_role,'general_secretary'::public.chapter_role,
   'assistant_secretary_general'::public.chapter_role,
   'public_relations_officer'::public.chapter_role,
-  'director_socials'::public.chapter_role,
-  'welfare_secretary'::public.chapter_role
+  'director_socials'::public.chapter_role
 ]));
 
 -- Events: secretariat, socials and sports offices.
