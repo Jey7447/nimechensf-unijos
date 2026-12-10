@@ -34,7 +34,7 @@ export default function ContentManagementPage() {
     const {data:{user}}=await db.auth.getUser();
     if(!user){router.replace("/login");return;}
     const {data:admin}=await db.from("chapter_admins").select("role").eq("user_id",user.id).eq("is_active",true).maybeSingle();
-    if(!admin || !["president","administrator","editor"].includes(admin.role)){setError("You do not have permission to manage announcements or articles.");setLoading(false);return;}
+    if(!admin || !["president","administrator","editor","general_secretary","assistant_secretary_general","public_relations_officer","director_socials"].includes(admin.role)){setError("You do not have permission to manage announcements or articles.");setLoading(false);return;}
     setRole(admin.role);
     const table=kind==="announcement"?"announcements":"articles";
     const {data,error:queryError}=await db.from(table).select("*").order("created_at",{ascending:false});
