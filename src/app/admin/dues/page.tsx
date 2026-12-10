@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft, Banknote, CheckCircle2, Clock3, LogOut, RefreshCw, Save, Search, ShieldCheck, Wallet, XCircle, Settings, Tags, ReceiptText, LayoutDashboard } from "lucide-react";
 import { createClient } from "@/lib/supabase";
 import "./dues.css";
+import AdminWorkspaceNav from "@/components/admin-workspace-nav";
 
 type Level = { id: number; name: string };
 type Dues = { id: string; level_id: number; academic_session: string; amount_minor: number; currency: string; is_active: boolean };
