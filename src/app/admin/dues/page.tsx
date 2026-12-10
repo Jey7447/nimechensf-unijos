@@ -25,7 +25,8 @@ export default function AdminDuesPage() {
   const [dues, setDues] = useState<Dues[]>([]);
   const [settings, setSettings] = useState<Settings>({ academic_session: "2026/2027", bank_name: "", account_name: "", account_number: "", transfer_instructions: "", is_active: true });
   const [payments, setPayments] = useState<Payment[]>([]);
-  const [profiles, setProfiles] = useState<Record<string, Profile>>({});\n  const [evidence, setEvidence] = useState<Record<string, Evidence>>({});
+  const [profiles, setProfiles] = useState<Record<string, Profile>>({});
+  const [evidence, setEvidence] = useState<Record<string, Evidence>>({});
   const [cash, setCash] = useState({ profile_id: "", level_id: "", amount: "" });
   const [matricSearch, setMatricSearch] = useState("");
   const [offlineStudent, setOfflineStudent] = useState<Profile | null>(null);
