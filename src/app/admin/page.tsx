@@ -85,7 +85,7 @@ export default function AdminPage() {
         <p className="admin-nav-label">WORKSPACE</p>
         <a className="admin-nav active" href="#overview"><Activity size={17}/> Overview</a>
         <Link className="admin-nav" href="/admin/members"><Users size={17}/> Student applications <span>{stats.pendingMembers}</span></Link>
-        {["president","finance"].includes(role) && <Link className="admin-nav" href="/admin/dues"><Wallet size={17}/> Dues & payments</Link>}
+        {["president","administrator","finance"].includes(role) && <Link className="admin-nav" href="/admin/dues"><Wallet size={17}/> Dues & payments</Link>}
         <a className="admin-nav" href="#stories"><BookOpen size={17}/> Story review <span>{stats.stories}</span></a>
         <Link className="admin-nav" href="/admin/content"><FileText size={17}/> Content management</Link>
         <Link className="admin-nav" href="/admin/events"><CalendarDays size={17}/> Events management</Link>
