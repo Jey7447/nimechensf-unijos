@@ -50,7 +50,7 @@ export default function StudentPage() {
       const supabase = createClient();
       const { data: { user }, error: authError } = await supabase.auth.getUser();
       if (authError || !user) { router.replace("/login"); return; }
-      const { data: admin } = await supabase.from("chapter_admins").select("role")
+      const { data: admin } = await supabase.from("chapter_admins").select("role,is_active")
         .eq("user_id", user.id).eq("is_active", true).maybeSingle();
       if (admin?.role && admin.is_active) setHasExecutiveAccess(true);
       const { data, error: profileError } = await supabase.from("profiles")
