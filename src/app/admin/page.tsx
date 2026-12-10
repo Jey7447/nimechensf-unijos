@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { Activity, Bell, BookOpen, CalendarDays, Camera, ChevronRight, CircleUserRound, FileText, GraduationCap, Image as ImageIcon, LogOut, RefreshCw, ShieldCheck, Users, Wallet } from "lucide-react";
+import { Activity, Bell, BookOpen, CalendarDays, Camera, ChevronRight, CircleUserRound, FileText, GraduationCap, Image as ImageIcon, LogOut, Menu, RefreshCw, ShieldCheck, Users, Wallet, X } from "lucide-react";
 import { createClient } from "@/lib/supabase";
 
 type Story = { id: string; title: string; display_name: string | null; body: string; created_at: string };
@@ -24,6 +24,7 @@ export default function AdminPage() {
   const [members, setMembers] = useState<Profile[]>([]);
   const [studentAnalytics, setStudentAnalytics] = useState<StudentAnalyticsRow[]>([]);
   const [academicLevels, setAcademicLevels] = useState<AcademicLevel[]>([]);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   const loadDashboard = useCallback(async () => {
     setRefreshing(true); setError("");
@@ -94,17 +95,19 @@ export default function AdminPage() {
 
   return (
     <main className="admin-shell">
-      <aside className="admin-sidebar">
+      <aside className={`admin-sidebar${mobileNavOpen ? " is-open" : ""}`}>
         <Link href="/" className="admin-brand"><span className="admin-brand-mark"><Image src="/images/nimeche-logo.png" alt="NIMechE-NSF emblem" width={48} height={48} priority /></span><span><strong>NIMechE-NSF</strong><small>UNIVERSITY OF JOS</small></span></Link>
-        <p className="admin-nav-label">WORKSPACE</p>
-        <a className="admin-nav active" href="#overview"><Activity size={17}/> Overview</a>
-        <a className="admin-nav" href="#student-analytics"><Users size={17}/> Student analytics</a>
-        {["president","administrator","vice_president","general_secretary","assistant_secretary_general"].includes(role) && <Link className="admin-nav" href="/admin/members"><Users size={17}/> Student applications <span>{stats.pendingMembers}</span></Link>}
-        {["president","administrator","finance","financial_secretary","treasurer"].includes(role) && <Link className="admin-nav" href="/admin/dues"><Wallet size={17}/> Dues & payments</Link>}
-        {["president","administrator","moderator","editor","general_secretary","assistant_secretary_general","public_relations_officer"].includes(role) && <a className="admin-nav" href="#stories"><BookOpen size={17}/> Story review <span>{stats.stories}</span></a>}
-        {["president","administrator","editor","general_secretary","assistant_secretary_general","public_relations_officer","director_socials","welfare_secretary"].includes(role) && <Link className="admin-nav" href="/admin/content"><FileText size={17}/> Content management</Link>}
-        {["president","administrator","editor","general_secretary","assistant_secretary_general","director_socials","director_sports"].includes(role) && <Link className="admin-nav" href="/admin/events"><CalendarDays size={17}/> Events management</Link>}
-        {["president","administrator","editor","public_relations_officer","director_socials"].includes(role) && <Link className="admin-nav" href="/admin/gallery"><ImageIcon size={17}/> Media library</Link>}
+        <button type="button" className="admin-mobile-menu" aria-expanded={mobileNavOpen} aria-controls="admin-workspace-navigation" onClick={() => setMobileNavOpen(open => !open)}><span>{mobileNavOpen ? "Close menu" : "Workspace menu"}</span>{mobileNavOpen ? <X size={18}/> : <Menu size={18}/>}</button>
+        <div id="admin-workspace-navigation" className="admin-sidebar-navigation"><p className="admin-nav-label">WORKSPACE</p>
+        <a onClick={() => setMobileNavOpen(false)} className="admin-nav active" href="#overview"><Activity size={17}/> Overview</a>
+        <a onClick={() => setMobileNavOpen(false)} className="admin-nav" href="#student-analytics"><Users size={17}/> Student analytics</a>
+        {["president","administrator","vice_president","general_secretary","assistant_secretary_general"].includes(role) && <Link onClick={() => setMobileNavOpen(false)} className="admin-nav" href="/admin/members"><Users size={17}/> Student applications <span>{stats.pendingMembers}</span></Link>}
+        {["president","administrator","finance","financial_secretary","treasurer"].includes(role) && <Link onClick={() => setMobileNavOpen(false)} className="admin-nav" href="/admin/dues"><Wallet size={17}/> Dues & payments</Link>}
+        {["president","administrator","moderator","editor","general_secretary","assistant_secretary_general","public_relations_officer"].includes(role) && <a onClick={() => setMobileNavOpen(false)} className="admin-nav" href="#stories"><BookOpen size={17}/> Story review <span>{stats.stories}</span></a>}
+        {["president","administrator","editor","general_secretary","assistant_secretary_general","public_relations_officer","director_socials","welfare_secretary"].includes(role) && <Link onClick={() => setMobileNavOpen(false)} className="admin-nav" href="/admin/content"><FileText size={17}/> Content management</Link>}
+        {["president","administrator","editor","general_secretary","assistant_secretary_general","director_socials","director_sports"].includes(role) && <Link onClick={() => setMobileNavOpen(false)} className="admin-nav" href="/admin/events"><CalendarDays size={17}/> Events management</Link>}
+        {["president","administrator","editor","public_relations_officer","director_socials"].includes(role) && <Link onClick={() => setMobileNavOpen(false)} className="admin-nav" href="/admin/gallery"><ImageIcon size={17}/> Media library</Link>}
+        </div>
         <div className="admin-sidebar-bottom"><div className="admin-user"><div className="admin-avatar">{email.slice(0,1).toUpperCase()}</div><div><strong>{email}</strong><small>{role}</small></div></div><button onClick={signOut} className="admin-signout"><LogOut size={16}/> Sign out</button></div>
       </aside>
       <section className="admin-main">
