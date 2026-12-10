@@ -10,7 +10,7 @@ for select
 to authenticated
 using ((select auth.uid()) = 'f3cc7f4c-2768-43b8-ac21-42672cf6ab09'::uuid);
 
-create or replace function app_private.manage_chapter_appointment(
+create or replace function public.manage_chapter_appointment(
   p_user_id uuid,
   p_role public.chapter_role,
   p_is_active boolean
@@ -75,7 +75,7 @@ begin
 end;
 $function$;
 
-revoke all on function app_private.manage_chapter_appointment(uuid, public.chapter_role, boolean)
+revoke all on function public.manage_chapter_appointment(uuid, public.chapter_role, boolean)
   from public, anon;
-grant execute on function app_private.manage_chapter_appointment(uuid, public.chapter_role, boolean)
+grant execute on function public.manage_chapter_appointment(uuid, public.chapter_role, boolean)
   to authenticated;
