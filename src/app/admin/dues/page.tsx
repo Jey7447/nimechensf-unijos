@@ -201,11 +201,35 @@ export default function AdminDuesPage() {
       {activeSection === "claims" && <section className="finance-panel" id="claims"><span className="finance-eyebrow"><Clock3 size={14}/> TRANSFER VERIFICATION</span><h2>Claims awaiting review</h2>{pending.length ? <div className="finance-claim-list">{pending.map(payment=>{const student=profiles[payment.profile_id];return <article key={payment.id}><div className="finance-claim-head"><div><strong>{student?.full_name ?? "Student record unavailable"}</strong><small>{student?.matric_number ?? payment.profile_id} · {student?.level_id ?? "?"} Level</small></div><b>{naira(payment.amount_minor)}</b></div><p>Bank reference: <strong>{payment.submitted_reference || "Not supplied"}</strong></p><p>{evidence[payment.id] ? <button className="finance-evidence-link" onClick={()=>void openEvidence(payment.id)}>View {evidence[payment.id].original_filename || "transfer evidence"}</button> : <strong className="finance-no-evidence">Evidence missing</strong>}</p><small>Submitted {new Date(payment.created_at).toLocaleString("en-NG")}</small><div className="finance-claim-actions">{rejecting===payment.id?<div className="finance-reject"><input value={reason} onChange={e=>setReason(e.target.value)} placeholder="Reason for rejection"/><button disabled={busy===payment.id || !reason.trim()} onClick={()=>void decide(payment,"rejected")}><XCircle size={15}/> Confirm rejection</button><button onClick={()=>{setRejecting("");setReason("");}}>Cancel</button></div>:<><button disabled={busy===payment.id || !evidence[payment.id]} onClick={()=>void decide(payment,"success")}><CheckCircle2 size={15}/> Verify payment</button><button className="finance-reject-button" disabled={busy===payment.id} onClick={()=>{setRejecting(payment.id);setReason("");}}>Reject claim</button></>}</div></article>})}</div>:<p className="finance-muted">No bank-transfer claims are waiting for review.</p>}</section>}
       {activeSection === "ledger" && (() => {
         const confirmedPayments = payments.filter(payment => payment.status === "success");
-        const currentSessionDuesIds = new Set(dues.filter(item => item.academic_session === settings.academic_session).map(item => item.id));
-        const sessionPayments = confirmedPayments.filter(payment => currentSessionDuesIds.has(payment.dues_id));
-        const totalCollected = sessionPayments.reduce((sum, payment) => sum + payment.amount_minor, 0);
+        const duesById = Object.fromEntries(dues.map(item => [item.id, item]));
+        const currentSessionPayments = confirmedPayments.filter(payment => duesById[payment.dues_id]?.academic_session === settings.academic_session);
+        const totalCollected = currentSessionPayments.reduce((sum, payment) => sum + payment.amount_minor, 0);
         const allTimeCollected = confirmedPayments.reduce((sum, payment) => sum + payment.amount_minor, 0);
-        return <><section className="finance-ledger-summary"><article><span>COLLECTED THIS SESSION · {settings.academic_session}</span><strong>{naira(totalCollected)}</strong><small>{sessionPayments.length} confirmed payments</small></article><article><span>ALL-TIME COLLECTIONS</span><strong>{naira(allTimeCollected)}</strong><small>{confirmedPayments.length} confirmed payments</small></article><article><span>AWAITING CONFIRMATION</span><strong>{payments.filter(payment=>payment.status==="pending").length}</strong><small>Pending bank-transfer claims excluded from totals</small></article></section><section className="finance-panel"><span className="finance-eyebrow">PAYMENT RECORDS</span><h2>Payment ledger</h2>{payments.length ? <div className="finance-ledger">{payments.slice(0,100).map(p=><div key={p.id}><span>{profiles[p.profile_id]?.full_name ?? "Student"}<small>{p.payment_method?.replaceAll("_"," ") ?? "Online"} · {new Date(p.created_at).toLocaleDateString("en-NG")}</small></span><b>{naira(p.amount_minor)}</b><em className={"ledger-"+p.status}>{p.status}</em></div>)}</div> : <p className="finance-muted">No payment records yet.</p>}</section></>;
+        const levelRows = levels.map(level => {
+          const levelDuesIds = new Set(dues.filter(item => item.level_id === level.id).map(item => item.id));
+          const allLevelPayments = confirmedPayments.filter(payment => levelDuesIds.has(payment.dues_id));
+          const sessionLevelPayments = allLevelPayments.filter(payment => duesById[payment.dues_id]?.academic_session === settings.academic_session);
+          return { level, sessionAmount: sessionLevelPayments.reduce((sum, payment) => sum + payment.amount_minor, 0), sessionCount: sessionLevelPayments.length, allTimeAmount: allLevelPayments.reduce((sum, payment) => sum + payment.amount_minor, 0), allTimeCount: allLevelPayments.length };
+        });
+        return <>
+          <section className="finance-ledger-summary">
+            <article><span>COLLECTED THIS SESSION · {settings.academic_session}</span><strong>{naira(totalCollected)}</strong><small>{currentSessionPayments.length} confirmed payments across all levels</small></article>
+            <article><span>ALL-TIME COLLECTIONS</span><strong>{naira(allTimeCollected)}</strong><small>{confirmedPayments.length} confirmed payments across all sessions</small></article>
+            <article><span>AWAITING CONFIRMATION</span><strong>{payments.filter(payment=>payment.status==="pending").length}</strong><small>Pending claims excluded from collected totals</small></article>
+          </section>
+          <section className="finance-panel"><span className="finance-eyebrow">SESSION BREAKDOWN · {settings.academic_session}</span><h2>Collections by academic level</h2>
+            <div className="finance-level-ledger">
+              {levelRows.map(row=><article key={row.level.id}>
+                <div className="finance-level-ledger-title"><strong>{row.level.name}</strong><span>{row.sessionCount} payments</span></div>
+                <b>{naira(row.sessionAmount)}</b>
+                <small>Collected this session</small>
+                <div className="finance-level-ledger-meta"><span>All-time: <strong>{naira(row.allTimeAmount)}</strong></span><span>{row.allTimeCount} payments</span></div>
+              </article>)}
+            </div>
+            <div className="finance-level-ledger-total"><span>ALL LEVELS · SESSION TOTAL</span><strong>{naira(totalCollected)}</strong><small>{currentSessionPayments.length} confirmed payments</small></div>
+          </section>
+          <section className="finance-panel"><span className="finance-eyebrow">PAYMENT RECORDS</span><h2>Payment ledger</h2>{payments.length ? <div className="finance-ledger">{payments.slice(0,100).map(p=><div key={p.id}><span>{profiles[p.profile_id]?.full_name ?? "Student"}<small>{profiles[p.profile_id]?.matric_number ?? "Matric number unavailable"} · {profiles[p.profile_id]?.level_id ? levels.find(level=>level.id===profiles[p.profile_id].level_id)?.name ?? profiles[p.profile_id].level_id+" Level" : "Level unavailable"} · {p.payment_method?.replaceAll("_"," ") ?? "Online"} · {new Date(p.created_at).toLocaleDateString("en-NG")}</small></span><b>{naira(p.amount_minor)}</b><em className={"ledger-"+p.status}>{p.status}</em></div>)}</div> : <p className="finance-muted">No payment records yet.</p>}</section>
+        </>;
       })()}
       <footer className="finance-footer"><ShieldCheck size={15}/> All payment decisions are recorded in the audit history.</footer>
     </section>
