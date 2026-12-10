@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Bell, FileText, Plus, Pencil, Trash2, Send, Archive, Bold, Italic, List, ListOrdered, Link2, ImagePlus, Eye, Code } from "lucide-react";
 import { createClient } from "@/lib/supabase";
+import AdminWorkspaceNav from "@/components/admin-workspace-nav";
 import { contentMarkdownFirstImage, contentMarkdownToHtml, contentMarkdownToText } from "@/lib/content-markdown";
 
 type Kind = "announcement" | "article";
@@ -134,7 +135,7 @@ export default function ContentManagementPage() {
   if(loading)return <main className="content-admin-loading">Loading content workspace…</main>;
   if(error && !role)return <main className="content-admin-loading"><div className="content-admin-alert">{error}<p><Link href="/admin">Return to dashboard</Link></p></div></main>;
 
-  return <main className="content-admin-shell">
+  return <main className="content-admin-shell"><AdminWorkspaceNav/>
     <header className="content-admin-top"><Link href="/admin" className="content-back"><ArrowLeft size={16}/> Dashboard</Link><span className="content-role">{role}</span></header>
     <div className="content-admin-wrap">
       <div className="content-admin-heading"><div><span className="admin-kicker">CHAPTER PUBLISHING DESK</span><h1>Content management</h1><p>Create and maintain official chapter updates and journal articles.</p></div></div>
