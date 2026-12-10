@@ -997,3 +997,25 @@ html { scroll-padding-top: 100px; }
 @media(max-width:700px){
   .admin-workspace-nav,.admin-shell:has(> .admin-workspace-nav) .admin-workspace-nav,.finance-shell:has(> .admin-workspace-nav) .admin-workspace-nav{left:auto}
 }
+
+
+/* Laptop-width navigation: fit more executive sections before enabling overflow. */
+@media (min-width:1101px) and (max-width:1500px) {
+  .admin-workspace-nav { padding-left:10px; padding-right:10px; }
+  .admin-workspace-desktop-links { gap:0; justify-content:space-between; overflow-x:hidden; }
+  .admin-workspace-desktop-links a {
+    flex:0 1 auto;
+    min-width:0;
+    gap:5px;
+    padding-left:6px;
+    padding-right:6px;
+    font-size:9.5px;
+    letter-spacing:-.12px;
+  }
+  .admin-workspace-desktop-links a svg { width:14px; height:14px; flex:0 0 14px; }
+  .admin-workspace-desktop-links a span { white-space:nowrap; }
+}
+@media (min-width:1101px) and (max-width:1240px) {
+  .admin-workspace-desktop-links a { gap:4px; padding-left:4px; padding-right:4px; font-size:9px; }
+  .admin-workspace-desktop-links a svg { width:13px; height:13px; flex-basis:13px; }
+}
