@@ -985,3 +985,15 @@ html { scroll-padding-top: 100px; }
  .story-review-list{padding:16px}
  .story-review-card-head{align-items:flex-start;flex-direction:column}
 }
+
+
+/* Align the shared navigation with the shell it belongs to. */
+.admin-workspace-nav{left:0}
+.admin-shell:has(> .admin-workspace-nav) .admin-workspace-nav{left:255px}
+.finance-shell:has(> .admin-workspace-nav) .admin-workspace-nav{left:250px}
+@media(max-width:1100px) and (min-width:701px){
+  .admin-shell:has(> .admin-workspace-nav) .admin-workspace-nav{left:225px}
+}
+@media(max-width:700px){
+  .admin-workspace-nav,.admin-shell:has(> .admin-workspace-nav) .admin-workspace-nav,.finance-shell:has(> .admin-workspace-nav) .admin-workspace-nav{left:auto}
+}
