@@ -14,11 +14,23 @@ export default function AuthCallbackPage() {
 
     async function finishAuthentication() {
       try {
-        const supabase = createClient();
+        // Capture the fragment before Supabase's automatic URL detection can
+        // clean it from the address bar.
         const params = new URLSearchParams(window.location.search);
+        const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ""));
         const code = params.get("code");
         const tokenHash = params.get("token_hash");
-        const type = params.get("type");
+        const hasImplicitTokens = Boolean(
+          hashParams.get("access_token") && hashParams.get("refresh_token")
+        );
+        const type = params.get("type") ?? hashParams.get("type");
+        const supabase = createClient();
+
+        if (!code && !tokenHash && !hasImplicitTokens) {
+          throw new Error(
+            "This verification link is incomplete or has expired. Please request a fresh confirmation email."
+          );
+        }
 
         // PKCE and token-hash links are exchanged explicitly. Supabase's
         // implicit flow is handled by detectSessionInUrl during client
