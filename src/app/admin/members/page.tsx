@@ -28,6 +28,13 @@ export default function AdminMembersPage() {
   const [notice, setNotice] = useState("");
   const [rejectingId, setRejectingId] = useState("");
   const [reason, setReason] = useState("");
+  const [isSuperAdmin, setIsSuperAdmin] = useState(false);
+  const [appointmentRows, setAppointmentRows] = useState<Array<{user_id:string;role:string;is_active:boolean;appointed_at:string;full_name:string;matric_number:string;email:string|null}>>([]);
+  const [candidateQuery, setCandidateQuery] = useState("");
+  const [candidates, setCandidates] = useState<Array<{id:string;full_name:string;matric_number:string;email:string|null}>>([]);
+  const [selectedCandidate, setSelectedCandidate] = useState("");
+  const [selectedRole, setSelectedRole] = useState("president");
+  const [appointmentBusy, setAppointmentBusy] = useState(false);
 
   const load = useCallback(async () => {
     setRefreshing(true); setError("");
@@ -35,10 +42,27 @@ export default function AdminMembersPage() {
     const { data: { user }, error: authError } = await supabase.auth.getUser();
     if (authError || !user) { router.replace("/login"); return; }
     setEmail(user.email ?? "");
+    setIsSuperAdmin(user.id === "f3cc7f4c-2768-43b8-ac21-42672cf6ab09");
     const { data: admin, error: adminError } = await supabase.from("chapter_admins")
       .select("role").eq("user_id", user.id).eq("is_active", true).maybeSingle();
     if (adminError || !admin) { await supabase.auth.signOut(); router.replace("/login"); return; }
     setRole(admin.role);
+    if (user.id === "f3cc7f4c-2768-43b8-ac21-42672cf6ab09") {
+      const { data: appointments, error: appointmentError } = await supabase
+        .from("chapter_admins").select("user_id,role,is_active,appointed_at")
+        .neq("user_id", user.id).order("appointed_at", { ascending: false });
+      if (appointmentError) setError(appointmentError.message);
+      else if (appointments?.length) {
+        const ids = appointments.map(item => item.user_id);
+        const { data: appointmentProfiles, error: peopleError } = await supabase
+          .from("profiles").select("id,full_name,matric_number,email").in("id", ids);
+        if (peopleError) setError(peopleError.message);
+        else {
+          const people = new Map((appointmentProfiles ?? []).map(person => [person.id, person]));
+          setAppointmentRows(appointments.map(item => ({...item, ...(people.get(item.user_id) ?? {full_name:"Former student record",matric_number:"",email:null})})));
+        }
+      } else setAppointmentRows([]);
+    }
     const [profileResult, levelResult] = await Promise.all([
       supabase.from("profiles").select("id,full_name,username,matric_number,email,phone,level_id,status,created_at,email_verified_at,rejection_reason")
         .eq("status", filter).order("created_at", { ascending: false }).limit(100),
@@ -54,8 +78,8 @@ export default function AdminMembersPage() {
   useEffect(() => { void load(); }, [load]);
 
   async function decide(student: Student, status: "active" | "rejected" | "suspended") {
-    if (!["president", "administrator"].includes(role)) {
-      setError("Only the chapter president or an administrator can approve, reject or suspend student registrations."); return;
+    if (!["president", "administrator", "general_secretary", "assistant_secretary_general"].includes(role)) {
+      setError("Your role does not permit student membership decisions."); return;
     }
     if (status === "active" && !student.email_verified_at) {
       setError("This student must verify their email address before approval."); return;
@@ -79,8 +103,60 @@ export default function AdminMembersPage() {
     setBusyId("");
   }
 
+  async function searchAppointmentCandidates() {
+    const term = candidateQuery.trim();
+    if (!term) { setCandidates([]); setError("Enter a name or matriculation number to search."); return; }
+    setAppointmentBusy(true); setError("");
+    const supabase = createClient();
+    const [byName, byMatric] = await Promise.all([
+      supabase.from("profiles").select("id,full_name,matric_number,email")
+        .eq("status","active").not("email_verified_at","is",null).ilike("full_name", `%${term}%`).limit(8),
+      supabase.from("profiles").select("id,full_name,matric_number,email")
+        .eq("status","active").not("email_verified_at","is",null).ilike("matric_number", `%${term}%`).limit(8),
+    ]);
+    const problem = byName.error ?? byMatric.error;
+    if (problem) setError(problem.message);
+    else {
+      const unique = new Map([...(byName.data ?? []), ...(byMatric.data ?? [])].map(person => [person.id, person]));
+      setCandidates([...unique.values()]);
+      setSelectedCandidate("");
+      if (!unique.size) setNotice("No approved, email-verified student matched that search.");
+    }
+    setAppointmentBusy(false);
+  }
+
+  async function saveAppointment() {
+    if (!selectedCandidate) { setError("Choose a student first."); return; }
+    setAppointmentBusy(true); setError(""); setNotice("");
+    const { error: saveError } = await createClient().rpc("manage_chapter_appointment", {
+      p_user_id: selectedCandidate, p_role: selectedRole, p_is_active: true,
+    });
+    if (saveError) setError(saveError.message);
+    else { setNotice("Executive appointment saved."); setCandidates([]); setSelectedCandidate(""); setCandidateQuery(""); await load(); }
+    setAppointmentBusy(false);
+  }
+
+  async function revokeAppointment(userId: string) {
+    if (!window.confirm("Remove this executive appointment? The student's membership will remain active.")) return;
+    setAppointmentBusy(true); setError(""); setNotice("");
+    const { error: revokeError } = await createClient().rpc("manage_chapter_appointment", {
+      p_user_id: userId, p_role: null, p_is_active: false,
+    });
+    if (revokeError) setError(revokeError.message);
+    else { setNotice("Executive appointment removed. Student membership was not changed."); await load(); }
+    setAppointmentBusy(false);
+  }
+
+  const executiveRoles = [
+    ["president","President"],["vice_president","Vice President"],
+    ["general_secretary","General Secretary"],["assistant_secretary_general","Assistant Secretary General"],
+    ["public_relations_officer","Public Relations Officer"],["financial_secretary","Financial Secretary"],
+    ["treasurer","Treasurer"],["welfare_secretary","Welfare Secretary"],
+    ["director_socials","Director of Socials"],["director_sports","Director of Sports"],
+  ];
+
   async function signOut() { await createClient().auth.signOut(); router.replace("/login"); router.refresh(); }
-  const canReview = ["president", "administrator"].includes(role);
+  const canReview = ["president", "administrator", "general_secretary", "assistant_secretary_general"].includes(role);
   const counts = { pending_verification: "Awaiting review", active: "Approved", rejected: "Rejected", suspended: "Suspended" };
 
   if (loading) return <main className="admin-loading"><div className="admin-spinner"/><p>Loading student applications…</p></main>;
@@ -94,11 +170,38 @@ export default function AdminMembersPage() {
       <div className="admin-sidebar-bottom"><div className="admin-user"><div className="admin-avatar">{email.slice(0,1).toUpperCase()}</div><div><strong>{email}</strong><small>{role}</small></div></div><button onClick={signOut} className="admin-signout"><LogOut size={16}/> Sign out</button></div>
     </aside>
     <section className="admin-main">
-      <header className="admin-topbar"><div><span className="admin-kicker">CHAPTER MEMBERSHIP</span><h1>Student applications</h1></div><div className="admin-top-actions"><span className="admin-role"><ShieldCheck size={15}/> {role}</span><button onClick={()=>void load()} className="admin-refresh" disabled={refreshing}><RefreshCw size={16} className={refreshing ? "spin" : ""}/> Refresh</button></div></header>
+      <header className="admin-topbar"><div><span className="admin-kicker">CHAPTER MEMBERSHIP</span><h1>Student applications</h1></div><div className="admin-top-actions"><Link className="admin-refresh" href="/student">Student portal</Link><span className="admin-role"><ShieldCheck size={15}/> {role}</span><button onClick={()=>void load()} className="admin-refresh" disabled={refreshing}><RefreshCw size={16} className={refreshing ? "spin" : ""}/> Refresh</button></div></header>
       <div className="admin-welcome"><div><span>MEMBERSHIP REVIEW DESK</span><h2>Every member starts somewhere.</h2><p>Check each student&apos;s university details and email verification before granting chapter access.</p></div><div className="admin-welcome-icon"><UserCheck size={38}/></div></div>
-      {!canReview && <div className="admin-alert">You have read-only access to student applications. Only the president and administrators can make membership decisions.</div>}
+      {!canReview && <div className="admin-alert">You have read-only access to student applications. Only the President, General Secretary and Assistant Secretary General can make membership decisions.</div>}
       {error && <div className="admin-alert" role="alert">{error}</div>}
       {notice && <div className="member-review-notice" role="status"><CheckCircle2 size={17}/>{notice}</div>}
+      {isSuperAdmin && <section className="admin-panel" style={{marginBottom:24}}>
+        <div className="admin-panel-heading"><div><span className="admin-kicker">SUPER-ADMIN CONTROL</span><h3>Executive appointments</h3></div><span className="admin-count">Restricted access</span></div>
+        <p>Only your designated admin account can appoint, change or remove elected officers. Students must already have verified their email and have approved membership.</p>
+        <div style={{display:"grid",gridTemplateColumns:"minmax(180px,1fr) auto",gap:10,margin:"18px 0"}}>
+          <input aria-label="Search student by name or matriculation number" value={candidateQuery} onChange={e=>setCandidateQuery(e.target.value)} onKeyDown={e=>{if(e.key==="Enter")void searchAppointmentCandidates();}} placeholder="Search name or matric number" />
+          <button className="admin-refresh" disabled={appointmentBusy} onClick={()=>void searchAppointmentCandidates()}>Search students</button>
+        </div>
+        {candidates.length>0 && <div style={{display:"grid",gap:8,marginBottom:16}}>
+          <label htmlFor="appointment-student">Select student</label>
+          <select id="appointment-student" value={selectedCandidate} onChange={e=>setSelectedCandidate(e.target.value)}>
+            <option value="">Choose an approved student</option>
+            {candidates.map(person=><option key={person.id} value={person.id}>{person.full_name} · {person.matric_number} · {person.email ?? "No email"}</option>)}
+          </select>
+          <label htmlFor="appointment-role">Executive position</label>
+          <select id="appointment-role" value={selectedRole} onChange={e=>setSelectedRole(e.target.value)}>
+            {executiveRoles.map(([value,label])=><option key={value} value={value}>{label}</option>)}
+          </select>
+          <button className="member-approve-button" disabled={appointmentBusy || !selectedCandidate} onClick={()=>void saveAppointment()}>{appointmentBusy?"Saving…":"Assign / update position"}</button>
+        </div>}
+        <h4 style={{marginTop:24}}>Current and previous appointments</h4>
+        {appointmentRows.length===0 ? <p>No executive appointments have been recorded yet.</p> : <div className="member-application-list">
+          {appointmentRows.map(item=><article className="member-application" key={item.user_id}>
+            <div className="member-application-head"><div><h3>{item.full_name}</h3><span>{item.matric_number} · {item.email ?? "No email"}</span></div><span className={"member-status "+(item.is_active?"active":"suspended")}>{item.is_active?"Active appointment":"Removed"}</span></div>
+            <div className="member-decision-actions"><span>{executiveRoles.find(([value])=>value===item.role)?.[1] ?? item.role}</span>{item.is_active && <button className="member-reject-button" disabled={appointmentBusy} onClick={()=>void revokeAppointment(item.user_id)}>Remove appointment</button>}</div>
+          </article>)}
+        </div>}
+      </section>}
       <div className="member-filter-row" role="tablist" aria-label="Filter student applications">
         {Object.entries(counts).map(([key,label])=><button key={key} role="tab" aria-selected={filter===key} className={filter===key?"selected":""} onClick={()=>setFilter(key as typeof filter)}>{label}</button>)}
       </div>

@@ -34,8 +34,9 @@ export default function ContentManagementPage() {
     const {data:{user}}=await db.auth.getUser();
     if(!user){router.replace("/login");return;}
     const {data:admin}=await db.from("chapter_admins").select("role").eq("user_id",user.id).eq("is_active",true).maybeSingle();
-    if(!admin || !["president","administrator","editor"].includes(admin.role)){setError("You do not have permission to manage announcements or articles.");setLoading(false);return;}
+    if(!admin || !["president","administrator","editor","general_secretary","assistant_secretary_general","public_relations_officer","director_socials","welfare_secretary"].includes(admin.role)){setError("You do not have permission to manage announcements or articles.");setLoading(false);return;}
     setRole(admin.role);
+    if(admin.role==="welfare_secretary" && kind==="article"){setError("The Welfare Secretary can publish announcements, not journal articles.");setLoading(false);return;}
     const table=kind==="announcement"?"announcements":"articles";
     const {data,error:queryError}=await db.from(table).select("*").order("created_at",{ascending:false});
     if(queryError)setError(queryError.message);else setEntries((data??[]) as Entry[]);
@@ -137,7 +138,7 @@ export default function ContentManagementPage() {
     <header className="content-admin-top"><Link href="/admin" className="content-back"><ArrowLeft size={16}/> Dashboard</Link><span className="content-role">{role}</span></header>
     <div className="content-admin-wrap">
       <div className="content-admin-heading"><div><span className="admin-kicker">CHAPTER PUBLISHING DESK</span><h1>Content management</h1><p>Create and maintain official chapter updates and journal articles.</p></div></div>
-      <div className="content-tabs"><button className={kind==="announcement"?"selected":""} onClick={()=>{setKind("announcement");resetForm();}}><Bell size={17}/> Announcements</button><button className={kind==="article"?"selected":""} onClick={()=>{setKind("article");resetForm();}}><FileText size={17}/> Articles</button></div>
+      <div className="content-tabs"><button className={kind==="announcement"?"selected":""} onClick={()=>{setKind("announcement");resetForm();}}><Bell size={17}/> Announcements</button>{role!=="welfare_secretary" && <button className={kind==="article"?"selected":""} onClick={()=>{setKind("article");resetForm();}}><FileText size={17}/> Articles</button>}</div>
       {error&&<div className="content-admin-alert">{error}</div>}{notice&&<div className="content-admin-notice">{notice}</div>}
       <section className="content-editor-panel"><div className="content-panel-heading"><div><span className="admin-kicker">{editing?"EDIT CONTENT":"NEW CONTENT"}</span><h2>{editing?"Update your entry":kind==="announcement"?"Write an announcement":"Write a journal article"}</h2></div><button type="button" className="content-new-button" onClick={resetForm}><Plus size={15}/> New</button></div>
         <form className="content-editor-form" onSubmit={save}>
