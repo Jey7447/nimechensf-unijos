@@ -230,6 +230,17 @@ export default function AdminDuesPage() {
             </div>
             <div className="finance-level-ledger-total"><span>ALL LEVELS · SESSION TOTAL</span><strong>{naira(totalCollected)}</strong><small>{new Set(currentSessionPayments.map(payment=>payment.profile_id)).size} students paid · {currentSessionPayments.length} records</small></div>
           </section>
+          <section className="finance-panel"><span className="finance-eyebrow">STUDENT PAYMENT PARTICIPATION · {settings.academic_session}</span><h2>How many students have paid?</h2>
+            <div className="finance-level-ledger">
+              {levelRows.map(row=><article key={row.level.id}>
+                <div className="finance-level-ledger-title"><strong>{row.level.name}</strong><span>Unique students</span></div>
+                <b>{row.sessionPeople.toLocaleString()}</b>
+                <small>Students with confirmed dues payments</small>
+                <div className="finance-level-ledger-meta"><span>{row.sessionPaymentCount} payment records</span></div>
+              </article>)}
+            </div>
+            <div className="finance-level-ledger-total"><span>ALL LEVELS · STUDENTS PAID</span><strong>{new Set(currentSessionPayments.map(payment=>payment.profile_id)).size.toLocaleString()}</strong><small>Unique students with a successful payment in {settings.academic_session}</small></div>
+          </section>
           <section className="finance-panel"><span className="finance-eyebrow">PAYMENT RECORDS</span><h2>Payment ledger</h2>{payments.length ? <div className="finance-ledger">{payments.slice(0,100).map(p=><div key={p.id}><span>{profiles[p.profile_id]?.full_name ?? "Student"}<small>{profiles[p.profile_id]?.matric_number ?? "Matric number unavailable"} · {profiles[p.profile_id]?.level_id ? levels.find(level=>level.id===profiles[p.profile_id].level_id)?.name ?? profiles[p.profile_id].level_id+" Level" : "Level unavailable"} · {p.payment_method?.replaceAll("_"," ") ?? "Online"} · {new Date(p.created_at).toLocaleDateString("en-NG")}</small></span><b>{naira(p.amount_minor)}</b><em className={"ledger-"+p.status}>{p.status}</em></div>)}</div> : <p className="finance-muted">No payment records yet.</p>}</section>
         </>;
       })()}
