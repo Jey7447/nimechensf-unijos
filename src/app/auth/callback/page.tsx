@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase";
@@ -8,12 +8,9 @@ import { createClient } from "@/lib/supabase";
 export default function AuthCallbackPage() {
   const router = useRouter();
   const [message, setMessage] = useState("Verifying your email…");
-  const started = useRef(false);
 
   useEffect(() => {
     let active = true;
-    if (started.current) return;
-    started.current = true;
 
     async function finishAuthentication() {
       try {
