@@ -40,12 +40,12 @@ export default function AdminPage() {
     const canViewStudentRecords = ["president","administrator","vice_president","general_secretary","assistant_secretary_general","financial_secretary","treasurer","finance","moderator","editor","public_relations_officer","director_socials"].includes(adminRecord.role);
     const canReviewStories = ["president","administrator","moderator","editor","general_secretary","assistant_secretary_general","public_relations_officer"].includes(adminRecord.role);
     const [allMembers, pendingMembers, pendingStories, announcements, articles, storyRows, memberRows, levelRows] = await Promise.all([
-      canViewStudentRecords ? supabase.from("profiles").select("id", { count: "exact", head: true }) : Promise.resolve({ count: null, error: null }),
+      canViewStudentRecords ? supabase.from("profiles").select("id", { count: "exact", head: true }) : Promise.resolve({ count: null, data: null, error: null }),
       canViewStudentRecords ? supabase.from("profiles").select("id", { count: "exact", head: true }).eq("status", "pending_verification") : Promise.resolve({ count: null, error: null }),
       canReviewStories ? supabase.from("stories").select("id", { count: "exact", head: true }).eq("status", "pending_review") : Promise.resolve({ count: null, error: null }),
       supabase.from("announcements").select("id", { count: "exact", head: true }),
       supabase.from("articles").select("id", { count: "exact", head: true }),
-      canReviewStories ? supabase.from("stories").select("id,title,display_name,body,created_at").eq("status", "pending_review").order("created_at", { ascending: false }).limit(6) : Promise.resolve({ data: [], error: null }),
+      canReviewStories ? supabase.from("stories").select("id,title,display_name,body,created_at").eq("status", "pending_review").order("created_at", { ascending: false }).limit(6) : Promise.resolve({ count: null, data: [], error: null }),
       canViewStudentRecords ? supabase.from("profiles").select("id,full_name,matric_number,email,status,level_id").order("created_at", { ascending: false }).limit(8) : Promise.resolve({ data: [], error: null }),
       canViewStudentRecords ? supabase.from("academic_levels").select("id,name").eq("is_active", true).order("sort_order") : Promise.resolve({ data: [], error: null }),
     ]);
