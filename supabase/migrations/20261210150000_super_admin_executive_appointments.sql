@@ -10,6 +10,11 @@ for select
 to authenticated
 using ((select auth.uid()) = 'f3cc7f4c-2768-43b8-ac21-42672cf6ab09'::uuid);
 
+-- The admin workspace reads the current user's appointment and the super-admin
+-- panel reads the roster. RLS above and the existing self/President policy
+-- constrain which rows authenticated users can see.
+grant select on public.chapter_admins to authenticated;
+
 create or replace function public.manage_chapter_appointment(
   p_user_id uuid,
   p_role public.chapter_role,
