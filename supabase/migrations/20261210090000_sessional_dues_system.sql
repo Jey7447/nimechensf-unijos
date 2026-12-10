@@ -323,7 +323,7 @@ using (
   uploaded_by = (select auth.uid())
   and exists (
     select 1 from public.payments p
-    where p.id = payment_id and p.profile_id = (select auth.uid())
+    where p.id = payment_evidence.payment_id and p.profile_id = (select auth.uid())
   )
 );
 
@@ -341,7 +341,9 @@ with check (
       and p.status = 'pending'
   )
   and not exists (
-    select 1 from public.payment_evidence e where e.payment_id = payment_id
+    select 1
+    from public.payment_evidence existing
+    where existing.payment_id = payment_evidence.payment_id
   )
 );
 
