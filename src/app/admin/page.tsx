@@ -97,7 +97,8 @@ export default function AdminPage() {
       <aside className="admin-sidebar">
         <Link href="/" className="admin-brand"><span className="admin-brand-mark"><Image src="/images/nimeche-logo.png" alt="NIMechE-NSF emblem" width={48} height={48} priority /></span><span><strong>NIMechE-NSF</strong><small>UNIVERSITY OF JOS</small></span></Link>
         <p className="admin-nav-label">WORKSPACE</p>
-        <a className="admin-nav active" href="#overview"><Activity size={17}/> Overview</a>\n        <a className="admin-nav" href="#student-analytics"><Users size={17}/> Student analytics</a>
+        <a className="admin-nav active" href="#overview"><Activity size={17}/> Overview</a>
+        <a className="admin-nav" href="#student-analytics"><Users size={17}/> Student analytics</a>
         <Link className="admin-nav" href="/admin/members"><Users size={17}/> Student applications <span>{stats.pendingMembers}</span></Link>
         {["president","administrator","finance"].includes(role) && <Link className="admin-nav" href="/admin/dues"><Wallet size={17}/> Dues & payments</Link>}
         <a className="admin-nav" href="#stories"><BookOpen size={17}/> Story review <span>{stats.stories}</span></a>
@@ -112,7 +113,7 @@ export default function AdminPage() {
         {error && <div className="admin-alert">{error}</div>}
         <div className="admin-stat-grid">{cards.map(card=>{const Icon=card.icon;return <article className="admin-stat" key={card.label}><div className={"admin-stat-icon "+card.tone}><Icon size={19}/></div><span>{card.label}</span><strong>{card.value.toLocaleString()}</strong></article>})}</div>
         <section className="admin-panel admin-analytics" id="student-analytics">
-          <div className="admin-panel-heading"><div><span className="admin-kicker">CHAPTER INTELLIGENCE</span><h3>Student records & demographics</h3></div><span className="admin-count">{studentAnalytics.length} profiles</span></div>
+          <div className="admin-panel-heading"><div><span className="admin-kicker">CHAPTER INTELLIGENCE</span><h3>Student records & demographics</h3></div><span className="admin-count">{studentAnalytics.length} {studentAnalytics.length === 1 ? "profile" : "profiles"}</span></div>
           <div className="admin-analytics-grid">
             <article><h4>Students by academic level</h4><div className="admin-analytics-list">{academicLevels.map(level=>{const rows=studentAnalytics.filter(row=>row.level_id===level.id);const active=rows.filter(row=>row.status==="active").length;return <div key={level.id}><span>{level.name}</span><strong>{rows.length}</strong><small>{active} active · {rows.filter(row=>row.gender==="male").length} male · {rows.filter(row=>row.gender==="female").length} female</small></div>})}</div></article>
             <article><h4>Gender distribution</h4><div className="admin-analytics-list">{[{key:"male",label:"Male"},{key:"female",label:"Female"}].map(item=><div key={item.key}><span>{item.label}</span><strong>{studentAnalytics.filter(row=>row.gender===item.key).length}</strong></div>)}<div><span>Not provided / legacy records</span><strong>{studentAnalytics.filter(row=>!row.gender).length}</strong></div></div><p className="admin-analytics-note">Counts are aggregated. Gender is self-reported and is not used for membership decisions.</p></article>
