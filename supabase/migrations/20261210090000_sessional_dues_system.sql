@@ -3,10 +3,6 @@
 
 begin;
 
--- Extend the existing payment status enum without replacing existing values.
-alter type public.payment_status add value if not exists 'rejected';
-alter type public.payment_status add value if not exists 'cancelled';
-
 -- Existing payments were Paystack-only. This migration makes room for manually
 -- verified bank transfers and finance-recorded cash while preserving old rows.
 alter table public.payments
