@@ -9,7 +9,7 @@ alter table public.profiles
 
 alter table public.profiles
   add constraint profiles_gender_check
-  check (gender is null or gender in ('male', 'female', 'prefer_not_to_say'));
+  check (gender is null or gender in ('male', 'female'));
 
 create or replace function public.handle_new_student_signup()
 returns trigger
@@ -56,8 +56,8 @@ begin
     raise exception 'The selected academic level is not available.';
   end if;
 
-  if v_gender is null or v_gender not in ('male', 'female', 'prefer_not_to_say') then
-    raise exception 'Please select a gender option.';
+  if v_gender is null or v_gender not in ('male', 'female') then
+    raise exception 'Please select male or female.';
   end if;
 
   insert into public.profiles
