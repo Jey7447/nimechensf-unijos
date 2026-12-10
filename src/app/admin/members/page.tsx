@@ -96,7 +96,7 @@ export default function AdminMembersPage() {
     <section className="admin-main">
       <header className="admin-topbar"><div><span className="admin-kicker">CHAPTER MEMBERSHIP</span><h1>Student applications</h1></div><div className="admin-top-actions"><Link className="admin-refresh" href="/student">Student portal</Link><span className="admin-role"><ShieldCheck size={15}/> {role}</span><button onClick={()=>void load()} className="admin-refresh" disabled={refreshing}><RefreshCw size={16} className={refreshing ? "spin" : ""}/> Refresh</button></div></header>
       <div className="admin-welcome"><div><span>MEMBERSHIP REVIEW DESK</span><h2>Every member starts somewhere.</h2><p>Check each student&apos;s university details and email verification before granting chapter access.</p></div><div className="admin-welcome-icon"><UserCheck size={38}/></div></div>
-      {!canReview && <div className="admin-alert">You have read-only access to student applications. Only the president and administrators can make membership decisions.</div>}
+      {!canReview && <div className="admin-alert">You have read-only access to student applications. Only the President, General Secretary and Assistant Secretary General can make membership decisions.</div>}
       {error && <div className="admin-alert" role="alert">{error}</div>}
       {notice && <div className="member-review-notice" role="status"><CheckCircle2 size={17}/>{notice}</div>}
       <div className="member-filter-row" role="tablist" aria-label="Filter student applications">
