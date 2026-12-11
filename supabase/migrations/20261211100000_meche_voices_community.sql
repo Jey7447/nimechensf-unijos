@@ -23,6 +23,23 @@ grant insert (title, body, display_name, is_anonymous, submitter_id, category, s
   on table public.stories to authenticated;
 
 drop policy if exists "Anyone can submit a story" on public.stories;
+drop policy if exists "Moderators manage story review" on public.stories;
+create policy "Authorised executives manage story review"
+  on public.stories for all to authenticated
+  using (
+    (select app_private.has_role(array[
+      'president'::chapter_role,'administrator'::chapter_role,'moderator'::chapter_role,
+      'editor'::chapter_role,'general_secretary'::chapter_role,
+      'assistant_secretary_general'::chapter_role,'public_relations_officer'::chapter_role
+    ]))
+  )
+  with check (
+    (select app_private.has_role(array[
+      'president'::chapter_role,'administrator'::chapter_role,'moderator'::chapter_role,
+      'editor'::chapter_role,'general_secretary'::chapter_role,
+      'assistant_secretary_general'::chapter_role,'public_relations_officer'::chapter_role
+    ]))
+  );
 
 create or replace function app_private.set_story_author_display()
 returns trigger
@@ -252,7 +269,11 @@ create policy "Moderators can review reports"
   on public.story_reports for select to authenticated
   using (
     (select app_private.has_role(
-      array['president'::chapter_role,'administrator'::chapter_role,'moderator'::chapter_role,'editor'::chapter_role]
+      array[
+        'president'::chapter_role,'administrator'::chapter_role,'moderator'::chapter_role,
+        'editor'::chapter_role,'general_secretary'::chapter_role,
+        'assistant_secretary_general'::chapter_role,'public_relations_officer'::chapter_role
+      ]
     ))
   );
 
