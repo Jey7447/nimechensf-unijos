@@ -117,18 +117,8 @@ create table if not exists public.story_likes (
 );
 alter table public.story_likes enable row level security;
 revoke all on public.story_likes from anon, authenticated;
-grant select (story_id) on public.story_likes to anon, authenticated;
-grant select (user_id) on public.story_likes to authenticated;
+grant select (story_id, user_id) on public.story_likes to authenticated;
 grant insert, delete on public.story_likes to authenticated;
-
-create policy "Public can count likes on published stories"
-  on public.story_likes for select to anon, authenticated
-  using (
-    exists (
-      select 1 from public.stories s
-      where s.id = story_id and s.status = 'published'
-    )
-  );
 
 create policy "Students can read their own likes"
   on public.story_likes for select to authenticated
@@ -153,11 +143,12 @@ create policy "Students can remove their own likes"
   using (user_id = (select auth.uid()));
 
 create or replace view public.story_like_counts
-with (security_invoker = true)
 as
-select story_id, count(*)::integer as like_count
-from public.story_likes
-group by story_id;
+select l.story_id, count(*)::integer as like_count
+from public.story_likes l
+join public.stories s on s.id = l.story_id
+where s.status = 'published'
+group by l.story_id;
 grant select on public.story_like_counts to anon, authenticated;
 
 -- Comments.
