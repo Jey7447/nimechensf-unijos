@@ -1019,3 +1019,82 @@ html { scroll-padding-top: 100px; }
   .admin-workspace-desktop-links a { gap:4px; padding-left:4px; padding-right:4px; font-size:9px; }
   .admin-workspace-desktop-links a svg { width:13px; height:13px; flex-basis:13px; }
 }
+
+
+/* Mobile story-review navigation and content safety */
+@media (max-width: 700px) {
+  .story-review-content {
+    width: min(100% - 28px, 1120px);
+    padding-top: 22px;
+  }
+  .story-review-top {
+    gap: 14px;
+  }
+  .story-review-actions {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+  }
+  .story-review-actions > * {
+    min-width: 0;
+    justify-content: center;
+    white-space: nowrap;
+  }
+  .story-review-hero {
+    align-items: flex-start;
+  }
+  .story-review-hero > div {
+    min-width: 0;
+  }
+  .story-review-hero h2 {
+    line-height: 1.25;
+  }
+  .story-review-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .story-review-tabs button {
+    min-width: 0;
+    justify-content: space-between;
+    padding: 10px 11px;
+    font-size: 11px;
+  }
+  .story-review-list {
+    min-width: 0;
+    padding: 14px;
+  }
+  .story-review-list-heading {
+    align-items: flex-start;
+  }
+  .story-review-card {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .story-review-card-head > div {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .story-review-author {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    line-height: 1.5;
+  }
+  .story-review-card-actions {
+    flex-wrap: wrap;
+  }
+  .story-review-card-actions button {
+    min-height: 40px;
+  }
+  .story-review-images {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .story-review-images img {
+    width: 100%;
+    height: auto !important;
+    max-height: 420px;
+    aspect-ratio: 4 / 3;
+    object-fit: contain;
+  }
+}
