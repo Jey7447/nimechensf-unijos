@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   ArrowUpRight, BookOpen, CalendarDays, CheckCircle2, ChevronRight,
-  FileText, GraduationCap, LogOut, Megaphone,
+  FileText, GraduationCap, LogOut, Megaphone, MessageCircle,
   Settings2, ShieldCheck, Sparkles, Upload, Wallet, X
 } from "lucide-react";
 import { createClient } from "@/lib/supabase";
@@ -154,6 +154,7 @@ export default function StudentPage() {
           <a href="#resources">Study corner</a>
           {hasExecutiveAccess && <Link href="/admin">Executive dashboard</Link>}
           <Link href="/events">Events</Link>
+          <Link href="/stories/community">MechE Voices</Link>
         </nav>
         <div className="student-top-actions">
           {hasExecutiveAccess && <Link href="/admin" className="student-executive-switch"><ShieldCheck size={16}/><span>Admin workspace</span></Link>}
@@ -190,6 +191,7 @@ export default function StudentPage() {
 
         <section className="student-quick-grid" aria-label="Student quick links">
           <Link href="/student/payments" className="student-quick-card quick-orange"><span className="quick-icon"><Wallet/></span><span><small>MEMBERSHIP</small><strong>My dues & payments</strong><em>View payment services <ArrowUpRight size={14}/></em></span></Link>
+          <Link href="/stories/community" className="student-quick-card quick-cream"><span className="quick-icon"><MessageCircle/></span><span><small>COMMUNITY</small><strong>MechE Voices</strong><em>Share and connect <ArrowUpRight size={14}/></em></span></Link>
           <Link href="/academics" className="student-quick-card quick-sage"><span className="quick-icon"><BookOpen/></span><span><small>LEVEL {profile.level_id}</small><strong>Academic resources</strong><em>Find study materials <ArrowUpRight size={14}/></em></span></Link>
           <Link href="/events" className="student-quick-card quick-cream"><span className="quick-icon"><CalendarDays/></span><span><small>CHAPTER LIFE</small><strong>Events & activities</strong><em>See what’s coming <ArrowUpRight size={14}/></em></span></Link>
         </section>
