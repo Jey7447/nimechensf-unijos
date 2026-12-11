@@ -17,6 +17,26 @@ grant select (id, title, body, display_name, is_anonymous, category, status, rev
   on table public.stories to authenticated;
 
 drop policy if exists "Anyone can submit a story" on public.stories;
+create or replace function app_private.set_story_author_display()
+returns trigger language plpgsql security definer set search_path = '' as $
+begin
+  if new.submitter_id is distinct from (select auth.uid()) then
+    raise exception 'Story author must match the signed-in student.';
+  end if;
+  if new.is_anonymous then
+    new.display_name := null;
+  else
+    select p.full_name into new.display_name from public.profiles p
+    where p.id = (select auth.uid()) and p.status = 'active';
+    if new.display_name is null then raise exception 'An active student profile is required.'; end if;
+  end if;
+  return new;
+end;
+$;
+drop trigger if exists set_story_author_display on public.stories;
+create trigger set_story_author_display before insert on public.stories
+  for each row execute function app_private.set_story_author_display();
+
 create policy "Active students can submit stories"
   on public.stories for insert to authenticated
   with check (
