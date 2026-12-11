@@ -57,6 +57,11 @@ for insert to authenticated with check (
   created_by = (select auth.uid()) and
   app_private.has_role(array['president','administrator','general_secretary','assistant_secretary_general','public_relations_officer','director_socials']::public.chapter_role[])
 );
+drop policy if exists "Poll managers delete drafts" on public.chapter_polls;
+create policy "Poll managers delete drafts" on public.chapter_polls
+for delete to authenticated using (
+  status = 'draft' and app_private.has_role(array['president','administrator','general_secretary','assistant_secretary_general','public_relations_officer','director_socials']::public.chapter_role[])
+);
 drop policy if exists "Poll managers update polls" on public.chapter_polls;
 create policy "Poll managers update polls" on public.chapter_polls
 for update to authenticated using (
@@ -111,7 +116,7 @@ for insert to authenticated with check (
 revoke all on public.chapter_poll_votes from anon, authenticated;
 grant select, insert on public.chapter_poll_votes to authenticated;
 revoke all on public.chapter_polls, public.chapter_poll_options from anon;
-grant select, insert, update on public.chapter_polls to authenticated;
+grant select, insert, update, delete on public.chapter_polls to authenticated;
 grant select, insert, update, delete on public.chapter_poll_options to authenticated;
 
 create or replace function public.chapter_poll_results(p_poll_id uuid)
@@ -149,7 +154,7 @@ language plpgsql
 set search_path = ''
 as $$
 begin
-  if new.status = 'published' and (tg_op = 'INSERT' or old.status is distinct from 'published') then
+  if new.status = 'published' then
     if (select count(*) from public.chapter_poll_options where poll_id = new.id) < 2 then
       raise exception 'A poll needs at least two answer options before it can be published.';
     end if;
