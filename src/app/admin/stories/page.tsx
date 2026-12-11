@@ -16,7 +16,9 @@ type Story = {
   body: string;
   status: "pending_review" | "published" | "rejected" | string;
   created_at: string;
-  published_at: string | null;\n  image_paths: string[];\n  image_urls?: string[];
+  published_at: string | null;
+  image_paths: string[];
+  image_urls?: string[];
 };
 
 type Filter = "pending_review" | "published" | "rejected";
