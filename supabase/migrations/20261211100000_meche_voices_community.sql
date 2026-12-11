@@ -12,8 +12,7 @@ revoke select on table public.stories from anon, authenticated;
 revoke insert on table public.stories from anon;
 grant insert (title, body, display_name, is_anonymous, submitter_id, category, status)
   on table public.stories to authenticated;
-grant select (id, title, body, display_name, is_anonymous, category, status, reviewed_by,
-  reviewed_at, rejection_reason, published_at, created_at, updated_at)
+grant select (id, title, body, display_name, is_anonymous, category, status, published_at, created_at, updated_at)
   on table public.stories to authenticated;
 
 drop policy if exists "Anyone can submit a story" on public.stories;
@@ -54,7 +53,7 @@ select id, title, body,
   is_anonymous, category, published_at, created_at
 from public.stories
 where status = 'published';
-grant select (id, title, body, display_name, is_anonymous, category, status, reviewed_by, reviewed_at, rejection_reason, published_at, created_at, updated_at) on public.stories to anon, authenticated;
+grant select (id, title, body, display_name, is_anonymous, category, status, published_at, created_at, updated_at) on public.stories to anon, authenticated;
 grant select on public.stories_public to anon, authenticated;
 
 create table if not exists public.story_likes (
