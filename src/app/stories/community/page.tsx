@@ -5,7 +5,7 @@ import {useRouter} from "next/navigation";
 import {ArrowLeft,ArrowRight,ArrowUpRight,Heart,ImagePlus,MessageCircle,Plus,Send,ShieldCheck,X} from "lucide-react";
 import {createClient} from "@/lib/supabase";
 import "../voices.css";
-type Story={id:string;title:string;body:string;author_label:string;is_anonymous:boolean;category:string;created_at:string;image_paths:string[];image_urls?:string[]};
+type Story={id:string;title:string;body:string;author_label:string;is_anonymous:boolean;category:string;created_at:string;image_paths:string[];image_urls?:string[];is_mine?:boolean};
 type Comment={id:string;story_id:string;display_name:string;body:string;created_at:string};
 type Profile={id:string;full_name:string;status:string};
 const filters=[["all","All stories"],["general","Community"],["question","Question"],["achievement","Achievement"],["project","Project"],["campus_life","Campus life"]];
