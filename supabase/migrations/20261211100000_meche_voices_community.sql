@@ -290,7 +290,11 @@ as $$
   where s.id = p_story_id
     and (select auth.uid()) is not null
     and (select app_private.has_role(
-      array['president'::chapter_role,'administrator'::chapter_role,'moderator'::chapter_role,'editor'::chapter_role]
+      array[
+        'president'::chapter_role,'administrator'::chapter_role,'moderator'::chapter_role,
+        'editor'::chapter_role,'general_secretary'::chapter_role,
+        'assistant_secretary_general'::chapter_role,'public_relations_officer'::chapter_role
+      ]
     ))
 $$;
 
