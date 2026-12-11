@@ -1,6 +1,6 @@
 const executives = [
-  { name: "Oluremi Matthew Olukunle", position: "President", image: "/images/executives/president.jpeg", number: "01" },
-  { name: "Abimiku O. Awazi", position: "Vice President", image: "/images/executives/vice-president.jpeg", number: "02" },
+  { name: "Oluremi Matthew Olukunle", position: "President", image: "/images/executives/president.webp", number: "01" },
+  { name: "Abimiku O. Awazi", position: "Vice President", image: "/images/executives/vice-president.webp", number: "02" },
   { name: "James Jocelyn Tari", position: "General Secretary", image: "/images/executives/general-secretary.webp", number: "03" },
   { name: "Mike Sunday Onoja", position: "Assistant Secretary General", image: null, number: "04" },
   { name: "Nomeh Faith Chinenye", position: "Public Relations Officer", image: null, number: "05" },
