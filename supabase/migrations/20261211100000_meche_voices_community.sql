@@ -28,12 +28,13 @@ create policy "Active students can submit stories"
   );
 
 -- Public, read-only projection. Deliberately excludes submitter_id and moderation identity.
-create or replace view public.stories_public as
+create or replace view public.stories_public with (security_invoker = true) as
 select id, title, body,
   case when is_anonymous then 'Anonymous' else coalesce(nullif(trim(display_name),''),'Student') end as author_label,
   is_anonymous, category, published_at, created_at
 from public.stories
 where status = 'published';
+grant select (id, title, body, display_name, is_anonymous, category, status, reviewed_by, reviewed_at, rejection_reason, published_at, created_at, updated_at) on public.stories to anon, authenticated;
 grant select on public.stories_public to anon, authenticated;
 
 create table if not exists public.story_likes (
@@ -56,7 +57,7 @@ create policy "Students can remove their own likes"
   on public.story_likes for delete to authenticated
   using (user_id = (select auth.uid()));
 
-create or replace view public.story_like_counts as
+create or replace view public.story_like_counts with (security_invoker = true) as
 select story_id, count(*)::integer as like_count
 from public.story_likes
 group by story_id;
@@ -139,12 +140,12 @@ create policy "Moderators can review reports"
 
 -- A narrow privileged lookup: only authorised story reviewers can resolve an anonymous author's identity.
 create or replace function public.get_story_submitter(p_story_id uuid)
-returns table (submitter_id uuid, full_name text, matric_number text)
+returns table (submitter_id uuid, full_name text)
 language sql
 security definer
 set search_path = ''
 as $$
-  select s.submitter_id, p.full_name, p.matric_number
+  select s.submitter_id, p.full_name
   from public.stories s
   left join public.profiles p on p.id = s.submitter_id
   where s.id = p_story_id
