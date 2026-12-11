@@ -86,6 +86,11 @@ export default function AdminStoriesPage() {
   useEffect(() => { void load(); }, [load]);
 
   async function moderate(story: Story, status: "published" | "rejected") {
+    const action = status === "published" ? "publish" : "reject";
+    const confirmation = status === "published"
+      ? `Publish “${story.title}”? It will become visible in MechE Voices.`
+      : `Reject “${story.title}”? It will not appear in the community feed.`;
+    if (!window.confirm(confirmation)) return;
     const db = createClient();
     const { data: { user } } = await db.auth.getUser();
     if (!user) { router.replace("/login"); return; }
@@ -138,7 +143,7 @@ export default function AdminStoriesPage() {
           {visible.length === 0 ? <div className="story-review-empty"><BookOpen size={27}/><strong>{filter === "pending_review" ? "No stories are waiting for review." : filter === "published" ? "No published stories yet." : "No rejected stories."}</strong><span>When there are submissions in this category, they will appear here.</span></div> :
             visible.map(story => <article className="story-review-card" key={story.id}>
               <div className="story-review-card-head"><div><span className={"content-status status-" + story.status}>{story.status.replaceAll("_", " ")}</span><span className="story-review-date">{new Date(story.created_at).toLocaleDateString("en-NG", { day: "numeric", month: "short", year: "numeric" })}</span></div><span className="story-review-author">{story.is_anonymous ? `Anonymous · ${story.submitter_name || "author identity unavailable"}` : story.display_name?.trim() || "Student"}</span></div>
-              <h3>{story.title}</h3><p>{story.body}</p>{story.image_urls?.length ? <div className="story-review-images" style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(140px,1fr))",gap:8,marginTop:12}}>{story.image_urls.map((url,index)=><img key={`${story.id}-${index}`} src={url} alt={`Submission photo ${index+1}`} style={{width:"100%",maxHeight:260,aspectRatio:"4 / 3",objectFit:"cover",borderRadius:8}} />)}</div> : null}
+              <h3>{story.title}</h3><p>{story.body}</p>{story.image_urls?.length ? <div className="story-review-images" style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(140px,1fr))",gap:8,marginTop:12}}>{story.image_urls.map((url,index)=><img key={`${story.id}-${index}`} src={url} alt={`Submission photo ${index+1}`} style={{width:"100%",height:240,maxHeight:460,aspectRatio:"4 / 3",objectFit:"contain",background:"#f4f2eb",borderRadius:8}} />)}</div> : null}
               {filter === "pending_review" && <div className="story-review-card-actions">
                 <button className="story-publish" disabled={busyId === story.id} onClick={() => void moderate(story, "published")}><CheckCircle2 size={15}/>{busyId === story.id ? "Saving…" : "Publish story"}</button>
                 <button className="story-reject" disabled={busyId === story.id} onClick={() => void moderate(story, "rejected")}><XCircle size={15}/>Reject</button>
