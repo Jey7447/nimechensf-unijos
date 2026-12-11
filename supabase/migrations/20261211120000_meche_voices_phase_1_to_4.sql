@@ -36,6 +36,7 @@ for each row execute function app_private.set_story_author_display();
 alter table public.story_comments add column if not exists parent_comment_id uuid
   references public.story_comments(id) on delete cascade;
 create index if not exists story_comments_parent_idx on public.story_comments(parent_comment_id, created_at);
+create index if not exists story_comments_user_id_idx on public.story_comments(user_id);
 grant insert (story_id,user_id,display_name,body,parent_comment_id) on public.story_comments to authenticated;
 grant update (body) on public.story_comments to authenticated;
 grant delete on public.story_comments to authenticated;
@@ -78,6 +79,9 @@ create table if not exists public.story_notifications (
 );
 create index if not exists story_notifications_recipient_created_idx
   on public.story_notifications(recipient_id, created_at desc);
+create index if not exists story_likes_user_story_idx on public.story_likes(user_id, story_id);
+create index if not exists story_reports_reporter_id_idx on public.story_reports(reporter_id);
+create index if not exists story_reports_reviewed_by_idx on public.story_reports(reviewed_by);
 alter table public.story_notifications enable row level security;
 revoke all on public.story_notifications from anon, authenticated;
 grant select (id,actor_id,story_id,comment_id,kind,created_at,read_at) on public.story_notifications to authenticated;
@@ -125,7 +129,7 @@ begin
   end if;
   if recipient is not null and recipient <> new.user_id then
     insert into public.story_notifications(recipient_id,actor_id,story_id,comment_id,kind)
-    values(recipient,coalesce(new.user_id,new.user_id),target_story,
+    values(recipient,new.user_id,target_story,
       case when tg_table_name='story_comments' then new.id else null end,notification_kind);
   end if;
   return new;
