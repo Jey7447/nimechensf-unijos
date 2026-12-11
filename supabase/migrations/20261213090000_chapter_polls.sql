@@ -141,3 +141,23 @@ as $$
 $$;
 revoke all on function public.chapter_poll_results(uuid) from public, anon;
 grant execute on function public.chapter_poll_results(uuid) to authenticated;
+
+-- A poll cannot be published until it has at least two answer options.
+create or replace function app_private.ensure_poll_has_options()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  if new.status = 'published' and (tg_op = 'INSERT' or old.status is distinct from 'published') then
+    if (select count(*) from public.chapter_poll_options where poll_id = new.id) < 2 then
+      raise exception 'A poll needs at least two answer options before it can be published.';
+    end if;
+  end if;
+  return new;
+end;
+$$;
+drop trigger if exists chapter_polls_require_options on public.chapter_polls;
+create trigger chapter_polls_require_options
+before insert or update of status on public.chapter_polls
+for each row execute function app_private.ensure_poll_has_options();
