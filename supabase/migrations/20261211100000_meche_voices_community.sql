@@ -28,16 +28,16 @@ create policy "Authorised executives manage story review"
   on public.stories for all to authenticated
   using (
     (select app_private.has_role(array[
-      'president'::chapter_role,'administrator'::chapter_role,'moderator'::chapter_role,
-      'editor'::chapter_role,'general_secretary'::chapter_role,
-      'assistant_secretary_general'::chapter_role,'public_relations_officer'::chapter_role
+      'president'::public.chapter_role,'administrator'::public.chapter_role,'moderator'::public.chapter_role,
+      'editor'::public.chapter_role,'general_secretary'::public.chapter_role,
+      'assistant_secretary_general'::public.chapter_role,'public_relations_officer'::public.chapter_role
     ]))
   )
   with check (
     (select app_private.has_role(array[
-      'president'::chapter_role,'administrator'::chapter_role,'moderator'::chapter_role,
-      'editor'::chapter_role,'general_secretary'::chapter_role,
-      'assistant_secretary_general'::chapter_role,'public_relations_officer'::chapter_role
+      'president'::public.chapter_role,'administrator'::public.chapter_role,'moderator'::public.chapter_role,
+      'editor'::public.chapter_role,'general_secretary'::public.chapter_role,
+      'assistant_secretary_general'::public.chapter_role,'public_relations_officer'::public.chapter_role
     ]))
   );
 
@@ -261,9 +261,9 @@ create policy "Moderators can review reports"
   using (
     (select app_private.has_role(
       array[
-        'president'::chapter_role,'administrator'::chapter_role,'moderator'::chapter_role,
-        'editor'::chapter_role,'general_secretary'::chapter_role,
-        'assistant_secretary_general'::chapter_role,'public_relations_officer'::chapter_role
+        'president'::public.chapter_role,'administrator'::public.chapter_role,'moderator'::public.chapter_role,
+        'editor'::public.chapter_role,'general_secretary'::public.chapter_role,
+        'assistant_secretary_general'::public.chapter_role,'public_relations_officer'::public.chapter_role
       ]
     ))
   );
@@ -282,9 +282,9 @@ as $$
     and (select auth.uid()) is not null
     and (select app_private.has_role(
       array[
-        'president'::chapter_role,'administrator'::chapter_role,'moderator'::chapter_role,
-        'editor'::chapter_role,'general_secretary'::chapter_role,
-        'assistant_secretary_general'::chapter_role,'public_relations_officer'::chapter_role
+        'president'::public.chapter_role,'administrator'::public.chapter_role,'moderator'::public.chapter_role,
+        'editor'::public.chapter_role,'general_secretary'::public.chapter_role,
+        'assistant_secretary_general'::public.chapter_role,'public_relations_officer'::public.chapter_role
       ]
     ))
 $$;
