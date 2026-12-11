@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowUpRight, BookOpen, CheckCircle2, Clock3, RefreshCw, ShieldCheck, XCircle } from "lucide-react";
+import { ArrowUpRight, BookOpen, CheckCircle2, RefreshCw, ShieldCheck, Trash2, XCircle } from "lucide-react";
 import AdminWorkspaceNav from "@/components/admin-workspace-nav";
 import { createClient } from "@/lib/supabase";
 
@@ -111,6 +111,30 @@ export default function AdminStoriesPage() {
     setBusyId("");
   }
 
+  async function deleteStory(story: Story) {
+    const confirmation = `Permanently delete “${story.title}”? This also removes its comments, likes, reports and attached photos. This cannot be undone.`;
+    if (!window.confirm(confirmation)) return;
+    const db = createClient();
+    setBusyId(story.id);
+    setError("");
+    setNotice("");
+    if (story.image_paths?.length) {
+      const { error: photoError } = await db.storage.from("student-photo-submissions").remove(story.image_paths);
+      if (photoError) {
+        setError(`Could not remove the attached photos. The story was not deleted: ${photoError.message}`);
+        setBusyId("");
+        return;
+      }
+    }
+    const { error: deleteError } = await db.from("stories").delete().eq("id", story.id);
+    if (deleteError) setError(deleteError.message);
+    else {
+      setNotice("Story permanently deleted.");
+      await load();
+    }
+    setBusyId("");
+  }
+
   const visible = stories.filter(story => story.status === filter);
   const counts = {
     pending_review: stories.filter(story => story.status === "pending_review").length,
@@ -144,10 +168,13 @@ export default function AdminStoriesPage() {
             visible.map(story => <article className="story-review-card" key={story.id}>
               <div className="story-review-card-head"><div><span className={"content-status status-" + story.status}>{story.status.replaceAll("_", " ")}</span><span className="story-review-date">{new Date(story.created_at).toLocaleDateString("en-NG", { day: "numeric", month: "short", year: "numeric" })}</span></div><span className="story-review-author">{story.is_anonymous ? `Anonymous · ${story.submitter_name || "author identity unavailable"}` : story.display_name?.trim() || "Student"}</span></div>
               <h3>{story.title}</h3><p>{story.body}</p>{story.image_urls?.length ? <div className="story-review-images" style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(140px,1fr))",gap:8,marginTop:12}}>{story.image_urls.map((url,index)=><img key={`${story.id}-${index}`} src={url} alt={`Submission photo ${index+1}`} style={{width:"100%",height:240,maxHeight:460,aspectRatio:"4 / 3",objectFit:"contain",background:"#f4f2eb",borderRadius:8}} />)}</div> : null}
-              {filter === "pending_review" && <div className="story-review-card-actions">
-                <button className="story-publish" disabled={busyId === story.id} onClick={() => void moderate(story, "published")}><CheckCircle2 size={15}/>{busyId === story.id ? "Saving…" : "Publish story"}</button>
-                <button className="story-reject" disabled={busyId === story.id} onClick={() => void moderate(story, "rejected")}><XCircle size={15}/>Reject</button>
-              </div>}
+              <div className="story-review-card-actions">
+                {filter === "pending_review" && <>
+                  <button className="story-publish" disabled={busyId === story.id} onClick={() => void moderate(story, "published")}><CheckCircle2 size={15}/>{busyId === story.id ? "Saving…" : "Publish story"}</button>
+                  <button className="story-reject" disabled={busyId === story.id} onClick={() => void moderate(story, "rejected")}><XCircle size={15}/>Reject</button>
+                </>}
+                <button className="story-reject" disabled={busyId === story.id} onClick={() => void deleteStory(story)}><Trash2 size={15}/>{busyId === story.id ? "Deleting…" : "Delete story"}</button>
+              </div>
               {filter === "published" && story.published_at && <span className="story-review-published"><ArrowUpRight size={14}/> Published {new Date(story.published_at).toLocaleDateString("en-NG")}</span>}
             </article>)
           }
