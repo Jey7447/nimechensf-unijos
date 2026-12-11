@@ -14,3 +14,69 @@
 
 
 .voices-comment{padding:10px 0;border-bottom:1px solid #e9e7df}.voices-comment-actions{display:flex;gap:9px;margin-top:5px}.voices-comment-actions button,.voices-replying button{border:0;background:transparent;padding:2px 0;color:#a46a43;font-size:9px;font-weight:800;cursor:pointer}.voices-comment-reply{margin:10px 0 0 14px;padding:9px 10px;border-left:2px solid #d8e4d8;background:#f8f8f3;border-radius:0 7px 7px 0}.voices-comments textarea{width:100%;min-height:58px;resize:vertical;border:1px solid #e2dfd6;border-radius:7px;padding:8px;background:white;font:inherit;font-size:11px}.voices-comments .voices-comment form{display:grid;grid-template-columns:1fr auto auto;align-items:center}.voices-comments .voices-comment form button{width:auto;padding:7px 9px}.voices-replying{display:flex;justify-content:space-between;align-items:center;margin:9px 0 0;padding:7px 9px;border-radius:6px;background:#edf3eb;color:#42614b;font-size:9px}
+
+
+/* Mobile navigation and topic hierarchy refinements */
+@media (max-width: 680px) {
+  .voices-community > header {
+    min-height: 58px;
+    height: auto;
+    padding: 9px 12px;
+    gap: 8px 12px;
+    flex-wrap: wrap;
+  }
+  .voices-community > header > a {
+    min-height: 34px;
+    flex: 0 0 auto;
+    font-size: 11px;
+  }
+  .voices-header-actions {
+    min-width: 0;
+    flex: 1 1 175px;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+  }
+  .voices-header-actions > button,
+  .voices-header-actions > a {
+    min-height: 34px;
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+    font-size: 10px;
+  }
+  .voices-side > span {
+    display: block;
+    line-height: 1.5;
+    margin-bottom: 7px;
+  }
+  .voices-side > span + h2 + p + hr + span {
+    margin-top: 2px;
+  }
+  .voices-side button {
+    max-width: 100%;
+    white-space: nowrap;
+  }
+  .voices-feed-title > div {
+    min-width: 0;
+    width: 100%;
+  }
+  .voices-feed-title h1 {
+    overflow-wrap: anywhere;
+  }
+  .voices-compose,
+  .voices-story {
+    min-width: 0;
+    overflow: hidden;
+  }
+  .voices-photo-picker-head small {
+    line-height: 1.5;
+  }
+  .voices-story-images img {
+    max-width: 100%;
+  }
+  .voices-notification-panel {
+    top: 64px;
+    max-height: calc(100dvh - 82px);
+  }
+}
