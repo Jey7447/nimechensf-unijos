@@ -14,17 +14,31 @@ export default function AuthCallbackPage() {
 
     async function finishAuthentication() {
       try {
-        const supabase = createClient();
+        // Capture the fragment before Supabase's automatic URL detection can
+        // clean it from the address bar.
         const params = new URLSearchParams(window.location.search);
+        const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ""));
         const code = params.get("code");
         const tokenHash = params.get("token_hash");
-        const type = params.get("type");
+        const hasImplicitTokens = Boolean(
+          hashParams.get("access_token") && hashParams.get("refresh_token")
+        );
+        const type = params.get("type") ?? hashParams.get("type");
+        const supabase = createClient();
 
-        // Supabase signup confirmation links may arrive as a PKCE code or
-        // as a token_hash with type=signup. Handle both explicitly.
+        if (!code && !tokenHash && !hasImplicitTokens) {
+          throw new Error(
+            "This verification link is incomplete or has expired. Please request a fresh confirmation email."
+          );
+        }
+
+        // PKCE and token-hash links are exchanged explicitly. Supabase's
+        // implicit flow is handled by detectSessionInUrl during client
+        // initialization, so it may already have established a session here.
+        let exchangeError: Error | null = null;
         if (code) {
           const { error } = await supabase.auth.exchangeCodeForSession(code);
-          if (error) throw error;
+          if (error) exchangeError = error;
         } else if (
           tokenHash &&
           (type === "signup" || type === "invite" || type === "email" || type === "recovery")
@@ -33,14 +47,26 @@ export default function AuthCallbackPage() {
             token_hash: tokenHash,
             type,
           });
-          if (error) throw error;
-        } else {
-          throw new Error("This verification link is incomplete or has expired. Please request a fresh confirmation email.");
+          if (error) exchangeError = error;
         }
 
-        const { data, error } = await supabase.auth.getUser();
-        if (error || !data.user) {
-          throw error ?? new Error("The verification link could not be confirmed. Please request a fresh link.");
+        // Do not let an unrelated pre-existing session turn a failed
+        // PKCE/token-hash exchange into a false success. The implicit flow is
+        // different: Supabase has already consumed its fragment into this
+        // browser session during client initialization.
+        if (exchangeError && !hasImplicitTokens) throw exchangeError;
+
+        // Trust only a server-confirmed user with email_confirmed_at.
+        const { data, error: userError } = await supabase.auth.getUser();
+        if (userError || !data.user) {
+          throw exchangeError ?? userError ?? new Error(
+            "This verification link is incomplete or has expired. Please request a fresh confirmation email."
+          );
+        }
+        if (!data.user.email_confirmed_at && type !== "recovery") {
+          throw exchangeError ?? new Error(
+            "Your email has not been confirmed yet. Please request a fresh confirmation email and open it in the same browser."
+          );
         }
 
         if (type === "recovery" || params.get("next") === "/auth/reset-password") {

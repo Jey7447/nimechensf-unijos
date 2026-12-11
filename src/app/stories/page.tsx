@@ -1,20 +1,15 @@
-import { InnerPage } from "@/components/inner-page";
-import { MessageCircle, PenLine, ShieldCheck, Users } from "lucide-react";
-
-export default function StoriesPage() {
-  return <InnerPage config={{
-    eyebrow:"MECH E VOICES",
-    title:"Your story. Your",accent:"space.",
-    intro:"Share the moments, lessons, wins, funny experiences and honest reflections that make student life memorable. You choose whether your story carries your name.",
-    noteTitle:"How story submissions will work",
-    note:"Students will be able to submit a short story anonymously or with their name. Every submission goes to an administrator for review and approval before it appears publicly. The submission form and moderation workflow will be connected in a later backend milestone.",
-    sectionTitle:"Small stories. Big community.",
-    sectionText:"We want this to feel welcoming, safe and genuinely student-led.",
-    cards:[
-      {title:"Your name, your choice",tag:"ANONYMOUS OR NAMED",description:"Choose whether your published story displays your name or is shared anonymously.",icon:PenLine,tone:"mint"},
-      {title:"Reviewed before publishing",tag:"MODERATED",description:"Submissions are checked by an authorised administrator before they become public.",icon:ShieldCheck,tone:"peach"},
-      {title:"A space for every level",tag:"COMMUNITY",description:"Share a lesson, a project milestone, a campus memory or a moment worth remembering.",icon:Users,tone:"lilac"}
-    ],
-    cta:{label:"Explore the journal",href:"/articles"}
-  }} />;
+"use client";
+import {useEffect,useState} from "react";
+import Link from "next/link";
+import {ArrowRight,BookOpen,Heart,MessageCircle,ShieldCheck,Sparkles,Users} from "lucide-react";
+import {createClient} from "@/lib/supabase";
+import "./voices.css";
+type Story={id:string;title:string;body:string;author_label:string;category:string;created_at:string};
+export default function StoriesPage(){
+ const [stories,setStories]=useState<Story[]>([]);const [signedIn,setSignedIn]=useState(false);const [loading,setLoading]=useState(true);
+ useEffect(()=>{let live=true;const db=createClient();Promise.all([db.from("stories_public").select("id,title,body,author_label,category,created_at").order("published_at",{ascending:false}).limit(3),db.auth.getUser()]).then(([feed,auth])=>{if(!live)return;setStories((feed.data??[]) as Story[]);setSignedIn(Boolean(auth.data.user));setLoading(false)});return()=>{live=false}},[]);
+ return <main className="voices-page"><header className="voices-nav"><Link href="/" className="voices-brand"><b>✳</b><span>NIMechE<small>UNIVERSITY OF JOS</small></span></Link><nav><Link href="/articles">Journal</Link><Link href="/events">Events</Link><Link href="/login">{signedIn?"My account":"Sign in"} <ArrowRight size={15}/></Link></nav></header>
+ <section className="voices-hero"><div><span className="voices-kicker"><Sparkles size={14}/> THE STUDENT COMMUNITY</span><h1>MechE <em>Voices.</em><br/>Stories worth sharing.</h1><p>A place for the ideas, lessons, late-night breakthroughs, campus memories and little wins that make our engineering community what it is.</p><div className="voices-actions"><Link className="voices-button" href={signedIn?"/stories/community":"/login?next=/stories/community"}>Join the conversation <ArrowRight size={16}/></Link><a href="#community-stories">Explore stories ↓</a></div><small className="voices-trust"><ShieldCheck size={15}/> Student-led. Thoughtfully moderated. Your identity, your choice.</small></div><div className="voices-art"><div className="voices-orbit"/><div className="voices-note note-back"><small>FIELD NOTES / 01</small><b>Build.<br/>Learn.<br/><i>Share.</i></b><small>UNIJOS · MECHANICAL ENGINEERING</small></div><div className="voices-note note-front"><small>✳ MECH E VOICES</small><b>Every voice<br/>moves us<br/><i>forward.</i></b><small>THE COMMUNITY JOURNAL</small></div><span className="voices-sticker">MADE<br/>TOGETHER</span></div></section>
+ <section className="voices-values"><article><Users/><b>A community, not a comment section</b><p>Questions, projects, memories and ideas from across every level.</p></article><article><ShieldCheck/><b>Safe by design</b><p>Posts are reviewed before publishing. Report anything that crosses the line.</p></article><article><Heart/><b>Your identity is your choice</b><p>Share with your name or choose anonymous for each story.</p></article></section>
+ <section className="voices-preview" id="community-stories"><div className="voices-section-head"><div><span className="voices-kicker">FROM THE COMMUNITY</span><h2>Fresh from the feed.</h2><p>A small window into what students are sharing.</p></div><Link href={signedIn?"/stories/community":"/login?next=/stories/community"}>Open the community <ArrowRight size={15}/></Link></div>{loading?<div className="voices-empty">Gathering the latest stories…</div>:stories.length?<div className="voices-cards">{stories.map(s=><article key={s.id}><span>{s.category.replaceAll("_"," ")}</span><h3>{s.title}</h3><p>{s.body}</p><footer>{s.author_label}<small>{new Date(s.created_at).toLocaleDateString("en-NG",{day:"numeric",month:"short"})}</small></footer></article>)}</div>:<div className="voices-empty"><BookOpen/><b>The first chapter is waiting to be written.</b><span>Approved student stories will appear here.</span></div>}</section><footer className="voices-footer">NIMechE-NSF · UNIVERSITY OF JOS CHAPTER <span>Built by students. Powered by curiosity.</span></footer></main>
 }

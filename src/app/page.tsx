@@ -53,7 +53,7 @@ export default function Home() {
             <p>Welcome to the NIMechE-NSF University of Jos Chapter. Your corner of campus for learning, making, meeting people and figuring out what comes next.</p>
             <div className="hero-actions">
               <Link href="/about" className="button button-orange">Come on in <ArrowRight size={17} /></Link>
-              <Link href="/register" className="button button-outline">Student portal <MoveUpRight size={16} /></Link>
+              <Link href="/login" className="button button-outline">Student portal <MoveUpRight size={16} /></Link>
             </div>
             <div className="hero-note"><span className="note-star">✳</span><span>Built by students.<br /><strong>Powered by curiosity.</strong></span></div>
           </div>
