@@ -9,6 +9,9 @@ alter table public.stories
 
 -- Keep the submitter identity out of every ordinary story read.
 revoke select on table public.stories from anon, authenticated;
+revoke insert on table public.stories from anon;
+grant insert (title, body, display_name, is_anonymous, submitter_id, category, status)
+  on table public.stories to authenticated;
 grant select (id, title, body, display_name, is_anonymous, category, status, reviewed_by,
   reviewed_at, rejection_reason, published_at, created_at, updated_at)
   on table public.stories to authenticated;
@@ -58,6 +61,11 @@ select story_id, count(*)::integer as like_count
 from public.story_likes
 group by story_id;
 grant select on public.story_like_counts to anon, authenticated;
+-- Counts are public, but individual liker identities are never exposed.
+grant select (story_id) on public.story_likes to anon, authenticated;
+create policy "Public can count likes on published stories" on public.story_likes
+  for select to anon, authenticated
+  using (exists (select 1 from public.stories s where s.id = story_id and s.status = 'published'));
 
 create table if not exists public.story_comments (
   id uuid primary key default gen_random_uuid(),
@@ -74,6 +82,19 @@ alter table public.story_comments enable row level security;
 revoke all on public.story_comments from anon, authenticated;
 grant select (id, story_id, display_name, body, created_at) on public.story_comments to authenticated;
 grant insert (story_id, user_id, display_name, body) on public.story_comments to authenticated;
+create or replace function app_private.set_story_comment_author()
+returns trigger language plpgsql security definer set search_path = '' as $
+begin
+  select p.full_name into new.display_name from public.profiles p
+  where p.id = (select auth.uid()) and p.status = 'active';
+  if new.display_name is null then raise exception 'An active student profile is required.'; end if;
+  return new;
+end;
+$;
+drop trigger if exists set_story_comment_author on public.story_comments;
+create trigger set_story_comment_author before insert on public.story_comments
+  for each row execute function app_private.set_story_comment_author();
+
 create policy "Active students read visible comments"
   on public.story_comments for select to authenticated
   using (
