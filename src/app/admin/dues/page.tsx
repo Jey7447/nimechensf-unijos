@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft, Banknote, CheckCircle2, Clock3, LogOut, RefreshCw, Save, Search, ShieldCheck, Wallet, XCircle, Settings, Tags, ReceiptText, LayoutDashboard } from "lucide-react";
 import { createClient } from "@/lib/supabase";
 import "./dues.css";
+import AdminWorkspaceNav from "@/components/admin-workspace-nav";
 
 type Level = { id: number; name: string };
 type Dues = { id: string; level_id: number; academic_session: string; amount_minor: number; currency: string; is_active: boolean };
@@ -182,7 +183,7 @@ export default function AdminDuesPage() {
 
   if (loading) return <main className="finance-loading">Loading finance workspace…</main>;
   const pending = payments.filter(p=>p.status==="pending" && p.payment_method==="bank_transfer");
-  return <main className="finance-shell">
+  return <main className="finance-shell"><AdminWorkspaceNav/>
     <aside className="finance-sidebar"><Link href="/" className="finance-brand"><Image src="/images/nimeche-logo.png" alt="" width={44} height={44}/><span><b>NIMechE-NSF</b><small>UNIVERSITY OF JOS</small></span></Link><p>FINANCE WORKSPACE</p><Link href="/student">Student portal</Link><Link href="/admin"><ArrowLeft size={16}/> Admin overview</Link><nav className="finance-nav" aria-label="Dues management sections"><button className={activeSection==="overview"?"active":""} onClick={()=>setActiveSection("overview")}><LayoutDashboard size={16}/> Overview</button><button className={activeSection==="settings"?"active":""} onClick={()=>setActiveSection("settings")}><Settings size={16}/> Session & bank details</button><button className={activeSection==="pricing"?"active":""} onClick={()=>setActiveSection("pricing")}><Tags size={16}/> Level-based dues</button>{["administrator","finance","financial_secretary","treasurer"].includes(role)&&<><button className={activeSection==="offline"?"active":""} onClick={()=>setActiveSection("offline")}><Search size={16}/> Offline confirmation</button><button className={activeSection==="cash"?"active":""} onClick={()=>setActiveSection("cash")}><Banknote size={16}/> Cash desk</button></>}<button className={activeSection==="claims"?"active":""} onClick={()=>setActiveSection("claims")}><Clock3 size={16}/> Transfer verification <b>{pending.length}</b></button><button className={activeSection==="ledger"?"active":""} onClick={()=>setActiveSection("ledger")}><ReceiptText size={16}/> Payment ledger</button></nav><div className="finance-user"><span>{email}</span><small>{role}</small><button onClick={signOut}><LogOut size={15}/> Sign out</button></div></aside>
     <section className="finance-main"><header className="finance-top"><div><span>CHAPTER FINANCE</span><h1>{({overview:"Dues overview",settings:"Session & bank details",pricing:"Level-based dues",offline:"Offline payment confirmation",cash:"Cash desk",claims:"Transfer verification",ledger:"Payment ledger"} as Record<string,string>)[activeSection]}</h1></div><button onClick={()=>void load()}><RefreshCw size={15}/> Refresh</button></header>
       {error && <div className="finance-error" role="alert">{error}</div>}{notice && <div className="finance-notice" role="status"><CheckCircle2 size={17}/>{notice}</div>}

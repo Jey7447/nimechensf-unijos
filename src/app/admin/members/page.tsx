@@ -4,8 +4,9 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, CheckCircle2, Clock3, LogOut, Menu, RefreshCw, ShieldCheck, UserCheck, UserX, Users, X } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Clock3, LogOut, RefreshCw, ShieldCheck, UserCheck, UserX, Users } from "lucide-react";
 import { createClient } from "@/lib/supabase";
+import AdminWorkspaceNav from "@/components/admin-workspace-nav";
 
 type Student = {
   id: string; full_name: string; username: string; matric_number: string;
@@ -35,7 +36,6 @@ export default function AdminMembersPage() {
   const [selectedCandidate, setSelectedCandidate] = useState("");
   const [selectedRole, setSelectedRole] = useState("president");
   const [appointmentBusy, setAppointmentBusy] = useState(false);
-  const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   const load = useCallback(async () => {
     setRefreshing(true); setError("");
@@ -162,13 +162,12 @@ export default function AdminMembersPage() {
 
   if (loading) return <main className="admin-loading"><div className="admin-spinner"/><p>Loading student applications…</p></main>;
 
-  return <main className="admin-shell">
-    <aside className={`admin-sidebar${mobileNavOpen ? " is-open" : ""}`}>
+  return <main className="admin-shell"><AdminWorkspaceNav/>
+    <aside className="admin-sidebar">
       <Link href="/" className="admin-brand"><span className="admin-brand-mark"><Image src="/images/nimeche-logo.png" alt="NIMechE-NSF emblem" width={48} height={48}/></span><span><strong>NIMechE-NSF</strong><small>UNIVERSITY OF JOS</small></span></Link>
-      <button type="button" className="admin-mobile-menu" aria-expanded={mobileNavOpen} aria-controls="admin-workspace-navigation" onClick={() => setMobileNavOpen(open => !open)}><span>{mobileNavOpen ? "Close menu" : "Workspace menu"}</span>{mobileNavOpen ? <X size={18}/> : <Menu size={18}/>}</button>
       <div id="admin-workspace-navigation" className="admin-sidebar-navigation"><p className="admin-nav-label">WORKSPACE</p>
-      <Link onClick={() => setMobileNavOpen(false)} className="admin-nav" href="/admin"><ArrowLeft size={17}/> Overview</Link>
-      <Link onClick={() => setMobileNavOpen(false)} className="admin-nav active" href="/admin/members"><Users size={17}/> Student applications</Link>
+      <Link className="admin-nav" href="/admin"><ArrowLeft size={17}/> Overview</Link>
+      <Link className="admin-nav active" href="/admin/members"><Users size={17}/> Student applications</Link>
       </div>
       <div className="admin-sidebar-bottom"><div className="admin-user"><div className="admin-avatar">{email.slice(0,1).toUpperCase()}</div><div><strong>{email}</strong><small>{role}</small></div></div><button onClick={signOut} className="admin-signout"><LogOut size={16}/> Sign out</button></div>
     </aside>

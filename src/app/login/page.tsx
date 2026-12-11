@@ -15,6 +15,29 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   useEffect(() => {
+    let active = true;
+    async function redirectExistingSession() {
+      const supabase = createClient();
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!active || !user) return;
+
+      const { data: admin } = await supabase.from("chapter_admins").select("role")
+        .eq("user_id", user.id).eq("is_active", true).maybeSingle();
+      if (!active) return;
+      if (admin) {
+        router.replace("/admin");
+        return;
+      }
+
+      const { data: profile } = await supabase.from("profiles").select("status")
+        .eq("id", user.id).maybeSingle();
+      if (active && profile?.status === "active") router.replace("/student");
+    }
+    void redirectExistingSession();
+    return () => { active = false; };
+  }, [router]);
+
+  useEffect(() => {
     const status = new URLSearchParams(window.location.search).get("status");
     if (status === "verified") setError("Your email has been verified. You can now sign in.");
     if (status === "pending") setError("Your email is verified. Your student registration is awaiting chapter administrator approval.");
