@@ -24,14 +24,11 @@ export default function StudentPublicProfilePage() {
       const db = createClient();
       const { data: { user } } = await db.auth.getUser();
       if (!user) { router.replace("/login?next=" + encodeURIComponent(`/students/${params.username}`)); return; }
-      const { data, error } = await db.from("story_author_profiles")
-        .select("author_id,full_name,username,level_id")
-        .eq("username", params.username)
-        .limit(1)
-        .maybeSingle();
+      const { data, error } = await db.rpc("get_story_author_profile", { p_username: params.username });
       if (!active) return;
-      if (error || !data) { setProfile(null); setLoading(false); return; }
-      const author = { id: data.author_id, full_name: data.full_name, username: data.username, level_id: data.level_id };
+      const record = Array.isArray(data) ? data[0] : data;
+      if (error || !record) { setProfile(null); setLoading(false); return; }
+      const author = { id: record.author_id, full_name: record.full_name, username: record.username, level_id: record.level_id };
       const { data: avatar } = db.storage.from("student-avatars").getPublicUrl(`${author.id}/avatar`);
       setProfile(author);
       setAvatarUrl(avatar.publicUrl);
