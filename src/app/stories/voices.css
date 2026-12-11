@@ -80,3 +80,17 @@
     max-height: calc(100dvh - 82px);
   }
 }
+
+
+/* Keep the mobile notification inbox in document flow so it never covers feed content. */
+@media (max-width: 680px) {
+  .voices-notification-panel {
+    position: relative;
+    inset: auto;
+    width: auto;
+    max-height: min(42vh, 340px);
+    margin: 12px 12px 0;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px #1e302510;
+  }
+}
