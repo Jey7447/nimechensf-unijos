@@ -160,4 +160,31 @@ create policy "Moderators can update reports"
     ]))
   );
 
+
+-- Keep the aggregate like-count endpoint safe without exposing individual likes.
+-- The view runs with caller permissions; this narrowly scoped helper returns only
+-- a count for a published story and never returns user identifiers.
+create or replace function app_private.story_like_count(p_story_id uuid)
+returns integer
+language sql
+stable
+security definer
+set search_path = ''
+as $
+  select count(*)::integer
+  from public.story_likes l
+  join public.stories s on s.id=l.story_id
+  where l.story_id=p_story_id
+    and s.status='published'::public.content_status;
+$;
+revoke all on function app_private.story_like_count(uuid) from public, anon;
+grant execute on function app_private.story_like_count(uuid) to anon, authenticated;
+
+create or replace view public.story_like_counts
+with (security_invoker=true)
+as
+select s.id as story_id,
+       app_private.story_like_count(s.id) as like_count
+from public.stories_public s;
+
 commit;
