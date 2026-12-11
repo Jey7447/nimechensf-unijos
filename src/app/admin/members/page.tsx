@@ -177,10 +177,10 @@ export default function AdminMembersPage() {
       {!canReview && <div className="admin-alert">You have read-only access to student applications. Only the President, General Secretary and Assistant Secretary General can make membership decisions.</div>}
       {error && <div className="admin-alert" role="alert">{error}</div>}
       {notice && <div className="member-review-notice" role="status"><CheckCircle2 size={17}/>{notice}</div>}
-      {isSuperAdmin && <section className="admin-panel" style={{marginBottom:24}}>
+      {isSuperAdmin && <section className="admin-panel executive-appointments-panel" style={{marginBottom:24}}>
         <div className="admin-panel-heading"><div><span className="admin-kicker">SUPER-ADMIN CONTROL</span><h3>Executive appointments</h3></div><span className="admin-count">Restricted access</span></div>
         <p>Only your designated admin account can appoint, change or remove elected officers. Students must already have verified their email and have approved membership.</p>
-        <div style={{display:"grid",gridTemplateColumns:"minmax(180px,1fr) auto",gap:10,margin:"18px 0"}}>
+        <div className="executive-appointment-search">
           <input aria-label="Search student by name or matriculation number" value={candidateQuery} onChange={e=>setCandidateQuery(e.target.value)} onKeyDown={e=>{if(e.key==="Enter")void searchAppointmentCandidates();}} placeholder="Search name or matric number" />
           <button className="admin-refresh" disabled={appointmentBusy} onClick={()=>void searchAppointmentCandidates()}>Search students</button>
         </div>
@@ -199,7 +199,7 @@ export default function AdminMembersPage() {
         <h4 style={{marginTop:24}}>Current and previous appointments</h4>
         {appointmentRows.length===0 ? <p>No executive appointments have been recorded yet.</p> : <div className="member-application-list">
           {appointmentRows.map(item=><article className="member-application" key={item.user_id}>
-            <div className="member-application-head"><div><h3>{item.full_name}</h3><span>{item.matric_number} · {item.email ?? "No email"}</span></div><span className={"member-status "+(item.is_active?"active":"suspended")}>{item.is_active?"Active appointment":"Removed"}</span></div>
+            <div className="member-application-head executive-appointment-head"><div className="executive-appointment-person"><h3>{item.full_name}</h3><span>{item.matric_number} · {item.email ?? "No email"}</span></div><span className={"member-status executive-appointment-status "+(item.is_active?"active":"suspended")}>{item.is_active?"Active appointment":"Removed"}</span></div>
             <div className="member-decision-actions"><span>{executiveRoles.find(([value])=>value===item.role)?.[1] ?? item.role}</span>{item.is_active && <button className="member-reject-button" disabled={appointmentBusy} onClick={()=>void revokeAppointment(item.user_id)}>Remove appointment</button>}</div>
           </article>)}
         </div>}
