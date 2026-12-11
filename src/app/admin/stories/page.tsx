@@ -11,6 +11,8 @@ type Story = {
   id: string;
   title: string;
   display_name: string | null;
+  is_anonymous: boolean;
+  submitter_name?: string | null;
   body: string;
   status: "pending_review" | "published" | "rejected" | string;
   created_at: string;
@@ -57,11 +59,20 @@ export default function AdminStoriesPage() {
     }
     setRole(admin.role);
     const { data, error: queryError } = await db.from("stories")
-      .select("id,title,display_name,body,status,created_at,published_at")
+      .select("id,title,display_name,is_anonymous,body,status,created_at,published_at")
       .in("status", ["pending_review", "published", "rejected"])
       .order("created_at", { ascending: false });
     if (queryError) setError(queryError.message);
-    else setStories((data ?? []) as Story[]);
+    else {
+      const rows = (data ?? []) as Story[];
+      const enriched = await Promise.all(rows.map(async story => {
+        if (!story.is_anonymous) return story;
+        const { data: author } = await db.rpc("get_story_submitter", { p_story_id: story.id });
+        const record = Array.isArray(author) ? author[0] : author;
+        return { ...story, submitter_name: record?.full_name ?? null };
+      }));
+      setStories(enriched);
+    }
     setLoading(false);
     setRefreshing(false);
   }, [router]);
@@ -120,7 +131,7 @@ export default function AdminStoriesPage() {
           <div className="story-review-list-heading"><div><span className="admin-kicker">SUBMISSIONS</span><h2>{filters.find(item => item.value === filter)?.label}</h2></div><span className="admin-count">{visible.length} shown</span></div>
           {visible.length === 0 ? <div className="story-review-empty"><BookOpen size={27}/><strong>{filter === "pending_review" ? "No stories are waiting for review." : filter === "published" ? "No published stories yet." : "No rejected stories."}</strong><span>When there are submissions in this category, they will appear here.</span></div> :
             visible.map(story => <article className="story-review-card" key={story.id}>
-              <div className="story-review-card-head"><div><span className={"content-status status-" + story.status}>{story.status.replaceAll("_", " ")}</span><span className="story-review-date">{new Date(story.created_at).toLocaleDateString("en-NG", { day: "numeric", month: "short", year: "numeric" })}</span></div><span className="story-review-author">{story.display_name?.trim() || "Anonymous submission"}</span></div>
+              <div className="story-review-card-head"><div><span className={"content-status status-" + story.status}>{story.status.replaceAll("_", " ")}</span><span className="story-review-date">{new Date(story.created_at).toLocaleDateString("en-NG", { day: "numeric", month: "short", year: "numeric" })}</span></div><span className="story-review-author">{story.is_anonymous ? `Anonymous · ${story.submitter_name || "author identity unavailable"}` : story.display_name?.trim() || "Student"}</span></div>
               <h3>{story.title}</h3><p>{story.body}</p>
               {filter === "pending_review" && <div className="story-review-card-actions">
                 <button className="story-publish" disabled={busyId === story.id} onClick={() => void moderate(story, "published")}><CheckCircle2 size={15}/>{busyId === story.id ? "Saving…" : "Publish story"}</button>
