@@ -40,13 +40,18 @@ grant insert (story_id,user_id,display_name,body,parent_comment_id) on public.st
 grant update (body) on public.story_comments to authenticated;
 grant delete on public.story_comments to authenticated;
 
-drop policy if exists "Students can add replies to visible comments" on public.story_comments;
-create policy "Students can add replies to visible comments"
+drop policy if exists "Active students add comments" on public.story_comments;
+create policy "Active students add comments"
   on public.story_comments for insert to authenticated
   with check (
-    parent_comment_id is null or exists (
-      select 1 from public.story_comments parent
-      where parent.id=parent_comment_id and parent.story_id=story_id and parent.status='visible'
+    user_id=(select auth.uid())
+    and exists (select 1 from public.profiles p where p.id=(select auth.uid()) and p.status='active')
+    and exists (select 1 from public.stories s where s.id=story_id and s.status='published')
+    and (
+      parent_comment_id is null or exists (
+        select 1 from public.story_comments parent
+        where parent.id=parent_comment_id and parent.story_id=story_id and parent.status='visible'
+      )
     )
   );
 

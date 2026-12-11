@@ -151,7 +151,7 @@ export default function AdminStoriesPage() {
       <div className="story-review-content">
         <header className="story-review-top">
           <div><span className="admin-kicker">COMMUNITY VOICES</span><h1>Story review</h1><p>Review student submissions before they appear in MechE Voices.</p></div>
-          <div className="story-review-actions"><span className="admin-role"><ShieldCheck size={15}/>{role.replaceAll("_", " ")}</span><button className="admin-refresh" onClick={() => void load()} disabled={refreshing}><RefreshCw size={15} className={refreshing ? "spin" : ""}/>Refresh</button></div>
+          <div className="story-review-actions"><Link className="admin-refresh" href="/admin/stories/reports"><Flag size={15}/>Reports</Link><span className="admin-role"><ShieldCheck size={15}/>{role.replaceAll("_", " ")}</span><button className="admin-refresh" onClick={() => void load()} disabled={refreshing}><RefreshCw size={15} className={refreshing ? "spin" : ""}/>Refresh</button></div>
         </header>
         {error && <div className="story-review-alert" role="alert">{error}</div>}
         {notice && <div className="story-review-notice" role="status"><CheckCircle2 size={16}/>{notice}</div>}
