@@ -134,6 +134,9 @@ $$;
 
 revoke all on function app_private.notify_story_activity() from public, anon, authenticated;
 
+-- Trigger-only author validation function; it must not be directly callable by API roles.
+revoke all on function app_private.set_story_author_display() from public, anon, authenticated;
+
 drop trigger if exists notify_story_like on public.story_likes;
 create trigger notify_story_like after insert on public.story_likes
 for each row execute function app_private.notify_story_activity();
@@ -172,13 +175,13 @@ language sql
 stable
 security definer
 set search_path = ''
-as $
+as $function$
   select count(*)::integer
   from public.story_likes l
   join public.stories s on s.id=l.story_id
   where l.story_id=p_story_id
     and s.status='published'::public.content_status;
-$;
+$function$;
 revoke all on function app_private.story_like_count(uuid) from public, anon;
 grant execute on function app_private.story_like_count(uuid) to anon, authenticated;
 
