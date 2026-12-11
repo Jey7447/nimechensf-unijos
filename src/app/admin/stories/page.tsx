@@ -16,7 +16,7 @@ type Story = {
   body: string;
   status: "pending_review" | "published" | "rejected" | string;
   created_at: string;
-  published_at: string | null;
+  published_at: string | null;\n  image_paths: string[];\n  image_urls?: string[];
 };
 
 type Filter = "pending_review" | "published" | "rejected";
@@ -59,17 +59,17 @@ export default function AdminStoriesPage() {
     }
     setRole(admin.role);
     const { data, error: queryError } = await db.from("stories")
-      .select("id,title,display_name,is_anonymous,body,status,created_at,published_at")
+      .select("id,title,display_name,is_anonymous,body,status,created_at,published_at,image_paths")
       .in("status", ["pending_review", "published", "rejected"])
       .order("created_at", { ascending: false });
     if (queryError) setError(queryError.message);
     else {
       const rows = (data ?? []) as Story[];
       const enriched = await Promise.all(rows.map(async story => {
-        if (!story.is_anonymous) return story;
+        if (!story.is_anonymous) return { ...story, image_urls };
         const { data: author } = await db.rpc("get_story_submitter", { p_story_id: story.id });
         const record = Array.isArray(author) ? author[0] : author;
-        return { ...story, submitter_name: record?.full_name ?? null };
+        return { ...story, submitter_name: record?.full_name ?? null, image_urls };
       }));
       setStories(enriched);
     }
@@ -132,7 +132,7 @@ export default function AdminStoriesPage() {
           {visible.length === 0 ? <div className="story-review-empty"><BookOpen size={27}/><strong>{filter === "pending_review" ? "No stories are waiting for review." : filter === "published" ? "No published stories yet." : "No rejected stories."}</strong><span>When there are submissions in this category, they will appear here.</span></div> :
             visible.map(story => <article className="story-review-card" key={story.id}>
               <div className="story-review-card-head"><div><span className={"content-status status-" + story.status}>{story.status.replaceAll("_", " ")}</span><span className="story-review-date">{new Date(story.created_at).toLocaleDateString("en-NG", { day: "numeric", month: "short", year: "numeric" })}</span></div><span className="story-review-author">{story.is_anonymous ? `Anonymous · ${story.submitter_name || "author identity unavailable"}` : story.display_name?.trim() || "Student"}</span></div>
-              <h3>{story.title}</h3><p>{story.body}</p>
+              <h3>{story.title}</h3><p>{story.body}</p>{story.image_urls?.length ? <div className="story-review-images">{story.image_urls.map((url,index)=><img key={`${story.id}-${index}`} src={url} alt={`Submission photo ${index+1}`} />)}</div> : null}
               {filter === "pending_review" && <div className="story-review-card-actions">
                 <button className="story-publish" disabled={busyId === story.id} onClick={() => void moderate(story, "published")}><CheckCircle2 size={15}/>{busyId === story.id ? "Saving…" : "Publish story"}</button>
                 <button className="story-reject" disabled={busyId === story.id} onClick={() => void moderate(story, "rejected")}><XCircle size={15}/>Reject</button>
