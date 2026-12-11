@@ -51,3 +51,8 @@
 .student-executive-switch:hover{border-color:var(--green);background:#e7f0e6;}
 @media(max-width:760px){.student-topbar{height:auto;min-height:76px;flex-wrap:wrap;padding:12px 16px;gap:10px}.student-top-actions{gap:8px;flex-wrap:wrap;justify-content:flex-end}.student-executive-switch{min-height:38px;padding:8px 10px;font-size:10px}.student-topnav{order:3;width:100%;height:auto;overflow-x:auto;gap:18px;padding-top:4px}.student-topnav a{height:34px;white-space:nowrap}.student-topnav a.is-current:after{bottom:-1px}}
 @media(max-width:420px){.student-top-actions{margin-left:auto}.student-member-pill{display:none}.student-executive-switch span{display:inline}.student-signout{padding:8px}.student-signout span{display:none}}
+
+/* MechE Voices adds a fourth student-hub shortcut. */
+.student-quick-grid-voices{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:900px){.student-quick-grid-voices{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.student-quick-grid-voices{grid-template-columns:1fr}}
