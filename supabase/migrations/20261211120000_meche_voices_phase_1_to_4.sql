@@ -132,6 +132,8 @@ begin
 end;
 $$;
 
+revoke all on function app_private.notify_story_activity() from public, anon, authenticated;
+
 drop trigger if exists notify_story_like on public.story_likes;
 create trigger notify_story_like after insert on public.story_likes
 for each row execute function app_private.notify_story_activity();
