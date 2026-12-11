@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft,Plus,RefreshCw,Send,Lock,Vote } from "lucide-react";
 import AdminWorkspaceNav from "@/components/admin-workspace-nav";
 import { createClient } from "@/lib/supabase";
-import "./polls.css";
+import "../../polls/polls.css";
 type Poll={id:string;question:string;description:string|null;status:string;starts_at:string;ends_at:string};
 const allowed=["president","administrator","general_secretary","assistant_secretary_general","public_relations_officer","director_socials"];
 export default function AdminPollsPage(){
