@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowUpRight, BookOpen, CheckCircle2, RefreshCw, ShieldCheck, Trash2, XCircle } from "lucide-react";
+import { ArrowUpRight, BookOpen, CheckCircle2, Flag, RefreshCw, ShieldCheck, Trash2, XCircle } from "lucide-react";
 import AdminWorkspaceNav from "@/components/admin-workspace-nav";
 import { createClient } from "@/lib/supabase";
 
