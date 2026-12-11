@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { ArrowLeft, ArrowUpRight, BookOpen, ShieldCheck, UserRound } from "lucide-react";
 import { createClient } from "@/lib/supabase";
-import "../voices.css";
+import "../../stories/voices.css";
 
 type PublicProfile = { id: string; full_name: string; username: string; level_id: number };
 
