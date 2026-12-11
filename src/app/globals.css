@@ -1098,3 +1098,34 @@ html { scroll-padding-top: 100px; }
     object-fit: contain;
   }
 }
+
+
+/* Executive appointment panel: prevent mobile horizontal overflow. */
+.executive-appointments-panel{min-width:0;overflow:hidden}
+.executive-appointment-search{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin:18px 0}
+.executive-appointment-search input{width:100%;min-width:0;max-width:100%}
+.executive-appointment-search button{min-width:0;white-space:normal}
+.executive-appointment-head{min-width:0;align-items:flex-start;flex-wrap:wrap}
+.executive-appointment-person{min-width:0;flex:1 1 220px}
+.executive-appointment-person h3,.executive-appointment-person span{overflow-wrap:anywhere;word-break:break-word}
+.executive-appointment-status{flex:0 1 auto;max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:center}
+@media(max-width:700px){
+ .executive-appointments-panel{padding:18px 14px!important}
+ .executive-appointments-panel>.admin-panel-heading{align-items:flex-start;flex-wrap:wrap;gap:10px}
+ .executive-appointments-panel>p{font-size:14px;line-height:1.65;overflow-wrap:anywhere}
+ .executive-appointment-search{grid-template-columns:minmax(0,1fr);gap:9px}
+ .executive-appointment-search input{min-height:48px;font-size:14px}
+ .executive-appointment-search button{width:100%;min-height:46px;justify-content:center}
+ .executive-appointments-panel select{width:100%;min-width:0;max-width:100%;min-height:46px}
+ .executive-appointments-panel .member-approve-button{width:100%;min-height:46px}
+ .executive-appointments-panel h4{line-height:1.4}
+ .executive-appointments-panel .member-application{min-width:0;padding:18px 0}
+ .executive-appointment-head{display:flex;flex-direction:column;align-items:stretch;gap:10px}
+ .executive-appointment-person{width:100%;flex:1 1 auto}
+ .executive-appointment-person h3{font-size:16px;line-height:1.4}
+ .executive-appointment-person span{display:block;line-height:1.6}
+ .executive-appointment-status{align-self:flex-start;width:max-content;max-width:100%;padding:7px 10px}
+ .executive-appointments-panel .member-decision-actions{align-items:stretch;flex-direction:column;gap:12px}
+ .executive-appointments-panel .member-decision-actions>span{min-width:0;overflow-wrap:anywhere;line-height:1.5}
+ .executive-appointments-panel .member-decision-actions>button{width:100%;min-height:44px}
+}
