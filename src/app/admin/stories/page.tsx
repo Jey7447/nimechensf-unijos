@@ -68,6 +68,10 @@ export default function AdminStoriesPage() {
     else {
       const rows = (data ?? []) as Story[];
       const enriched = await Promise.all(rows.map(async story => {
+        const { data: signedImages } = story.image_paths?.length
+          ? await db.storage.from("student-photo-submissions").createSignedUrls(story.image_paths, 3600)
+          : { data: [] };
+        const image_urls = (signedImages ?? []).map(item => item.signedUrl).filter(Boolean) as string[];
         if (!story.is_anonymous) return { ...story, image_urls };
         const { data: author } = await db.rpc("get_story_submitter", { p_story_id: story.id });
         const record = Array.isArray(author) ? author[0] : author;
