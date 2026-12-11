@@ -94,3 +94,36 @@
     box-shadow: 0 8px 24px #1e302510;
   }
 }
+
+
+.story-author { min-width:0; }
+.story-author > img {
+  width:30px;height:30px;flex:0 0 30px;object-fit:cover;border-radius:50%;
+  border:1px solid #e2e9df;background:#eaf0e8;
+}
+.story-author > a,.story-author > span { min-width:0;color:var(--vg);font-size:9px;font-weight:800;text-decoration:none; }
+.story-author > a:hover { color:var(--vo);text-decoration:underline; }
+.voices-story footer .story-edit-action { color:var(--vg); }
+.voices-story footer .story-edit-action:hover { color:var(--vo); }
+.public-profile-card {
+  width:min(520px,calc(100% - 32px));margin:65px auto;padding:42px 30px;
+  display:flex;flex-direction:column;align-items:center;text-align:center;
+  border:1px solid #e6e1d7;border-radius:18px;background:#fffdf8;
+}
+.public-profile-avatar {
+  width:120px;height:120px;margin-bottom:22px;display:grid;place-items:center;
+  overflow:hidden;border:4px solid #eaf0e8;border-radius:50%;
+  color:var(--vg);background:#eaf0e8;
+}
+.public-profile-avatar img {width:100%;height:100%;object-fit:cover;}
+.public-profile-card h1 {margin:13px 0 4px;color:var(--vg);font:700 30px 'Space Grotesk';}
+.public-profile-username {margin:0;color:#849084;font-size:12px;}
+.public-profile-level {display:flex;align-items:center;gap:8px;margin-top:22px;padding:10px 14px;border-radius:999px;background:#edf3eb;color:var(--vg);font-size:11px;font-weight:800;}
+.public-profile-note {max-width:360px;margin:18px 0 22px;color:#778176;font-size:12px;line-height:1.8;}
+@media(max-width:680px) {
+  .voices-story footer .story-author {width:100%;}
+  .voices-story footer>div {flex-wrap:wrap;gap:10px;}
+  .voices-story footer button {min-height:32px;}
+  .public-profile-card {margin:28px auto;padding:30px 20px;}
+  .public-profile-card h1 {font-size:25px;}
+}
