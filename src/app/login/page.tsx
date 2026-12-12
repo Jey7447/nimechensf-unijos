@@ -17,6 +17,11 @@ export default function LoginPage() {
   useEffect(() => {
     let active = true;
     async function redirectExistingSession() {
+      // Email verification deliberately returns students to the sign-in page.
+      // Do not let the still-valid verification session immediately bypass it.
+      const callbackStatus = new URLSearchParams(window.location.search).get("status");
+      if (callbackStatus) return;
+
       const supabase = createClient();
       const { data: { user } } = await supabase.auth.getUser();
       if (!active || !user) return;
