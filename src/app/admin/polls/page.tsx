@@ -47,7 +47,7 @@ export default function AdminPollsPage(){
   const failed=resultEntries.find(entry=>entry.error);
   resultEntries.forEach(entry=>{if(!entry.error)next[entry.id]=entry.data;});
   setResults(next);
-  if(failed)setError("Polls loaded, but aggregate results could not be retrieved: "+failed.error.message);
+  if(failed?.error)setError("Polls loaded, but aggregate results could not be retrieved: "+failed.error.message);
   else setError("");
   setLoading(false);
  },[router]);
