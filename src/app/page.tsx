@@ -187,7 +187,7 @@ export default function Home() {
         <div className="container announcement-grid">
           <div className="announcement-intro">
             <span className="eyebrow eyebrow-orange">03 / THE NOTICEBOARD</span>
-            <h2>Know what's<br />going <span>on.</span></h2>
+            <h2>Know what&apos;s<br />going <span>on.</span></h2>
             <p>Deadlines, department news, opportunities and notes from your executive council. The important stuff, without the corridor hunt.</p>
             <Link href="/announcements" className="text-link">All updates <ArrowUpRight size={17} /></Link>
           </div>
@@ -200,7 +200,7 @@ export default function Home() {
           <div className="section-heading">
             <div>
               <span className="eyebrow">04 / OUT OF THE CLASSROOM</span>
-              <h2>Make room for<br /><span>what's next.</span></h2>
+              <h2>Make room for<br /><span>what&apos;s next.</span></h2>
               <p>Workshops, hangouts, seminars, competitions and the moments that make campus feel like a community.</p>
             </div>
             <Link href="/events" className="text-link">All events <ArrowUpRight size={17} /></Link>
