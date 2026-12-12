@@ -1234,3 +1234,65 @@ html { scroll-padding-top: 100px; }
 .community-emblem-note { position:absolute; top:38px; right:13%; color:#ffad70; font-size:38px; }
 .community-gallery-live>div:first-child p { color:#667568; font-size:12px; line-height:1.8; }
 @media(max-width:760px) { .community-hero-emblem { min-height:300px; } .community-emblem-disc { width:205px; } .community-emblem-label { bottom:15px; font-size:7px; } }
+
+
+/* Final homepage polish: accessible mobile navigation and tighter small-screen composition */
+.mobile-nav summary {
+  min-height: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 13px;
+  border: 1px solid rgba(16,91,50,.2);
+  border-radius: 999px;
+  color: var(--green);
+  background: #fffdf8;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .3px;
+}
+.mobile-nav[open] summary {
+  color: white;
+  border-color: var(--green);
+  background: var(--green);
+}
+.mobile-nav nav {
+  z-index: 80;
+  width: min(290px, calc(100vw - 32px));
+  max-height: min(72vh, 560px);
+  overflow-y: auto;
+  padding: 12px;
+}
+.mobile-nav nav a {
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  font-size: 13px;
+}
+a:focus-visible, button:focus-visible, summary:focus-visible {
+  outline: 3px solid #f36b21;
+  outline-offset: 3px;
+}
+@media (max-width: 760px) {
+  .nav-inner { min-height: 68px; gap: 12px; }
+  .brand { gap: 7px; }
+  .brand-logo { width: 40px; height: 40px; }
+  .brand-copy strong { font-size: 15px; }
+  .brand-copy small { font-size: 7px; letter-spacing: .7px; }
+  .hero-grid { padding-top: 48px; padding-bottom: 52px; gap: 25px; }
+  .hero h1 { max-width: 100%; margin-top: 22px; font-size: clamp(43px, 11vw, 58px); letter-spacing: -2.7px; }
+  .hero-visual { min-height: 285px; margin-top: 2px; }
+  .hero-logo-frame { width: min(235px, 72vw); }
+  .hero-stamp { right: max(0px, calc((100% - 310px) / 2)); bottom: 2px; padding: 10px 12px; }
+  .hero-visual-note { bottom: -23px; font-size: 7px; letter-spacing: 1.3px; }
+  .hero-bottom-inner { flex-wrap: wrap; justify-content: center; padding-block: 13px; text-align: center; }
+  .chapter-moments-grid { grid-template-columns: 1fr; gap: 13px; }
+  .chapter-moment-card, .chapter-moment-1 { min-height: 255px; }
+  .chapter-moment-copy { left: 16px; right: 16px; bottom: 16px; }
+  .chapter-moment-copy strong { font-size: 18px; }
+  .announcement-grid { gap: 24px; }
+  .event-board { min-width: 0; }
+  .journal-preview-list { grid-template-columns: 1fr; }
+  .president-image-placeholder { min-height: 220px; }
+}
