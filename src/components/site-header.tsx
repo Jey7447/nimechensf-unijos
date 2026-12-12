@@ -176,7 +176,7 @@ export function SiteHeader() {
           <Link href="/student/payments" className="button button-orange button-small">Pay dues <ArrowUpRight size={16} aria-hidden="true" /></Link>
         </div>
         <details className="mobile-nav">
-          <summary aria-label="Open site navigation"><Menu size={25} aria-hidden="true" /></summary>
+          <summary aria-label="Open site navigation"><Menu size={21} aria-hidden="true" /><span>Menu</span></summary>
           <nav aria-label="Mobile navigation">
             {navigation.map((item) => <Link key={item.label} href={item.href}>{item.label}</Link>)}
             {mobileAccountLink}
