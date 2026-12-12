@@ -34,11 +34,7 @@ export default function Home() {
             </div>
             <div className="community-hero-foot"><span>LEARN TOGETHER</span><b>✳</b><span>MAKE THINGS</span><b>✳</b><span>GROW TOGETHER</span></div>
           </div>
-          <div className="community-hero-photo">
-            <Image src="/images/community/industrial-visit-group.webp" alt="NIMechE-NSF students and chapter members during an industrial visit" fill priority sizes="(max-width: 760px) 100vw, 52vw"/>
-            <div className="community-photo-caption"><span>CHAPTER LIFE · 2026</span><strong>Out there, learning together.</strong></div>
-            <span className="community-photo-stamp"><HardHat size={17}/> MADE IN UNIJOS</span>
-          </div>
+          <div className="community-hero-emblem"><div className="community-emblem-orbit"/><div className="community-emblem-disc"><Image src="/images/nimeche-logo.png" alt="Official NIMechE-NSF emblem" width={260} height={260} priority/></div><span className="community-emblem-label">MADE IN UNIJOS · BUILT TOGETHER</span><span className="community-emblem-note">✳</span></div>
         </div>
       </section>
 
@@ -62,12 +58,7 @@ export default function Home() {
       <section className="section community-life">
         <div className="container">
           <SectionIntro eyebrow="THE CHAPTER, IN MOTION" title="Good people." accent="Real moments." text="A glimpse of the visits, celebrations and milestones that bring our community together." href="/gallery" link="Explore the gallery"/>
-          <div className="community-photo-grid">
-            <Link href="/gallery" className="community-photo-card community-photo-large"><Image src="/images/community/industrial-visit-group.webp" alt="Students gathered during the NIMechE industrial visit" fill sizes="(max-width: 760px) 100vw, 60vw"/><span><small>INDUSTRIAL VISIT · JUNE 2026</small><strong>Learning beyond the classroom</strong></span></Link>
-            <Link href="/gallery" className="community-photo-card"><Image src="/images/community/awards-dinner-community.webp" alt="Students and guests gathered at the chapter awards and dinner night" fill sizes="(max-width: 760px) 100vw, 35vw"/><span><small>AWARDS & DINNER NIGHT · SEPTEMBER 2026</small><strong>Celebrating our people</strong></span></Link>
-            <Link href="/gallery" className="community-photo-card"><Image src="/images/community/siwes-defence-group.webp" alt="400-level students at their SIWES II defence" fill sizes="(max-width: 760px) 100vw, 35vw"/><span><small>SIWES II DEFENCE · NOVEMBER 2026</small><strong>Milestones worth remembering</strong></span></Link>
-          </div>
-          <div className="community-gallery-live"><div><span className="home-eyebrow">FROM THE CHAPTER ARCHIVE</span><h3>More moments, more memories.</h3></div><LiveChapterMoments/></div>
+          <div className="community-gallery-live"><div><span className="home-eyebrow">FROM THE CHAPTER ARCHIVE</span><h3>More moments, more memories.</h3><p>Browse published photographs from chapter visits, celebrations and student milestones.</p></div><LiveChapterMoments/></div>
         </div>
       </section>
 
