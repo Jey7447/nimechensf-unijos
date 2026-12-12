@@ -92,9 +92,8 @@ export default function AdminMembersPage() {
     const { data: { user } } = await createClient().auth.getUser();
     if (!user) { router.replace("/login"); return; }
     const { error: updateError } = await createClient().from("profiles").update({
-      status, reviewed_at: new Date().toISOString(), reviewed_by: user.id,
+      status,
       rejection_reason: status === "rejected" ? reason.trim() : null,
-      updated_at: new Date().toISOString(),
     }).eq("id", student.id);
     if (updateError) setError(updateError.message);
     else {
