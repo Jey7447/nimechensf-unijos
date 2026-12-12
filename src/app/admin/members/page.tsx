@@ -43,11 +43,11 @@ export default function AdminMembersPage() {
     const { data: { user }, error: authError } = await supabase.auth.getUser();
     if (authError || !user) { router.replace("/login"); return; }
     setEmail(user.email ?? "");
-    setIsSuperAdmin(admin?.role === "administrator");
     const { data: admin, error: adminError } = await supabase.from("chapter_admins")
       .select("role").eq("user_id", user.id).eq("is_active", true).maybeSingle();
     if (adminError || !admin) { await supabase.auth.signOut(); router.replace("/login"); return; }
     setRole(admin.role);
+    setIsSuperAdmin(admin.role === "administrator");
     if (admin.role === "administrator") {
       const { data: appointments, error: appointmentError } = await supabase
         .from("chapter_admins").select("user_id,role,is_active,appointed_at")
