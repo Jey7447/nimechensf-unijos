@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft,ImagePlus,LoaderCircle,Send,ShieldCheck,X } from "lucide-react";
 import { createClient } from "@/lib/supabase";
-import "../../projects/projects.css";
+import "../../../projects/projects.css";
 const categoryOptions=["design","fabrication","research","automation","energy","software","innovation","other"];
 const splitList=(v:string)=>v.split(",").map(x=>x.trim()).filter(Boolean).slice(0,12);
 export default function SubmitProjectPage(){
