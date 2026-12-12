@@ -135,7 +135,7 @@ as $$
       where p.id = p_poll_id
         and p.status in ('published','closed')
         and (
-          p.ends_at <= now()
+          (p.status = 'closed' or p.ends_at <= now())
           or exists (select 1 from public.chapter_poll_votes mine where mine.poll_id = p.id and mine.voter_id = (select auth.uid()))
           or app_private.has_role(array['president','administrator','general_secretary','assistant_secretary_general','public_relations_officer','director_socials']::public.chapter_role[])
         )
