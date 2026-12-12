@@ -5,7 +5,6 @@ import {useRouter} from "next/navigation";
 import {ArrowUpRight,CheckCircle2,Eye,RefreshCw,ShieldCheck,XCircle} from "lucide-react";
 import AdminWorkspaceNav from "@/components/admin-workspace-nav";
 import {createClient} from "@/lib/supabase";
-import "../stories/story-review.css";
 type Project={id:string;student_id:string;title:string;summary:string;description:string;category:string;discipline:string|null;tools:string[];team_members:string[];cover_image_url:string|null;media_urls:string[];status:string;submitted_at:string;review_note:string|null};
 const allowed=["president","administrator","vice_president","editor","general_secretary","assistant_secretary_general","public_relations_officer"];
 const tabs=[["pending_review","Awaiting review"],["published","Published"],["rejected","Rejected"]];
