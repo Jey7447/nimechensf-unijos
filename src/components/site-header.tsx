@@ -7,13 +7,12 @@ import { ArrowUpRight, Menu } from "lucide-react";
 import { createClient } from "@/lib/supabase";
 
 const navigation = [
+  { label: "The chapter", href: "/about" },
   { label: "Academics", href: "/academics" },
-  { label: "Lecturers", href: "/lecturers" },
-  { label: "Stories", href: "/stories" },
   { label: "Project Wall", href: "/projects" },
   { label: "Journal", href: "/articles" },
   { label: "Events", href: "/events" },
-  { label: "The chapter", href: "/about" },
+  { label: "Gallery", href: "/gallery" },
 ];
 
 type AccountState =
