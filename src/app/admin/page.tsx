@@ -69,7 +69,7 @@ export default function AdminPage() {
   useEffect(() => { void loadDashboard(); }, [loadDashboard]);
 
   async function updateMemberStatus(id: string, status: "active" | "suspended") {
-    if (!["president", "administrator", "general_secretary", "assistant_secretary_general"].includes(role)) { setError("Your executive role cannot change membership status."); return; }
+    if (!["president", "administrator", "vice_president", "general_secretary", "assistant_secretary_general"].includes(role)) { setError("Your executive role cannot change membership status."); return; }
     const { error: updateError } = await createClient().from("profiles").update({ status, updated_at: new Date().toISOString() }).eq("id", id);
     if (updateError) { setError(updateError.message); return; }
     await loadDashboard();
