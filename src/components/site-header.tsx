@@ -7,13 +7,12 @@ import { ArrowUpRight, Menu } from "lucide-react";
 import { createClient } from "@/lib/supabase";
 
 const navigation = [
+  { label: "The chapter", href: "/about" },
   { label: "Academics", href: "/academics" },
-  { label: "Lecturers", href: "/lecturers" },
-  { label: "Stories", href: "/stories" },
   { label: "Project Wall", href: "/projects" },
   { label: "Journal", href: "/articles" },
   { label: "Events", href: "/events" },
-  { label: "The chapter", href: "/about" },
+  { label: "Gallery", href: "/gallery" },
 ];
 
 type AccountState =
@@ -177,7 +176,7 @@ export function SiteHeader() {
           <Link href="/student/payments" className="button button-orange button-small">Pay dues <ArrowUpRight size={16} aria-hidden="true" /></Link>
         </div>
         <details className="mobile-nav">
-          <summary aria-label="Open site navigation"><Menu size={25} aria-hidden="true" /></summary>
+          <summary aria-label="Open site navigation"><Menu size={21} aria-hidden="true" /><span>Menu</span></summary>
           <nav aria-label="Mobile navigation">
             {navigation.map((item) => <Link key={item.label} href={item.href}>{item.label}</Link>)}
             {mobileAccountLink}
