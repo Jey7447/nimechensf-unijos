@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 import {
   ArrowUpRight, BookOpen, CalendarDays, CheckCircle2, ChevronRight,
   FileText, GraduationCap, LogOut, Megaphone, MessageCircle, Vote,
-  Settings2, ShieldCheck, Sparkles, Upload, Wallet, X
+  Settings2, ShieldCheck, Sparkles, Upload, Wallet, X, Wrench
 } from "lucide-react";
 import { createClient } from "@/lib/supabase";
 import { contentMarkdownFirstImage, contentMarkdownToText } from "@/lib/content-markdown";
@@ -156,6 +156,7 @@ export default function StudentPage() {
           <Link href="/events">Events</Link>
           <Link href="/stories/community">MechE Voices</Link>
           <Link href="/polls">Chapter polls</Link>
+          <Link href="/projects">Project Wall</Link>
         </nav>
         <div className="student-top-actions">
           {hasExecutiveAccess && <Link href="/admin" className="student-executive-switch"><ShieldCheck size={16}/><span>Admin workspace</span></Link>}
@@ -196,6 +197,7 @@ export default function StudentPage() {
           <Link href="/academics" className="student-quick-card quick-sage"><span className="quick-icon"><BookOpen/></span><span><small>LEVEL {profile.level_id}</small><strong>Academic resources</strong><em>Find study materials <ArrowUpRight size={14}/></em></span></Link>
           <Link href="/events" className="student-quick-card quick-cream"><span className="quick-icon"><CalendarDays/></span><span><small>CHAPTER LIFE</small><strong>Events & activities</strong><em>See what’s coming <ArrowUpRight size={14}/></em></span></Link>
           <Link href="/polls" className="student-quick-card quick-sage"><span className="quick-icon"><Vote/></span><span><small>HAVE YOUR SAY</small><strong>Chapter polls</strong><em>Cast your vote <ArrowUpRight size={14}/></em></span></Link>
+          <Link href="/projects" className="student-quick-card quick-orange"><span className="quick-icon"><Wrench/></span><span><small>BUILD & SHARE</small><strong>Project Wall</strong><em>Showcase your engineering work <ArrowUpRight size={14}/></em></span></Link>
         </section>
 
         <div className="student-main-grid">
