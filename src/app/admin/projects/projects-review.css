@@ -1,0 +1,20 @@
+/* Keep the shared executive navigation in the document flow on Project Wall review. */
+.story-review-shell > nav.admin-workspace-nav {
+  position: sticky;
+  top: 0;
+  left: auto;
+  right: auto;
+  width: 100%;
+  z-index: 100;
+}
+
+/* The navigation now occupies its own row instead of covering review controls. */
+.story-review-content {
+  padding-top: 30px;
+}
+
+@media (max-width: 700px) {
+  .story-review-content {
+    padding-top: 22px;
+  }
+}
