@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, BookOpen, CalendarDays, GraduationCap, HardHat, Users, Wrench } from "lucide-react";
+import { ArrowRight, ArrowUpRight, BookOpen, CalendarDays, GraduationCap, Users, Wrench } from "lucide-react";
 import { SiteHeader } from "@/components/site-header";
 import { LiveAnnouncementStack, LiveEventBoard, LiveJournalPreview, LiveChapterMoments } from "@/components/live-home-content";
 
