@@ -157,6 +157,7 @@ export default function StudentPage() {
           <Link href="/stories/community">MechE Voices</Link>
           <Link href="/polls">Chapter polls</Link>
           <Link href="/projects">Project Wall</Link>
+          <Link href="/student/projects">My projects</Link>
         </nav>
         <div className="student-top-actions">
           {hasExecutiveAccess && <Link href="/admin" className="student-executive-switch"><ShieldCheck size={16}/><span>Admin workspace</span></Link>}
@@ -197,7 +198,8 @@ export default function StudentPage() {
           <Link href="/academics" className="student-quick-card quick-sage"><span className="quick-icon"><BookOpen/></span><span><small>LEVEL {profile.level_id}</small><strong>Academic resources</strong><em>Find study materials <ArrowUpRight size={14}/></em></span></Link>
           <Link href="/events" className="student-quick-card quick-cream"><span className="quick-icon"><CalendarDays/></span><span><small>CHAPTER LIFE</small><strong>Events & activities</strong><em>See what’s coming <ArrowUpRight size={14}/></em></span></Link>
           <Link href="/polls" className="student-quick-card quick-sage"><span className="quick-icon"><Vote/></span><span><small>HAVE YOUR SAY</small><strong>Chapter polls</strong><em>Cast your vote <ArrowUpRight size={14}/></em></span></Link>
-          <Link href="/projects" className="student-quick-card quick-orange"><span className="quick-icon"><Wrench/></span><span><small>BUILD & SHARE</small><strong>Project Wall</strong><em>Showcase your engineering work <ArrowUpRight size={14}/></em></span></Link>
+          <Link href="/projects" className="student-quick-card quick-orange"><span className="quick-icon"><Wrench/></span><span><small>BUILD & SHARE</small><strong>Project Wall</strong><em>Explore student projects <ArrowUpRight size={14}/></em></span></Link>
+          <Link href="/student/projects" className="student-quick-card quick-sage"><span className="quick-icon"><Wrench/></span><span><small>YOUR WORK</small><strong>My projects</strong><em>Track your submissions <ArrowUpRight size={14}/></em></span></Link>
         </section>
 
         <div className="student-main-grid">
