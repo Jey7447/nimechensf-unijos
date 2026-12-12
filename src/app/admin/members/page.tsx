@@ -43,12 +43,12 @@ export default function AdminMembersPage() {
     const { data: { user }, error: authError } = await supabase.auth.getUser();
     if (authError || !user) { router.replace("/login"); return; }
     setEmail(user.email ?? "");
-    setIsSuperAdmin(user.id === "f3cc7f4c-2768-43b8-ac21-42672cf6ab09");
     const { data: admin, error: adminError } = await supabase.from("chapter_admins")
       .select("role").eq("user_id", user.id).eq("is_active", true).maybeSingle();
     if (adminError || !admin) { await supabase.auth.signOut(); router.replace("/login"); return; }
     setRole(admin.role);
-    if (user.id === "f3cc7f4c-2768-43b8-ac21-42672cf6ab09") {
+    setIsSuperAdmin(admin.role === "administrator");
+    if (admin.role === "administrator") {
       const { data: appointments, error: appointmentError } = await supabase
         .from("chapter_admins").select("user_id,role,is_active,appointed_at")
         .neq("user_id", user.id).order("appointed_at", { ascending: false });
@@ -79,7 +79,7 @@ export default function AdminMembersPage() {
   useEffect(() => { void load(); }, [load]);
 
   async function decide(student: Student, status: "active" | "rejected" | "suspended") {
-    if (!["president", "administrator", "general_secretary", "assistant_secretary_general"].includes(role)) {
+    if (!["president", "administrator", "vice_president", "general_secretary", "assistant_secretary_general"].includes(role)) {
       setError("Your role does not permit student membership decisions."); return;
     }
     if (status === "active" && !student.email_verified_at) {
@@ -157,7 +157,7 @@ export default function AdminMembersPage() {
   ];
 
   async function signOut() { await createClient().auth.signOut(); router.replace("/login"); router.refresh(); }
-  const canReview = ["president", "administrator", "general_secretary", "assistant_secretary_general"].includes(role);
+  const canReview = ["president", "administrator", "vice_president", "general_secretary", "assistant_secretary_general"].includes(role);
   const counts = { pending_verification: "Awaiting review", active: "Approved", rejected: "Rejected", suspended: "Suspended" };
 
   if (loading) return <main className="admin-loading"><div className="admin-spinner"/><p>Loading student applications…</p></main>;
@@ -178,8 +178,8 @@ export default function AdminMembersPage() {
       {error && <div className="admin-alert" role="alert">{error}</div>}
       {notice && <div className="member-review-notice" role="status"><CheckCircle2 size={17}/>{notice}</div>}
       {isSuperAdmin && <section className="admin-panel executive-appointments-panel" style={{marginBottom:24}}>
-        <div className="admin-panel-heading"><div><span className="admin-kicker">SUPER-ADMIN CONTROL</span><h3>Executive appointments</h3></div><span className="admin-count">Restricted access</span></div>
-        <p>Only your designated admin account can appoint, change or remove elected officers. Students must already have verified their email and have approved membership.</p>
+        <div className="admin-panel-heading"><div><span className="admin-kicker">ADMINISTRATOR CONTROL</span><h3>Executive appointments</h3></div><span className="admin-count">Restricted access</span></div>
+        <p>Only an active chapter Administrator can appoint, change or remove elected officers. Students must already have verified their email and have approved membership.</p>
         <div className="executive-appointment-search">
           <input aria-label="Search student by name or matriculation number" value={candidateQuery} onChange={e=>setCandidateQuery(e.target.value)} onKeyDown={e=>{if(e.key==="Enter")void searchAppointmentCandidates();}} placeholder="Search name or matric number" />
           <button className="admin-refresh" disabled={appointmentBusy} onClick={()=>void searchAppointmentCandidates()}>Search students</button>
