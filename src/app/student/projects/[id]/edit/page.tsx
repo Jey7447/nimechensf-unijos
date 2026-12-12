@@ -4,7 +4,7 @@ import Link from "next/link";
 import {useParams,useRouter} from "next/navigation";
 import {ArrowLeft,LoaderCircle,Save,ShieldCheck} from "lucide-react";
 import {createClient} from "@/lib/supabase";
-import "../../projects.css";
+import "../../../../projects/projects.css";
 const categories=["design","fabrication","research","automation","energy","software","innovation","other"];
 const splitList=(v:string)=>v.split(",").map(x=>x.trim()).filter(Boolean).slice(0,12);
 type Project={id:string;student_id:string;title:string;summary:string;description:string;category:string;discipline:string|null;tools:string[];team_members:string[];status:string};
