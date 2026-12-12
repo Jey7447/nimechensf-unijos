@@ -92,7 +92,86 @@ export default function AdminPollsPage(){
  if(loading)return <main className="poll-page"><p className="poll-loading">Loading poll management…</p></main>;
  if(error&&!role)return <main className="poll-page"><div className="poll-access"><Lock/><h1>Poll management</h1><p>{error}</p><Link href="/admin">Return to workspace</Link></div></main>;
 
- return <main className="poll-page"><AdminWorkspaceNav/><header className="poll-top"><Link href="/admin"><ArrowLeft size={16}/> Executive workspace</Link><span>NIMechE-NSF · POLL MANAGEMENT</span></header><section className="poll-hero"><span>CHAPTER DECISIONS</span><h1>Poll <em>studio.</em></h1><p>Create a question, set the voting window and hear from the student body.</p></section>{error&&<p className="poll-alert">{error}</p>}{notice&&<p className="poll-notice">{notice}</p>}
- <section className="poll-admin-grid"><form className="poll-create" onSubmit={e=>{e.preventDefault();void createPoll()}}><span>NEW CHAPTER POLL</span><h2>What should we ask?</h2><label>Question<input value={question} onChange={e=>setQuestion(e.target.value)} maxLength={240} placeholder="e.g. Which activity should we prioritise this semester?" required/></label><label>Description <small>(optional)</small><textarea value={description} onChange={e=>setDescription(e.target.value)} maxLength={1000} rows={3} placeholder="Add context to help students make an informed choice."/></label><div className="poll-admin-options"><b>Answer options</b>{options.map((v,i)=><div key={i}><input value={v} onChange={e=>setOptions(old=>old.map((x,j)=>j===i?e.target.value:x))} maxLength={160} placeholder={"Option "+(i+1)}/>{options.length>2&&<button type="button" onClick={()=>setOptions(old=>old.filter((_,j)=>j!==i))}>Remove</button>}</div>)}{options.length<6&&<button type="button" className="poll-add-option" onClick={()=>setOptions(old=>[...old,""])}><Plus size={14}/> Add option</button>}</div><div className="poll-date-grid"><label>Opens <input type="datetime-local" value={starts} onChange={e=>setStarts(e.target.value)}/></label><label>Closes <input type="datetime-local" value={ends} onChange={e=>setEnds(e.target.value)} required/></label></div><p className="poll-help">Polls publish immediately after creation. Students can vote once while the poll is open. Results stay hidden from voters until they have voted or voting closes.</p><button className="poll-publish" disabled={busy}>{busy?"Publishing…":"Publish poll"} <Send size={15}/></button></form>
- <section className="poll-admin-list"><div className="poll-admin-list-head"><div><span>YOUR POLLS</span><h2>Poll register</h2></div><button type="button" onClick={()=>void refresh()} disabled={refreshing} aria-label="Refresh polls and results"><RefreshCw size={14}/></button></div>{polls.length?polls.map(p=>{const rows=results[p.id]??[];const total=totalVotes(rows);return <article className="poll-admin-entry" key={p.id}><div className="poll-admin-entry-top"><div><small>{p.status.toUpperCase()}</small><h3>{p.question}</h3><span>Closes {new Date(p.ends_at).toLocaleString("en-NG")}</span></div>{p.status==="published"&&<button type="button" onClick={()=>void closePoll(p.id)}><Lock size={14}/> Close poll</button>}</div>{(p.status==="published"||p.status==="closed")&&<section className="poll-admin-results" aria-label={"Aggregate results for "+p.question}><div className="poll-admin-results-heading"><h4><BarChart3 size={15}/> Aggregate results</h4><strong>{total} {total===1?"vote":"votes"}</strong></div>{rows.length?rows.map(row=>{const count=Number(row.vote_count);const percent=total?Math.round(count/total*100):0;return <div className="poll-admin-result-row" key={row.option_id}><div><span>{row.option_label}</span><strong>{percent}% <small>{count}</small></strong></div><div className="poll-admin-result-track"><i style={{width:percent+"%"}}/></div></div>):<p className="poll-admin-no-votes">No votes recorded yet.</p>}<p className="poll-admin-privacy">Only totals are shown. Individual ballots and voter identities are not displayed.</p></section>}</article>;}):<p className="poll-empty-small">No polls created yet.</p>}</section></section><footer className="poll-foot">Poll access is controlled by chapter executive permissions.</footer></main>
+ return (
+  <main className="poll-page">
+   <AdminWorkspaceNav/>
+   <header className="poll-top">
+    <Link href="/admin"><ArrowLeft size={16}/> Executive workspace</Link>
+    <span>NIMechE-NSF · POLL MANAGEMENT</span>
+   </header>
+   <section className="poll-hero">
+    <span>CHAPTER DECISIONS</span>
+    <h1>Poll <em>studio.</em></h1>
+    <p>Create a question, set the voting window and hear from the student body.</p>
+   </section>
+   {error&&<p className="poll-alert">{error}</p>}
+   {notice&&<p className="poll-notice">{notice}</p>}
+   <section className="poll-admin-grid">
+    <form className="poll-create" onSubmit={e=>{e.preventDefault();void createPoll()}}>
+     <span>NEW CHAPTER POLL</span>
+     <h2>What should we ask?</h2>
+     <label>Question<input value={question} onChange={e=>setQuestion(e.target.value)} maxLength={240} placeholder="e.g. Which activity should we prioritise this semester?" required/></label>
+     <label>Description <small>(optional)</small><textarea value={description} onChange={e=>setDescription(e.target.value)} maxLength={1000} rows={3} placeholder="Add context to help students make an informed choice."/></label>
+     <div className="poll-admin-options">
+      <b>Answer options</b>
+      {options.map((v,i)=>(
+       <div key={i}>
+        <input value={v} onChange={e=>setOptions(old=>old.map((x,j)=>j===i?e.target.value:x))} maxLength={160} placeholder={"Option "+(i+1)}/>
+        {options.length>2&&<button type="button" onClick={()=>setOptions(old=>old.filter((_,j)=>j!==i))}>Remove</button>}
+       </div>
+      ))}
+      {options.length<6&&<button type="button" className="poll-add-option" onClick={()=>setOptions(old=>[...old,""])}><Plus size={14}/> Add option</button>}
+     </div>
+     <div className="poll-date-grid">
+      <label>Opens <input type="datetime-local" value={starts} onChange={e=>setStarts(e.target.value)}/></label>
+      <label>Closes <input type="datetime-local" value={ends} onChange={e=>setEnds(e.target.value)} required/></label>
+     </div>
+     <p className="poll-help">Polls publish immediately after creation. Students can vote once while the poll is open. Results stay hidden from voters until they have voted or voting closes.</p>
+     <button className="poll-publish" disabled={busy}>{busy?"Publishing…":"Publish poll"} <Send size={15}/></button>
+    </form>
+    <section className="poll-admin-list">
+     <div className="poll-admin-list-head">
+      <div><span>YOUR POLLS</span><h2>Poll register</h2></div>
+      <button type="button" onClick={()=>void refresh()} disabled={refreshing} aria-label="Refresh polls and results"><RefreshCw size={14}/></button>
+     </div>
+     {polls.length===0 ? <p className="poll-empty-small">No polls created yet.</p> : polls.map(p=>{
+      const rows=results[p.id]??[];
+      const total=totalVotes(rows);
+      return (
+       <article className="poll-admin-entry" key={p.id}>
+        <div className="poll-admin-entry-top">
+         <div>
+          <small>{p.status.toUpperCase()}</small>
+          <h3>{p.question}</h3>
+          <span>Closes {new Date(p.ends_at).toLocaleString("en-NG")}</span>
+         </div>
+         {p.status==="published"&&<button type="button" onClick={()=>void closePoll(p.id)}><Lock size={14}/> Close poll</button>}
+        </div>
+        {(p.status==="published"||p.status==="closed")&&(
+         <section className="poll-admin-results" aria-label={"Aggregate results for "+p.question}>
+          <div className="poll-admin-results-heading">
+           <h4><BarChart3 size={15}/> Aggregate results</h4>
+           <strong>{total} {total===1?"vote":"votes"}</strong>
+          </div>
+          {rows.length===0 ? <p className="poll-admin-no-votes">No votes recorded yet.</p> : rows.map(row=>{
+           const count=Number(row.vote_count);
+           const percent=total?Math.round(count/total*100):0;
+           return (
+            <div className="poll-admin-result-row" key={row.option_id}>
+             <div><span>{row.option_label}</span><strong>{percent}% <small>{count}</small></strong></div>
+             <div className="poll-admin-result-track"><i style={{width:percent+"%"}}/></div>
+            </div>
+           );
+          })}
+          <p className="poll-admin-privacy">Only totals are shown. Individual ballots and voter identities are not displayed.</p>
+         </section>
+        )}
+       </article>
+      );
+     })}
+    </section>
+   </section>
+   <footer className="poll-foot">Poll access is controlled by chapter executive permissions.</footer>
+  </main>
+ );
 }
