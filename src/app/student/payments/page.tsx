@@ -10,7 +10,7 @@ import "./payments.css";
 type Profile = { id: string; full_name: string; level_id: number; status: string };
 type Dues = { id: string; level_id: number; academic_session: string; amount_minor: number; currency: string; is_active: boolean };
 type Settings = { academic_session: string; bank_name: string | null; account_name: string | null; account_number: string | null; transfer_instructions: string | null };
-type Payment = { id: string; provider_reference: string; amount_minor: number; currency: string; payment_method: string | null; status: string; submitted_reference: string | null; rejection_reason: string | null; created_at: string; paid_at: string | null };
+type Payment = { id: string; dues_id: string; provider_reference: string; amount_minor: number; currency: string; payment_method: string | null; status: string; submitted_reference: string | null; rejection_reason: string | null; created_at: string; paid_at: string | null };
 
 const money = (amount: number, currency = "NGN") => new Intl.NumberFormat("en-NG", { style: "currency", currency }).format(amount / 100);
 const statusLabel: Record<string, string> = { pending: "Awaiting verification", success: "Paid", rejected: "Rejected", cancelled: "Cancelled", initialized: "Not completed", failed: "Failed", abandoned: "Abandoned", refunded: "Refunded" };
@@ -43,7 +43,7 @@ export default function PaymentsPage() {
       if (duesError) setError(duesError.message);
       currentDues = duesRow as Dues | null;
     }
-    const { data: history, error: historyError } = await supabase.from("payments").select("id,provider_reference,amount_minor,currency,payment_method,status,submitted_reference,rejection_reason,created_at,paid_at").eq("profile_id", user.id).order("created_at", { ascending: false });
+    const { data: history, error: historyError } = await supabase.from("payments").select("id,dues_id,provider_reference,amount_minor,currency,payment_method,status,submitted_reference,rejection_reason,created_at,paid_at").eq("profile_id", user.id).order("created_at", { ascending: false });
     if (historyError) setError(historyError.message);
     setProfile(student as Profile);
     setSettings(activeSettings as Settings | null);
@@ -91,8 +91,8 @@ export default function PaymentsPage() {
   }
 
   if (loading) return <main className="dues-loading"><span className="dues-spinner"/>Loading your dues…</main>;
-  const successful = payments.some(p => p.status === "success" && p.payment_method !== null);
-  const openClaim = payments.some(p => ["pending", "initialized"].includes(p.status));
+  const successful = Boolean(dues && payments.some(p => p.dues_id === dues.id && p.status === "success"));
+  const openClaim = Boolean(dues && payments.some(p => p.dues_id === dues.id && ["pending", "initialized"].includes(p.status)));
   return <main className="dues-shell">
     <header className="dues-header"><Link href="/student" className="dues-back"><ArrowLeft size={17}/> Student hub</Link><span className="dues-brand">NIMechE-NSF <i>·</i> FINANCE</span></header>
     <section className="dues-intro"><span className="dues-kicker"><Wallet size={15}/> STUDENT FINANCE</span><h1>Your dues,<br/><em>clearly accounted for.</em></h1><p>View the approved amount for your academic level, submit a bank-transfer claim and follow its verification status.</p></section>
