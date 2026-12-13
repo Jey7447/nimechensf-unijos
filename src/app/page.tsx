@@ -86,7 +86,7 @@ export default function Home() {
         <div className="container hero-grid">
           <div className="hero-content">
             <div className="hero-kicker"><span className="status-dot" /> THE ENGINEERING COMMUNITY, WITH A HUMAN SIDE</div>
-            <h1>When it moves...<br /><span>It's Mechanical</span></h1>
+            <h1>When it moves...<br /><span>It&apos;s Mechanical</span></h1>
             <p>
               Welcome to the NIMechE-NSF University of Jos Chapter. Your corner of campus
               for learning, making, meeting people and figuring out what comes next.
