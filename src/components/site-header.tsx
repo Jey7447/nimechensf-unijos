@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, Menu } from "lucide-react";
+import { ArrowUpRight, Menu, Moon, Sun } from "lucide-react";
 import { createClient } from "@/lib/supabase";
 
 const navigation = [
@@ -28,6 +28,21 @@ type AccountState =
 
 export function SiteHeader() {
   const [accountState, setAccountState] = useState<AccountState>("checking");
+  const [theme, setTheme] = useState<"light" | "dark">("light");
+
+  useEffect(() => {
+    const saved = window.localStorage.getItem("nimeche-theme");
+    const preferred = saved === "dark" || saved === "light" ? saved : "light";
+    setTheme(preferred);
+    document.documentElement.dataset.theme = preferred;
+  }, []);
+
+  function toggleTheme() {
+    const next = theme === "dark" ? "light" : "dark";
+    setTheme(next);
+    document.documentElement.dataset.theme = next;
+    window.localStorage.setItem("nimeche-theme", next);
+  }
 
   useEffect(() => {
     const supabase = createClient();
