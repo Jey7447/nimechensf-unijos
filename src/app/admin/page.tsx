@@ -76,7 +76,7 @@ export default function AdminPage() {
   }
 
   async function moderateStory(id: string, status: "published" | "rejected") {
-    if (!["president","administrator","moderator","editor","general_secretary","assistant_secretary_general","public_relations_officer"].includes(role)) {
+    if (!["president","administrator","vice_president","moderator","editor","general_secretary","assistant_secretary_general","public_relations_officer"].includes(role)) {
       setError("Your executive role cannot moderate student stories.");
       return;
     }
@@ -94,7 +94,7 @@ export default function AdminPage() {
   if (error && !role) return <main className="admin-loading"><div className="admin-error-card"><ShieldCheck size={30}/><h1>Access check</h1><p>{error}</p><Link href="/login">Return to sign in</Link></div></main>;
 
   const canViewStudentRecords = ["president","administrator","vice_president","general_secretary","assistant_secretary_general","financial_secretary","treasurer","finance","moderator","editor","public_relations_officer","director_socials"].includes(role);
-  const canReviewStories = ["president","administrator","moderator","editor","general_secretary","assistant_secretary_general","public_relations_officer"].includes(role);
+  const canReviewStories = ["president","administrator","vice_president","moderator","editor","general_secretary","assistant_secretary_general","public_relations_officer"].includes(role);
   const cards = [
     ...(canViewStudentRecords ? [
       { label: "Registered members", value: stats.members, icon: Users, tone: "green" },
