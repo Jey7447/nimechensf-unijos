@@ -15,6 +15,7 @@ export type PageCard = {
   title: string;
   description: string;
   href?: string;
+  external?: boolean;
   icon: LucideIcon;
   tone?: "mint" | "peach" | "lilac" | "yellow";
   action?: string;
@@ -68,8 +69,11 @@ export function InnerPage({ config }: { config: PageConfig }) {
           {config.sectionTitle && <div className="inner-section-heading"><div><span className="eyebrow">THE GOOD STUFF</span><h2>{config.sectionTitle}</h2>{config.sectionText && <p>{config.sectionText}</p>}</div><span className="inner-heading-spark">✳</span></div>}
           {cards.length > 0 && <div className="inner-card-grid">{cards.map((card, index) => {
             const Icon = card.icon;
-            const content = <>{card.imageUrl && <div className="inner-card-image"><img src={card.imageUrl} alt={card.title + " cover"} loading="lazy" /></div>}<div className="inner-card-top"><span className="inner-card-icon"><Icon size={23}/></span><span className="inner-card-number">{card.number ?? String(index + 1).padStart(2,"0")}</span></div>{card.tag && <span className="feature-tag">{card.tag}</span>}<h3>{card.title}</h3><p>{card.description}</p>{card.href && <span className="card-arrow">{card.action ?? "Explore"} <ArrowUpRight size={16}/></span>}</>;
-            return card.href ? <Link href={card.href} className={`inner-card feature-${card.tone ?? tones[index % tones.length]}`} key={card.title}>{content}</Link> : <article className={`inner-card feature-${card.tone ?? tones[index % tones.length]}`} key={card.title}>{content}</article>;
+            const content = <>{card.imageUrl && <div className="inner-card-image"><img src={card.imageUrl} alt={card.title + " cover"} loading="lazy" /></div>}<div className="inner-card-top"><span className="inner-card-icon"><Icon size={23}/></span><span className="inner-card-number">{card.number ?? String(index + 1).padStart(2,"0")}</span></div>{card.tag && <span className="feature-tag">{card.tag}</span>}<h3>{card.title}</h3><p>{card.description}</p>{card.href && <span className="card-arrow">{card.action ?? "Explore"} {card.external ? <ExternalLink size={16}/> : <ArrowUpRight size={16}/>}</span>}</>;
+            return card.href ? card.external
+              ? <a href={card.href} target="_blank" rel="noopener noreferrer" className={`inner-card feature-${card.tone ?? tones[index % tones.length]}`} key={card.title}>{content}</a>
+              : <Link href={card.href} className={`inner-card feature-${card.tone ?? tones[index % tones.length]}`} key={card.title}>{content}</Link>
+              : <article className={`inner-card feature-${card.tone ?? tones[index % tones.length]}`} key={card.title}>{content}</article>;
           })}</div>}
           {!cards.length && !hasNoteContent && <div className="inner-empty"><span>✳</span><h3>Good things are taking shape.</h3><p>We are preparing this corner of the NIMechE-NSF community. Check back soon.</p></div>}
           <div className="inner-bottom-cta"><div><span className="eyebrow eyebrow-orange">STAY IN THE LOOP</span><h2>Keep your<br/><em>community close.</em></h2><p>Head back to the homepage to explore everything happening around the chapter.</p></div><Link href="/" className="button button-orange">Back to home <ArrowRight size={16}/></Link></div>
