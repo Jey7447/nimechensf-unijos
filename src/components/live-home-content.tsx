@@ -38,7 +38,7 @@ export function LiveChapterMoments(){
    const chosen=(albums as GalleryAlbum[]).map(album=>{
     const albumPhotos=rows.filter(photo=>photo.album_id===album.id);
     let preferred=albumPhotos[0];
-    if(album.title.toLowerCase().includes("industrial"))preferred=albumPhotos.find(p=>p.sort_order===4)||preferred;
+    if(album.title.toLowerCase().includes("industrial"))preferred=albumPhotos.find(p=>p.sort_order===2)||preferred;
     return preferred?{id:album.id,title:album.title,date:album.event_date,image:preferred.image_url,count:albumPhotos.length,rotation:REVERSE_HOMEPAGE_PHOTO_IDS.has(preferred.id)?-90:ROTATED_HOMEPAGE_PHOTO_IDS.has(preferred.id)?90:0,position:album.title.toLowerCase().includes("industrial")?"50% 24%":"center"}:null;
    }).filter(Boolean) as Array<{id:string;title:string;date:string|null;image:string;count:number;rotation:number;position:string}>;
    setItems(chosen);
