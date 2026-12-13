@@ -5,7 +5,7 @@ import {useRouter} from "next/navigation";
 import {ArrowLeft,CheckCircle2,Flag,RefreshCw,XCircle} from "lucide-react";
 import AdminWorkspaceNav from "@/components/admin-workspace-nav";
 import {createClient} from "@/lib/supabase";
-const roles=["president","administrator","moderator","editor","general_secretary","assistant_secretary_general","public_relations_officer"];
+const roles=["president","administrator","vice_president","moderator","editor","general_secretary","assistant_secretary_general","public_relations_officer"];
 type Report={id:string;story_id:string;reason:string;details:string|null;status:"open"|"reviewed"|"dismissed";created_at:string;story_title?:string};
 export default function StoryReportsPage(){
  const router=useRouter();const [rows,setRows]=useState<Report[]>([]);const [loading,setLoading]=useState(true);const [busy,setBusy]=useState("");const [error,setError]=useState("");const [notice,setNotice]=useState("");
