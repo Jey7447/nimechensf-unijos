@@ -13,3 +13,5 @@ html[data-theme="dark"] .project-wall-heading h2,html[data-theme="dark"] .projec
 html[data-theme="dark"] .project-wall-heading p,html[data-theme="dark"] .project-detail-summary,html[data-theme="dark"] .project-my-list article>p{color:#aebcaf}
 html[data-theme="dark"] .project-search,html[data-theme="dark"] .project-filters button,html[data-theme="dark"] .project-submit-form input,html[data-theme="dark"] .project-submit-form textarea,html[data-theme="dark"] .project-submit-form select{background:#182a20;border-color:#405747;color:#e8e8dc}
 html[data-theme="dark"] .project-my-list blockquote,html[data-theme="dark"] .project-submit-note{background:#1a2d22;border-color:#405747;color:#c3d9c5}
+
+.project-wall-top-actions{display:flex;align-items:center;gap:20px}.project-wall-top-actions a:first-child{color:#d17a39;font-size:11px}@media(max-width:560px){.project-wall-top-actions{gap:10px}.project-wall-top-actions a:first-child{font-size:10px}}
