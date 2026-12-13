@@ -1616,3 +1616,17 @@ html[data-theme="dark"] .content-admin-shell [style*="background: #fff"],
 html[data-theme="dark"] .content-admin-shell [style*="background:#fff"] {
   background:#203329 !important;
 }
+
+/* The homepage hero is a brand panel, not a text accent. Keep it deep in dark mode. */
+html[data-theme="dark"] .hero {
+  background: #103d28;
+  color: #fff8eb;
+}
+html[data-theme="dark"] .hero-stamp {
+  color: #d9e8d8;
+  background: #1c3024;
+  border: 1px solid rgba(222,231,218,.16);
+}
+html[data-theme="dark"] .hero-logo-frame {
+  border-color: rgba(222,231,218,.2);
+}
