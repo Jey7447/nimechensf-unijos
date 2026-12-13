@@ -1544,3 +1544,75 @@ html[data-theme="dark"] .gallery-upload-drop { background:#1b3024; border-color:
 html[data-theme="dark"] .admin-theme-toggle { min-width:38px; }
 .admin-theme-toggle .theme-toggle-label { display:none; }
 @media(max-width:700px){.admin-theme-toggle{width:36px;height:36px;min-width:36px;padding:0;justify-content:center}}
+
+
+/* Route-wide dark-mode coverage for every executive workspace and its nested tabs. */
+html[data-theme="dark"] .admin-main,
+html[data-theme="dark"] .admin-shell,
+html[data-theme="dark"] .content-admin-shell,
+html[data-theme="dark"] .gallery-admin-wrap,
+html[data-theme="dark"] .story-review-shell,
+html[data-theme="dark"] .finance-shell { background:#14251b !important; color:#e8e8dc; }
+html[data-theme="dark"] .admin-shell [class*="card"],
+html[data-theme="dark"] .admin-shell [class*="panel"],
+html[data-theme="dark"] .admin-shell [class*="table"],
+html[data-theme="dark"] .admin-shell [class*="list"],
+html[data-theme="dark"] .admin-shell [class*="editor"],
+html[data-theme="dark"] .admin-shell [class*="form"],
+html[data-theme="dark"] .content-admin-shell [class*="card"],
+html[data-theme="dark"] .content-admin-shell [class*="panel"],
+html[data-theme="dark"] .content-admin-shell [class*="list"],
+html[data-theme="dark"] .gallery-admin-wrap [class*="card"],
+html[data-theme="dark"] .gallery-admin-wrap [class*="panel"],
+html[data-theme="dark"] .story-review-shell [class*="card"],
+html[data-theme="dark"] .story-review-shell [class*="panel"] {
+  background-color:#203329;
+  border-color:#344a3b;
+  color:#e8e8dc;
+}
+html[data-theme="dark"] .admin-shell input:not([type="checkbox"]):not([type="radio"]),
+html[data-theme="dark"] .admin-shell textarea,
+html[data-theme="dark"] .admin-shell select,
+html[data-theme="dark"] .content-admin-shell input:not([type="checkbox"]),
+html[data-theme="dark"] .content-admin-shell textarea,
+html[data-theme="dark"] .content-admin-shell select,
+html[data-theme="dark"] .gallery-admin-wrap input,
+html[data-theme="dark"] .gallery-admin-wrap textarea,
+html[data-theme="dark"] .gallery-admin-wrap select {
+  background:#182a20;
+  border-color:#405747;
+  color:#e8e8dc;
+}
+html[data-theme="dark"] .admin-shell table th,
+html[data-theme="dark"] .content-admin-shell table th { background:#293e30; color:#dce8dc; }
+html[data-theme="dark"] .admin-shell table td,
+html[data-theme="dark"] .content-admin-shell table td { border-color:#34483a; color:#c4d0c4; }
+html[data-theme="dark"] .admin-shell p,
+html[data-theme="dark"] .admin-shell small,
+html[data-theme="dark"] .admin-shell label,
+html[data-theme="dark"] .content-admin-shell p,
+html[data-theme="dark"] .content-admin-shell small,
+html[data-theme="dark"] .gallery-admin-wrap p,
+html[data-theme="dark"] .gallery-admin-wrap small { color:#aebcaf; }
+html[data-theme="dark"] .admin-shell h1,
+html[data-theme="dark"] .admin-shell h2,
+html[data-theme="dark"] .admin-shell h3,
+html[data-theme="dark"] .admin-shell h4,
+html[data-theme="dark"] .content-admin-shell h1,
+html[data-theme="dark"] .content-admin-shell h2,
+html[data-theme="dark"] .content-admin-shell h3,
+html[data-theme="dark"] .gallery-admin-wrap h1,
+html[data-theme="dark"] .gallery-admin-wrap h2,
+html[data-theme="dark"] .gallery-admin-wrap h3 { color:#c3d9c5; }
+html[data-theme="dark"] .admin-shell button:not(.button-orange),
+html[data-theme="dark"] .content-admin-shell button:not(.button-orange),
+html[data-theme="dark"] .gallery-admin-wrap button:not(.button-orange) {
+  border-color:#405747;
+}
+html[data-theme="dark"] .admin-shell [style*="background: #fff"],
+html[data-theme="dark"] .admin-shell [style*="background:#fff"],
+html[data-theme="dark"] .admin-shell [style*="background-color: white"],
+html[data-theme="dark"] .content-admin-shell [style*="background: #fff"],
+html[data-theme="dark"] .content-admin-shell [style*="background:#fff"] {
+  background:#203329 !important;
+}
