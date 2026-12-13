@@ -1439,3 +1439,22 @@ html[data-theme="dark"] .theme-toggle {
 @media(max-width:760px) {
   .theme-toggle { width: 36px; height: 36px; }
 }
+
+/* Keep the theme control discoverable inside the compact mobile menu. */
+.mobile-theme-toggle {
+  width: 100%;
+  height: auto;
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  color: var(--green);
+  background: transparent;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+}
+html[data-theme="dark"] .mobile-theme-toggle { color: #f2c18f; }
