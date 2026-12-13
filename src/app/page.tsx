@@ -77,6 +77,7 @@ function Brand({ footer = false }: { footer?: boolean }) {
 export default function Home() {
   return (
     <main id="main-content">
+
       <a className="skip-link" href="#main-content">Skip to content</a>
       <SiteHeader />
 
@@ -86,7 +87,7 @@ export default function Home() {
         <div className="container hero-grid">
           <div className="hero-content">
             <div className="hero-kicker"><span className="status-dot" /> THE ENGINEERING COMMUNITY, WITH A HUMAN SIDE</div>
-            <h1>Big ideas.<br /><span>Greasy hands.</span><br />Good people.</h1>
+            <h1 className="hero-tagline"><span className="hero-tagline-lead">When it moves...</span><br /><span className="hero-tagline-finish">It&apos;s Mechanical</span></h1>
             <p>
               Welcome to the NIMechE-NSF University of Jos Chapter. Your corner of campus
               for learning, making, meeting people and figuring out what comes next.

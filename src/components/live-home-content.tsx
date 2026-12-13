@@ -22,8 +22,10 @@ export function LiveJournalPreview(){const [items,setItems]=useState<Article[]>(
 
 type GalleryAlbum={id:string;title:string;event_date:string|null};
 type GalleryPhoto={id:string;album_id:string;image_url:string;sort_order:number};
+const ROTATED_HOMEPAGE_PHOTO_IDS=new Set(["78f7c9fb-0f5c-41e9-bbb0-cf366fc383fa","cf61d0fd-146b-4edd-822d-003fb4c24eae","857c87fe-fdb5-482e-b70e-df27791ccc5b","3af9d9e7-8e14-45fb-a163-09fc828c5885"]);
+const REVERSE_HOMEPAGE_PHOTO_IDS=new Set(["857c87fe-fdb5-482e-b70e-df27791ccc5b"]);
 export function LiveChapterMoments(){
- const [items,setItems]=useState<Array<{id:string;title:string;date:string|null;image:string;count:number}>>([]);
+ const [items,setItems]=useState<Array<{id:string;title:string;date:string|null;image:string;count:number;rotation:number;position:string}>>([]);
  const [loaded,setLoaded]=useState(false);
  useEffect(()=>{let active=true;async function load(){
   const db=createClient();
@@ -36,13 +38,13 @@ export function LiveChapterMoments(){
    const chosen=(albums as GalleryAlbum[]).map(album=>{
     const albumPhotos=rows.filter(photo=>photo.album_id===album.id);
     let preferred=albumPhotos[0];
-    if(album.title.toLowerCase().includes("industrial"))preferred=albumPhotos.find(p=>p.sort_order===4)||preferred;
-    return preferred?{id:album.id,title:album.title,date:album.event_date,image:preferred.image_url,count:albumPhotos.length}:null;
-   }).filter(Boolean) as Array<{id:string;title:string;date:string|null;image:string;count:number}>;
+    if(album.title.toLowerCase().includes("industrial"))preferred=albumPhotos.find(p=>p.sort_order===2)||preferred;
+    return preferred?{id:album.id,title:album.title,date:album.event_date,image:preferred.image_url,count:albumPhotos.length,rotation:REVERSE_HOMEPAGE_PHOTO_IDS.has(preferred.id)?-90:ROTATED_HOMEPAGE_PHOTO_IDS.has(preferred.id)?90:0,position:album.title.toLowerCase().includes("industrial")?"50% 24%":"center"}:null;
+   }).filter(Boolean) as Array<{id:string;title:string;date:string|null;image:string;count:number;rotation:number;position:string}>;
    setItems(chosen);
   }
   if(active)setLoaded(true);
  }void load();return()=>{active=false;};},[]);
  if(!items.length)return <div className="chapter-moments-empty">{loaded?"New chapter moments will appear here soon.":"Loading moments from the chapter gallery…"}</div>;
- return <div className="chapter-moments-grid">{items.map((item,index)=><Link href="/gallery" className={"chapter-moment-card chapter-moment-"+(index+1)} key={item.id}><img src={item.image} alt={item.title+" photograph"} loading="lazy"/><span className="chapter-moment-shade"/><span className="chapter-moment-copy"><small>{item.date?new Date(item.date+"T12:00:00").toLocaleDateString(undefined,{month:"long",year:"numeric"}):"CHAPTER MOMENTS"}</small><strong>{item.title}</strong><em>{item.count} photographs <ArrowUpRight size={15}/></em></span></Link>)}</div>;
+ return <div className="chapter-moments-grid">{items.map((item,index)=><Link href="/gallery" className={"chapter-moment-card chapter-moment-"+(index+1)} key={item.id}><img className={item.rotation?"chapter-moment-image-rotated":""} style={{objectPosition:item.position,...(item.rotation?{"--moment-image-rotation":item.rotation+"deg"}:{})} as React.CSSProperties} src={item.image} alt={item.title+" photograph"} loading="lazy"/><span className="chapter-moment-shade"/><span className="chapter-moment-copy"><small>{item.date?new Date(item.date+"T12:00:00").toLocaleDateString(undefined,{month:"long",year:"numeric"}):"CHAPTER MOMENTS"}</small><strong>{item.title}</strong><em>{item.count} photographs <ArrowUpRight size={15}/></em></span></Link>)}</div>;
 }
