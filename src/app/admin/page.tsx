@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { Activity, Bell, BookOpen, CalendarDays, Camera, ChevronRight, CircleUserRound, FileText, GraduationCap, Image as ImageIcon, LogOut, RefreshCw, ShieldCheck, Users, Wallet } from "lucide-react";
 import { createClient } from "@/lib/supabase";
 import AdminWorkspaceNav from "@/components/admin-workspace-nav";
+import ThemeToggle from "@/components/theme-toggle";
 
 type Story = { id: string; title: string; display_name: string | null; body: string; created_at: string };
 type Profile = { id: string; full_name: string; matric_number: string; email: string | null; status: string; level_id: number };
@@ -112,7 +113,7 @@ export default function AdminPage() {
         <div className="admin-sidebar-bottom"><div className="admin-user"><div className="admin-avatar">{email.slice(0,1).toUpperCase()}</div><div><strong>{email}</strong><small>{role}</small></div></div><button onClick={signOut} className="admin-signout"><LogOut size={16}/> Sign out</button></div>
       </aside>
       <section className="admin-main">
-        <header className="admin-topbar"><div><span className="admin-kicker">CHAPTER MANAGEMENT</span><h1>Admin overview</h1></div><div className="admin-top-actions"><Link className="admin-refresh" href="/student"><GraduationCap size={16}/> Student portal</Link><span className="admin-role"><ShieldCheck size={15}/> {role}</span><button onClick={()=>void loadDashboard()} className="admin-refresh" disabled={refreshing}><RefreshCw size={16} className={refreshing ? "spin" : ""}/> Refresh</button></div></header>
+        <header className="admin-topbar"><div><span className="admin-kicker">CHAPTER MANAGEMENT</span><h1>Admin overview</h1></div><div className="admin-top-actions"><ThemeToggle className="admin-theme-toggle" /><Link className="admin-refresh" href="/student"><GraduationCap size={16}/> Student portal</Link><span className="admin-role"><ShieldCheck size={15}/> {role}</span><button onClick={()=>void loadDashboard()} className="admin-refresh" disabled={refreshing}><RefreshCw size={16} className={refreshing ? "spin" : ""}/> Refresh</button></div></header>
         <div className="admin-welcome"><div><span>YOUR CHAPTER, IN GOOD ORDER</span><h2>Welcome to your workspace.</h2><p>Manage membership, review student contributions and keep chapter information current.</p></div><div className="admin-welcome-icon"><CalendarDays size={38}/></div></div>
         {error && <div className="admin-alert">{error}</div>}
         <div className="admin-stat-grid">{cards.map(card=>{const Icon=card.icon;return <article className="admin-stat" key={card.label}><div className={"admin-stat-icon "+card.tone}><Icon size={19}/></div><span>{card.label}</span><strong>{card.value.toLocaleString()}</strong></article>})}</div>

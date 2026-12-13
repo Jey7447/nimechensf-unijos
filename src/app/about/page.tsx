@@ -15,7 +15,6 @@ export default function AboutPage() {
       {title:"Build connection",tag:"COMMUNITY",description:"Create space for students across levels to share experiences and stay informed.",icon:Users,tone:"peach"},
       {title:"Grow professionally",tag:"ENGINEERING",description:"Encourage curiosity, practical thinking and engagement with the profession.",icon:Cog,tone:"lilac"},
       {title:"Celebrate the journey",tag:"STUDENT EXPERIENCE",description:"Document the people, projects and moments that shape department life.",icon:GraduationCap,tone:"yellow"}
-    ],
-    cta:{label:"Meet the executive council",href:"/executives"}
+    ]
   }} />;
 }

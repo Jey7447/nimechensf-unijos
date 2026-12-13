@@ -10,6 +10,7 @@ import {
   Settings2, ShieldCheck, Sparkles, Upload, Wallet, X, Wrench
 } from "lucide-react";
 import { createClient } from "@/lib/supabase";
+import ThemeToggle from "@/components/theme-toggle";
 import { contentMarkdownFirstImage, contentMarkdownToText } from "@/lib/content-markdown";
 import "./student.css";
 
@@ -160,6 +161,7 @@ export default function StudentPage() {
           <Link href="/student/projects">My projects</Link>
         </nav>
         <div className="student-top-actions">
+          <ThemeToggle className="student-theme-toggle" />
           {hasExecutiveAccess && <Link href="/admin" className="student-executive-switch"><ShieldCheck size={16}/><span>Admin workspace</span></Link>}
           <span className="student-member-pill"><span/> Active member</span>
           <button className="student-signout" onClick={signOut} aria-label="Sign out"><LogOut size={17}/><span>Sign out</span></button>

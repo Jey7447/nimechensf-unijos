@@ -56,3 +56,70 @@
 .student-quick-grid-voices{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media(max-width:900px){.student-quick-grid-voices{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.student-quick-grid-voices{grid-template-columns:1fr}}
+
+
+/* Student portal dark palette: layered forest surfaces, warm text and restrained orange. */
+html[data-theme="dark"] .student-shell,
+html[data-theme="dark"] .student-loading { background:#14251b; color:#e8e8dc; }
+html[data-theme="dark"] .student-topbar,
+html[data-theme="dark"] .student-mobile-nav { background:rgba(25,43,32,.97); border-color:#34483a; }
+html[data-theme="dark"] .student-brand strong,
+html[data-theme="dark"] .student-topnav a.is-current,
+html[data-theme="dark"] .student-section-heading h2,
+html[data-theme="dark"] .student-section-heading>a,
+html[data-theme="dark"] .student-quick-card strong,
+html[data-theme="dark"] .student-notice h3,
+html[data-theme="dark"] .student-resource strong,
+html[data-theme="dark"] .student-article h3,
+html[data-theme="dark"] .student-profile-card>h3,
+html[data-theme="dark"] .profile-detail strong,
+html[data-theme="dark"] .student-footer a { color:#c3d9c5; }
+html[data-theme="dark"] .student-brand small,
+html[data-theme="dark"] .student-topnav a,
+html[data-theme="dark"] .student-signout,
+html[data-theme="dark"] .student-date,
+html[data-theme="dark"] .student-quick-card small,
+html[data-theme="dark"] .student-notice p,
+html[data-theme="dark"] .student-notice-excerpt,
+html[data-theme="dark"] .student-notice-content,
+html[data-theme="dark"] .student-resource p,
+html[data-theme="dark"] .student-article p,
+html[data-theme="dark"] .profile-detail span,
+html[data-theme="dark"] .student-footer { color:#aebcaf; }
+html[data-theme="dark"] .student-quick-card,
+html[data-theme="dark"] .student-resource,
+html[data-theme="dark"] .student-article,
+html[data-theme="dark"] .student-profile-card,
+html[data-theme="dark"] .student-error { background:#203329; border-color:#344a3b; color:#e8e8dc; }
+html[data-theme="dark"] .student-empty { background:#1c3025; border-color:#405443; }
+html[data-theme="dark"] .notice-index { background:#304638; color:#c4d5c5; }
+html[data-theme="dark"] .student-art-disc { background:#f4ecdf; }
+html[data-theme="dark"] .student-event-card { background:#263d2e; }
+html[data-theme="dark"] .student-event-card p,
+html[data-theme="dark"] .student-community-card p { color:#c0c9bd; }
+html[data-theme="dark"] .student-community-card { background:#352b24; border-color:#594330; }
+html[data-theme="dark"] .student-community-card h3 { color:#e4d6bd; }
+html[data-theme="dark"] .student-resource>span { background:#304b39; color:#b9d4bd; }
+html[data-theme="dark"] .quick-orange .quick-icon { background:#493326; color:#ffad72; }
+html[data-theme="dark"] .quick-sage .quick-icon { background:#304b39; color:#b9d4bd; }
+html[data-theme="dark"] .quick-cream .quick-icon { background:#443a2d; color:#e5bd82; }
+html[data-theme="dark"] .student-avatar { border-color:#263b2e; }
+html[data-theme="dark"] .student-mobile-nav a { color:#aebcaf; }
+html[data-theme="dark"] .student-theme-toggle { min-width:38px; padding-inline:10px; }
+.student-theme-toggle .theme-toggle-label { display:none; }
+@media(max-width:760px){.student-theme-toggle{width:36px;height:36px;min-width:36px;padding:0;justify-content:center}.student-theme-toggle .theme-toggle-label{display:none}}
+
+/* Student hub hero: use a true dark brand surface, not the sage accent token. */
+html[data-theme="dark"] .student-hero-card {
+  background: #103d28;
+  color: #f4f1e7;
+  box-shadow: 0 18px 42px rgba(0,0,0,.22);
+}
+html[data-theme="dark"] .student-hero-art {
+  background: radial-gradient(circle at 50% 50%, rgba(143,185,154,.13), transparent 58%);
+}
+html[data-theme="dark"] .student-art-sticker.sticker-b {
+  color: #d9e8d8;
+  background: #1d3025;
+  border: 1px solid rgba(222,231,218,.16);
+}

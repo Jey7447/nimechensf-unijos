@@ -3,11 +3,12 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, Menu } from "lucide-react";
+import { ArrowUpRight, Menu, Moon, Sun } from "lucide-react";
 import { createClient } from "@/lib/supabase";
 
 const navigation = [
   { label: "The chapter", href: "/about" },
+  { label: "Executives", href: "/executives" },
   { label: "Academics", href: "/academics" },
   { label: "Project Wall", href: "/projects" },
   { label: "Journal", href: "/articles" },
@@ -28,6 +29,21 @@ type AccountState =
 
 export function SiteHeader() {
   const [accountState, setAccountState] = useState<AccountState>("checking");
+  const [theme, setTheme] = useState<"light" | "dark">("light");
+
+  useEffect(() => {
+    const saved = window.localStorage.getItem("nimeche-theme");
+    const preferred = saved === "dark" || saved === "light" ? saved : "light";
+    setTheme(preferred);
+    document.documentElement.dataset.theme = preferred;
+  }, []);
+
+  function toggleTheme() {
+    const next = theme === "dark" ? "light" : "dark";
+    setTheme(next);
+    document.documentElement.dataset.theme = next;
+    window.localStorage.setItem("nimeche-theme", next);
+  }
 
   useEffect(() => {
     const supabase = createClient();
@@ -173,11 +189,18 @@ export function SiteHeader() {
         </nav>
         <div className="nav-actions">
           {accountLink}
+          <button type="button" className="theme-toggle" onClick={toggleTheme} aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`} title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}>
+            {theme === "dark" ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
+          </button>
           <Link href="/student/payments" className="button button-orange button-small">Pay dues <ArrowUpRight size={16} aria-hidden="true" /></Link>
         </div>
         <details className="mobile-nav">
           <summary aria-label="Open site navigation"><Menu size={21} aria-hidden="true" /><span>Menu</span></summary>
           <nav aria-label="Mobile navigation">
+            <button type="button" className="theme-toggle mobile-theme-toggle" onClick={toggleTheme} aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}>
+              {theme === "dark" ? <Sun size={17} aria-hidden="true" /> : <Moon size={17} aria-hidden="true" />}
+              <span>Switch to {theme === "dark" ? "light" : "dark"} mode</span>
+            </button>
             {navigation.map((item) => <Link key={item.label} href={item.href}>{item.label}</Link>)}
             {mobileAccountLink}
             <Link href="/student/payments">Pay dues</Link>

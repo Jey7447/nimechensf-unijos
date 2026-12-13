@@ -50,7 +50,7 @@ export function InnerPage({ config }: { config: PageConfig }) {
       <section className="inner-hero">
         <div className="inner-hero-orbit" aria-hidden="true"><Cog /></div>
         <div className="container inner-hero-content">
-          <div className="inner-breadcrumb"><Link href="/">HOME</Link><ChevronRight size={12}/><span>{config.eyebrow}</span></div>
+          <div className="inner-breadcrumb"><Link href="/student">STUDENT PORTAL</Link><ChevronRight size={12}/><Link href="/">HOME</Link><ChevronRight size={12}/><span>{config.eyebrow}</span></div>
           {config.eyebrow === "STUDENT PORTAL" && <div className="register-emblem"><Image src="/images/nimeche-logo.png" alt="NIMechE-NSF emblem" width={76} height={76} priority /></div>}
           <span className="eyebrow eyebrow-orange">{config.eyebrow}</span>
           <h1>{config.title} <em>{config.accent}</em></h1>
