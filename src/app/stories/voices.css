@@ -127,3 +127,11 @@
   .public-profile-card {margin:28px auto;padding:30px 20px;}
   .public-profile-card h1 {font-size:25px;}
 }
+
+
+html[data-theme="dark"] .voices-page,html[data-theme="dark"] .voices-community{background:#14251b;color:#e8e8dc}
+html[data-theme="dark"] .voices-brand,html[data-theme="dark"] .voices-hero h1,html[data-theme="dark"] .voices-values b{color:#c3d9c5}
+html[data-theme="dark"] .voices-nav nav a,html[data-theme="dark"] .voices-hero>div:first-child>p,html[data-theme="dark"] .voices-trust{color:#aebcaf}
+html[data-theme="dark"] .voices-values{background:#203329;border-color:#344a3b}
+html[data-theme="dark"] .voices-note.note-front{background:#2a3d30;color:#dce8dc}
+html[data-theme="dark"] .voices-note.note-back{background:#5a402d;color:#f2d2a7}
