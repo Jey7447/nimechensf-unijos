@@ -1,3 +1,5 @@
+import { SiteHeader } from "@/components/site-header";
+
 const executives = [
   { name: "Oluremi Matthew Olukunle", position: "President", image: "/images/executives/president.webp", number: "01" },
   { name: "Abimiku O. Awazi", position: "Vice President", image: "/images/executives/vice-president.webp", number: "02" },
@@ -14,6 +16,7 @@ const executives = [
 export default function ExecutivesPage() {
   return (
     <main className="min-h-screen bg-[var(--background)]">
+      <SiteHeader />
       <section className="mx-auto w-full max-w-7xl px-5 pb-20 pt-14 sm:px-8 lg:px-12">
         <div className="mb-10 max-w-3xl">
           <p className="mb-4 text-xs font-bold uppercase tracking-[0.22em] text-[var(--accent)]">NIMechE-NSF · University of Jos</p>
