@@ -1305,6 +1305,9 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 
 /* Homepage tagline and gallery refinement */
 .hero-tagline { isolation: isolate; }
+/* Give the hero statement more presence on both tablet and phone screens. */
+@media (min-width: 761px) { .hero h1.hero-tagline { font-size: clamp(48px, 6.2vw, 76px); } }
+@media (max-width: 760px) { .hero h1.hero-tagline { font-size: clamp(51px, 12vw, 70px); line-height: 1.04; } }
 .hero-tagline-lead { display: inline-block; text-wrap: nowrap; }
 .hero-tagline-finish { position: relative; display: inline-block; padding-bottom: .12em; color: #ffad70; text-shadow: 0 5px 24px rgba(255,173,112,.13); }
 .hero-tagline-finish::after { content: ""; position: absolute; left: 2px; bottom: 0; width: 0; height: 4px; border-radius: 99px; background: linear-gradient(90deg,#f36b21,#ffd09b); animation: tagline-draw .9s .35s cubic-bezier(.2,.75,.25,1) forwards; }
