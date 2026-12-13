@@ -1296,3 +1296,8 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
   .journal-preview-list { grid-template-columns: 1fr; }
   .president-image-placeholder { min-height: 220px; }
 }
+
+
+/* Correct EXIF orientation for rotated homepage gallery feature photos. */
+.chapter-moment-card img.chapter-moment-image-rotated{left:50%;top:50%;width:133.333%;height:75%;inset:auto;transform:translate(-50%,-50%) rotate(var(--moment-image-rotation,90deg));}
+.chapter-moment-card:hover img.chapter-moment-image-rotated{transform:translate(-50%,-50%) rotate(var(--moment-image-rotation,90deg)) scale(1.015);}
