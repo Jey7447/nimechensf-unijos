@@ -8,6 +8,7 @@ import { createClient } from "@/lib/supabase";
 
 const navigation = [
   { label: "The chapter", href: "/about" },
+  { label: "Executives", href: "/executives" },
   { label: "Academics", href: "/academics" },
   { label: "Project Wall", href: "/projects" },
   { label: "Journal", href: "/articles" },
