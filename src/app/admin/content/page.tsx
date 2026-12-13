@@ -35,7 +35,7 @@ export default function ContentManagementPage() {
     const {data:{user}}=await db.auth.getUser();
     if(!user){router.replace("/login");return;}
     const {data:admin}=await db.from("chapter_admins").select("role").eq("user_id",user.id).eq("is_active",true).maybeSingle();
-    if(!admin || !["president","administrator","editor","general_secretary","assistant_secretary_general","public_relations_officer","director_socials","welfare_secretary"].includes(admin.role)){setError("You do not have permission to manage announcements or articles.");setLoading(false);return;}
+    if(!admin || !["president","administrator","vice_president","editor","general_secretary","assistant_secretary_general","public_relations_officer","director_socials","welfare_secretary"].includes(admin.role)){setError("You do not have permission to manage announcements or articles.");setLoading(false);return;}
     setRole(admin.role);
     if(admin.role==="welfare_secretary" && kind==="article"){setError("The Welfare Secretary can publish announcements, not journal articles.");setLoading(false);return;}
     const table=kind==="announcement"?"announcements":"articles";

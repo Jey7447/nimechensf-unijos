@@ -30,7 +30,7 @@ const filters: Array<{ value: Filter; label: string }> = [
 ];
 
 const allowedRoles = [
-  "president", "administrator", "moderator", "editor",
+  "president", "administrator", "vice_president", "moderator", "editor",
   "general_secretary", "assistant_secretary_general", "public_relations_officer",
 ];
 
