@@ -77,6 +77,32 @@ function Brand({ footer = false }: { footer?: boolean }) {
 export default function Home() {
   return (
     <main id="main-content">
+      <style jsx global>{`
+        .hero-tagline { isolation: isolate; }
+        .hero-tagline-lead { display: inline-block; text-wrap: nowrap; }
+        .hero-tagline-finish { position: relative; display: inline-block; padding-bottom: .12em; color: #ffad70; text-shadow: 0 5px 24px rgba(255, 173, 112, .13); }
+        .hero-tagline-finish::after { content: ""; position: absolute; left: 2px; bottom: 0; width: 0; height: 4px; border-radius: 99px; background: linear-gradient(90deg, #f36b21, #ffd09b); animation: tagline-draw .9s .35s cubic-bezier(.2,.75,.25,1) forwards; }
+        @keyframes tagline-draw { to { width: min(94%, 470px); } }
+        @media (prefers-reduced-motion: reduce) { .hero-tagline-finish::after { animation: none; width: min(94%, 470px); } }
+        .chapter-moments-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; align-items: stretch; }
+        .chapter-moment-card { position: relative; display: block; min-width: 0; height: clamp(330px, 42vw, 470px); overflow: hidden; border-radius: 20px; isolation: isolate; background: #d8dfd4; }
+        .chapter-moment-card > img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: center; transform: scale(1.015); }
+        .chapter-moment-card > img.chapter-moment-image-rotated { left: 50%; top: 50%; right: auto; bottom: auto; width: 100%; height: 100%; inset: auto; object-fit: cover; transform: translate(-50%, -50%) rotate(var(--moment-image-rotation, 90deg)) scale(1.34); }
+        .chapter-moment-card:hover > img { transform: scale(1.055); transition: transform .45s ease; }
+        .chapter-moment-card:hover > img.chapter-moment-image-rotated { transform: translate(-50%, -50%) rotate(var(--moment-image-rotation, 90deg)) scale(1.39); }
+        .chapter-moment-shade { position: absolute; inset: 30% 0 0; background: linear-gradient(180deg, transparent 0%, rgba(5, 35, 20, .78) 100%); pointer-events: none; }
+        .chapter-moment-copy { position: absolute; z-index: 2; left: 22px; right: 22px; bottom: 22px; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; color: white; }
+        .chapter-moment-copy small { color: #ffd09b; font-size: 10px; font-weight: 800; letter-spacing: 1.6px; }
+        .chapter-moment-copy strong { font-family: "Space Grotesk", sans-serif; font-size: clamp(17px, 1.8vw, 22px); line-height: 1.2; }
+        .chapter-moment-copy em { display: inline-flex; align-items: center; gap: 7px; color: #f4e8d7; font-size: 12px; font-style: normal; font-weight: 700; }
+        @media (max-width: 760px) {
+          .hero-tagline-lead { text-wrap: balance; }
+          .chapter-moments-grid { grid-template-columns: 1fr; gap: 14px; }
+          .chapter-moment-card { height: 330px; }
+          .chapter-moment-copy { left: 17px; right: 17px; bottom: 18px; }
+        }
+        @media (min-width: 761px) and (max-width: 1000px) { .chapter-moment-card { height: 350px; } }
+      `}</style>
       <a className="skip-link" href="#main-content">Skip to content</a>
       <SiteHeader />
 
@@ -86,7 +112,7 @@ export default function Home() {
         <div className="container hero-grid">
           <div className="hero-content">
             <div className="hero-kicker"><span className="status-dot" /> THE ENGINEERING COMMUNITY, WITH A HUMAN SIDE</div>
-            <h1>When it moves...<br /><span>It&apos;s Mechanical</span></h1>
+            <h1 className="hero-tagline"><span className="hero-tagline-lead">When it moves...</span><br /><span className="hero-tagline-finish">It&apos;s Mechanical</span></h1>
             <p>
               Welcome to the NIMechE-NSF University of Jos Chapter. Your corner of campus
               for learning, making, meeting people and figuring out what comes next.
