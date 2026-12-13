@@ -108,3 +108,18 @@ html[data-theme="dark"] .student-mobile-nav a { color:#aebcaf; }
 html[data-theme="dark"] .student-theme-toggle { min-width:38px; padding-inline:10px; }
 .student-theme-toggle .theme-toggle-label { display:none; }
 @media(max-width:760px){.student-theme-toggle{width:36px;height:36px;min-width:36px;padding:0;justify-content:center}.student-theme-toggle .theme-toggle-label{display:none}}
+
+/* Student hub hero: use a true dark brand surface, not the sage accent token. */
+html[data-theme="dark"] .student-hero-card {
+  background: #103d28;
+  color: #f4f1e7;
+  box-shadow: 0 18px 42px rgba(0,0,0,.22);
+}
+html[data-theme="dark"] .student-hero-art {
+  background: radial-gradient(circle at 50% 50%, rgba(143,185,154,.13), transparent 58%);
+}
+html[data-theme="dark"] .student-art-sticker.sticker-b {
+  color: #d9e8d8;
+  background: #1d3025;
+  border: 1px solid rgba(222,231,218,.16);
+}
