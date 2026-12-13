@@ -13,8 +13,8 @@ const items = [
   { href: "/admin/dues", label: "Dues & payments", icon: Wallet, roles: ["president","administrator","finance","financial_secretary","treasurer"] },
   { href: "/admin/polls", label: "Poll management", icon: Vote, roles: ["president","administrator","general_secretary","assistant_secretary_general","public_relations_officer","director_socials"] },
   { href: "/admin/projects", label: "Project review", icon: Wrench, roles: ["president","administrator","vice_president","editor","general_secretary","assistant_secretary_general","public_relations_officer"] },
-  { href: "/admin/stories", label: "Story review", icon: BookOpen, roles: ["president","administrator","moderator","editor","general_secretary","assistant_secretary_general","public_relations_officer"] },
-  { href: "/admin/content", label: "Content management", icon: FileText, roles: ["president","administrator","editor","general_secretary","assistant_secretary_general","public_relations_officer","director_socials","welfare_secretary"] },
+  { href: "/admin/stories", label: "Story review", icon: BookOpen, roles: ["president","administrator","vice_president","moderator","editor","general_secretary","assistant_secretary_general","public_relations_officer"] },
+  { href: "/admin/content", label: "Content management", icon: FileText, roles: ["president","administrator","vice_president","editor","general_secretary","assistant_secretary_general","public_relations_officer","director_socials","welfare_secretary"] },
   { href: "/admin/events", label: "Events management", icon: CalendarDays, roles: ["president","administrator","editor","general_secretary","assistant_secretary_general","director_socials","director_sports"] },
   { href: "/admin/gallery", label: "Media library", icon: ImageIcon, roles: ["president","administrator","editor","public_relations_officer","director_socials"] },
 ];
