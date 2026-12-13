@@ -25,7 +25,7 @@ type GalleryPhoto={id:string;album_id:string;image_url:string;sort_order:number}
 const ROTATED_HOMEPAGE_PHOTO_IDS=new Set(["78f7c9fb-0f5c-41e9-bbb0-cf366fc383fa","cf61d0fd-146b-4edd-822d-003fb4c24eae","857c87fe-fdb5-482e-b70e-df27791ccc5b","3af9d9e7-8e14-45fb-a163-09fc828c5885"]);
 const REVERSE_HOMEPAGE_PHOTO_IDS=new Set(["857c87fe-fdb5-482e-b70e-df27791ccc5b"]);
 export function LiveChapterMoments(){
- const [items,setItems]=useState<Array<{id:string;title:string;date:string|null;image:string;count:number}>>([]);
+ const [items,setItems]=useState<Array<{id:string;title:string;date:string|null;image:string;count:number;rotation:number}>>([]);
  const [loaded,setLoaded]=useState(false);
  useEffect(()=>{let active=true;async function load(){
   const db=createClient();
