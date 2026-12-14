@@ -4,13 +4,13 @@ const executives = [
   { name: "Oluremi Matthew Olukunle", position: "President", image: "/images/executives/president.webp", number: "01" },
   { name: "Abimiku O. Awazi", position: "Vice President", image: "/images/executives/vice-president.webp", number: "02" },
   { name: "James Jocelyn Tari", position: "General Secretary", image: "/images/executives/general-secretary.webp", number: "03" },
-  { name: "Mike Sunday Onoja", position: "Assistant Secretary General", image: null, number: "04" },
-  { name: "Nomeh Faith Chinenye", position: "Public Relations Officer", image: null, number: "05" },
+  { name: "Mike Sunday Onoja", position: "Assistant Secretary General", image: "/images/executives/assistant-secretary-general.webp", number: "04" },
+  { name: "Nomeh Faith Chinenye", position: "Public Relations Officer", image: "/images/executives/public-relations-officer.webp", number: "05" },
   { name: "Kenneth B. Somtochukwu", position: "Financial Secretary", image: null, number: "06" },
   { name: "Danbong F. Tenirat", position: "Treasurer", image: null, number: "07" },
-  { name: "Anene S. Onyeka", position: "Welfare Secretary", image: null, number: "08" },
-  { name: "Shindai I. Danladi", position: "Director of Socials", image: null, number: "09" },
-  { name: "Agada E. Ojochegbe", position: "Director of Sports", image: null, number: "10" },
+  { name: "Anene S. Onyeka", position: "Welfare Secretary", image: "/images/executives/welfare-secretary.webp", number: "08" },
+  { name: "Shindai I. Danladi", position: "Director of Socials", image: "/images/executives/director-of-socials.webp", number: "09" },
+  { name: "Agada E. Ojochegbe", position: "Director of Sports", image: "/images/executives/director-of-sports.webp", number: "10" },
 ];
 
 export default function ExecutivesPage() {
