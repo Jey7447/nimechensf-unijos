@@ -35,6 +35,7 @@ export type PageConfig = {
   sectionText?: string;
   cta?: { label: string; href: string };
   secondaryCta?: { label: string; href: string };
+  statementSections?: { vision: string; mission: string; objectives: string[] };
 };
 
 const tones = ["mint", "peach", "lilac", "yellow"] as const;
@@ -66,6 +67,15 @@ export function InnerPage({ config }: { config: PageConfig }) {
       <section className="inner-content">
         <div className="container">
           {hasNoteContent && <div className="inner-note"><Info size={21}/><div><strong>{config.noteTitle ?? "A quick note"}</strong>{config.noteHtml ? <div className="rich-content-body" dangerouslySetInnerHTML={{__html:config.noteHtml}}/> : <p>{config.note}</p>}</div></div>}
+          {config.statementSections && <section className="chapter-statements" aria-label="Department statements and programme objectives">
+            <div className="chapter-statement-grid">
+              <article className="chapter-statement chapter-vision"><span className="eyebrow">WHERE WE ARE GOING</span><h2>Our vision</h2><p>{config.statementSections.vision}</p></article>
+              <article className="chapter-statement chapter-mission"><span className="eyebrow">WHY WE ARE HERE</span><h2>Our mission</h2><p>{config.statementSections.mission}</p></article>
+            </div>
+            <div className="chapter-peos"><div className="chapter-peos-heading"><span className="eyebrow">THE GRADUATE WE AIM TO DEVELOP</span><h2>Programme Educational Objectives</h2><p>Five objectives guide the department’s preparation of professional mechanical engineers.</p></div>
+              <div className="chapter-peo-list">{config.statementSections.objectives.map((objective, index) => <article className="chapter-peo" key={index}><span className="chapter-peo-number">PEO {String(index + 1).padStart(2, "0")}</span><p>{objective}</p></article>)}</div>
+            </div>
+          </section>}
           {config.sectionTitle && <div className="inner-section-heading"><div><span className="eyebrow">THE GOOD STUFF</span><h2>{config.sectionTitle}</h2>{config.sectionText && <p>{config.sectionText}</p>}</div><span className="inner-heading-spark">✳</span></div>}
           {cards.length > 0 && <div className="inner-card-grid">{cards.map((card, index) => {
             const Icon = card.icon;
